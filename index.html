@@ -127,6 +127,10 @@ header .stats{gap:16px}
 @media(max-width:800px){.brandSubtitle{display:none}}
 @media(max-width:670px){#versions{margin-left:7px}}
 @media(max-width:409px){.brandCopy{display:none}}
+#vesselsToggle{flex-direction:column;gap:2px;min-height:44px;padding:3px 4px;line-height:1;font-size:10px;width:46px;color:#ed9ca8}
+#vesselsToggle[aria-pressed=true]{color:#ffabb5;background:#f77a8830}
+#vesselsToggle svg{width:20px;height:20px}
+@media(max-width:800px){#vesselsToggle{width:36px;font-size:9px;min-height:36px}#vesselsToggle svg{width:15px;height:15px}}
 </style></head>
 <body><main id="stage">
 <canvas id="view" aria-label="Объёмная модель шести областей мозга. Поверните её или выберите отдел в меню."></canvas>
@@ -139,7 +143,7 @@ header .stats{gap:16px}
 <div class="tabs" id="modes"></div>
 <div class="tool">
 <button class="square" id="plus" data-icon="plus" title="Приблизить"></button><button class="square" id="minus" data-icon="minus" title="Отдалить"></button><hr>
-<button class="square" id="reset" data-icon="reset" title="Вернуть исходный ракурс"></button>
+<button id="vesselsToggle" aria-pressed="false" title="Показать или скрыть условные капилляры" aria-label="Капилляры"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 3v6q0 3 4 3h8q4 0 4 4v5M4 21v-4q0-5 5-5M20 3v4q0 5-5 5M8 5l4 4m4 10-4-4"/></svg><span>Сосуды</span></button><button class="square" id="reset" data-icon="reset" title="Вернуть исходный ракурс"></button>
 <button class="square" id="fullscreen" data-icon="full" title="Во весь экран"></button>
 </div>
 <div class="info" id="info" hidden></div>
@@ -174,7 +178,7 @@ header .stats{gap:16px}
 </div>
 <div class="sidefoot">Учебная схема. Расположение и связи условны. Перечень областей неполный.</div>
 </aside>
-<section id="gliaPanel" class="glass" hidden><h3>Глиальные клетки</h3><div id="gliaTypes"></div><p id="gliaDesc"></p><button id="gliaLearn">Механизмы памяти и источники</button><p>Условные клетки, не карта плотности.</p></section><dialog id="gliaGuide"><button onclick="this.parentNode.close()">Закрыть</button><h2>Глия и память</h2><p><b>Астроциты:</b> регулируют внеклеточные ионы, захват медиаторов и метаболическую поддержку. Кальциевые сигналы и взаимодействие с синапсами могут влиять на пластичность.</p><p><b>Олигодендроциты:</b> формируют миелин, меняют условия проведения импульсов; адаптивная миелинизация связана с обучением.</p><p><b>Микроглия:</b> иммунный надзор и ремоделирование синапсов, в том числе их удаление в определённых условиях.</p><p>Долговременная память не доказана как хранилище исключительно в глии. Нейронные ансамбли и синаптическая пластичность остаются центральными механизмами; вклад глии активно изучается. Цвета, число клеток, контакты и скорости на карте иллюстративны.</p><p>Источники: <a href="https://doi.org/10.1038/nrn.2017.95" target="_blank" rel="noopener">глия и пластичность миелина</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/?term=astrocytes+synaptic+plasticity+memory+review" target="_blank" rel="noopener">обзоры астроцитов и памяти</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/?term=microglia+synaptic+remodeling+review" target="_blank" rel="noopener">обзоры микроглии</a>.</p></dialog><div id="hoverbox" hidden></div>
+<section id="gliaPanel" class="glass" hidden><h3>Глиальные клетки</h3><div id="gliaTypes"></div><p id="gliaDesc"></p><button id="gliaLearn">Механизмы памяти и источники</button><p>Условные контакты и клетки; число, размеры и расположение не отражают реальную плотность.</p></section><dialog id="gliaGuide"><button onclick="this.parentNode.close()">Закрыть</button><h2>Глия и память</h2><p><b>Астроциты:</b> отростки контактируют с околосинаптическими участками и наружной поверхностью капилляров; регулируют внеклеточные ионы, захват медиаторов и метаболическую поддержку. Кальциевые сигналы и взаимодействие с синапсами могут влиять на пластичность.</p><p><b>Олигодендроциты:</b> формируют миелин, меняют условия проведения импульсов; адаптивная миелинизация связана с обучением.</p><p><b>Капилляры:</b> красный слой (кнопка «Сосуды» справа) условно показывает сосуды и контакты астроцитов с ними, а не карту кровоснабжения.</p><p><b>Микроглия:</b> подвижные отростки обследуют окружающую ткань; иммунный надзор и ремоделирование синапсов, в том числе их удаление в определённых условиях.</p><p>Долговременная память не доказана как хранилище исключительно в глии. Нейронные ансамбли и синаптическая пластичность остаются центральными механизмами; вклад глии активно изучается. Цвета, число клеток, контакты и скорости на карте иллюстративны.</p><p>Источники: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11368191/" target="_blank" rel="noopener">астроциты, синапсы и сосуды</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4987163/" target="_blank" rel="noopener">образование миелина</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/15831717/" target="_blank" rel="noopener">динамика отростков микроглии</a>; <a href="https://doi.org/10.1038/nrn.2017.95" target="_blank" rel="noopener">глия и пластичность миелина</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/?term=astrocytes+synaptic+plasticity+memory+review" target="_blank" rel="noopener">обзоры астроцитов и памяти</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/?term=microglia+synaptic+remodeling+review" target="_blank" rel="noopener">обзоры микроглии</a>.</p></dialog><div id="hoverbox" hidden></div>
 <dialog id="screenNotice"><h2>Для большого экрана</h2><p>На карте 48 областей. Откройте её на компьютере в окне от 1100 × 680 пикселей. На телефоне доступен обзор шести отделов.</p><button onclick="this.parentNode.close()">Продолжить обзор</button></dialog>
 <dialog id="guide"><button class="square" data-icon="close" title="Закрыть" onclick="this.parentNode.close()"></button><h2>Как устроена модель</h2>
 <p><span id="helpStats">Здесь 6 условных областей, в каждой по 10 нейронов. Нажмите на название области, чтобы рассмотреть её отдельно, или на светящийся нейрон, чтобы увидеть его связи.</span></p>
@@ -243,7 +247,7 @@ for(const a of nodes){
 }
 const COLD='#5adfff',HOT='#ffab63';
 let w,h,dpr,small,short,scale,cx,cy,camDist,sy,cyaw,sp,cp,dirty=true,tick=0,zoom=1,yaw=-.115,pitch=.09,panX=0,panY=0,spread=.45,level='all',area=-1,selected=-1,filter=0,hover='',hits=[],curves=[],overlays=[],keys=new Set(),motion=0;
-const opts={shell:true,labels:true,pulse:!matchMedia('(prefers-reduced-motion: reduce)').matches,spin:false};
+const opts={shell:true,labels:true,pulse:!matchMedia('(prefers-reduced-motion: reduce)').matches,spin:false,vesselsToggle:false};
 const layer=document.createElement('canvas'),g=layer.getContext('2d');
 const groups=[
  ['Лобная кора','#4de3c7'],['Теменная кора','#b69aff'],['Зрительные области','#ffba62'],['Височная кора','#58b6ff'],['Островок и поясная кора','#f08be7'],['Медиальная височная область и обоняние','#fea48f'],['Базальные ганглии и связанные ядра','#65dced'],['Промежуточный мозг','#f5d875'],['Ядра ствола мозга','#b4df76'],['Мозжечок','#ff82af']];
@@ -666,14 +670,14 @@ function anatomyMap(){
   let u=soma4(a),v=soma4(b),mid=mix(u,v,.5);
   mid[1]-=len(add(u,v,-1))*(.06+.22*rand);mid[2]*=.48;
   let intense=chosen||hi>=0;
-  line3(u,mix(u,mid,.85),mix(v,mid,.85),v,regions[a.r].col,intense?1.45:.9,intense?.68:.16,intense||rand<.09?.21:0,rand)
+  line3(u,mix(u,mid,.85),mix(v,mid,.85),v,regions[a.r].col,intense?1.45:.9,intense?.68:.16,intense||rand<.09?.21:0,rand);saveTissueLink(a,b,[u,mix(u,mid,.85),mix(v,mid,.85),v],intense?.68:.16)
  }
  for(let a of patches){
   let {i,r,p,side,fade}=a,lit=!fade&&(chosen||hi===i||insideView),c=r.col;
   let cells=nodes.slice(i*10,i*10+10).filter(n=>!side||(n.j<5?1:-1)===side);
   let pts=cells.map(n=>proj(soma4(n)));
   pts.forEach((q,k)=>{
-   if(!fade&&filter!==2)stroke(g,[q,pts[(k+1)%pts.length]],c,.9,lit?.75:.33);
+   if(!fade&&filter!==2&&cells.length>1){let next=(k+1)%pts.length;stroke(g,[q,pts[next]],c,.9,lit?.75:.33);let u=soma4(cells[k]),v=soma4(cells[next]);saveTissueLink(cells[k],cells[next],[u,mix(u,v,.33),mix(u,v,.67),v],lit?.75:.33)}
    let rad=clamp(scale*(lit?2.45:1.55),1,7),alpha=fade?.08:lit?1:q[2]>0?.9:.48;
    if(!fade)glow(g,q,rad*3.5,c,.55*alpha);
    circle(g,q,rad,c,alpha);circle(g,q,rad*.53,'#ffffff',alpha);
@@ -751,7 +755,7 @@ function drawMap(){
   let width=focus?2.2:chosen?1.45:accent?1.9:dense?.95:1.35;
   let alpha=chosen?(high<0?.65:high===a.r||high===b.r?.98:.31):dim?.045:accent?.98:full?.2:dense?.32:.56;
   if(accent&&!chosen)line3(u,c1,c2,v,col,width*3,.085,0,rand);
-  line3(u,c1,c2,v,col,width,alpha,!dim&&(accent||!full||rand<.14)?.16+.14*rand:0,rand);
+  line3(u,c1,c2,v,col,width,alpha,!dim&&(accent||!full||rand<.14)?.16+.14*rand:0,rand);saveTissueLink(a,b,[u,c1,c2,v],alpha);
   if(focus){
    active.add(a.id);active.add(b.id);
    let p=proj(bezier(u,c1,c2,v,.68)),q=proj(bezier(u,c1,c2,v,.64));
@@ -767,7 +771,7 @@ function drawMap(){
   if(!inactive&&!focus&&filter!==2&&level!=='external'){
    for(let n of cells)for(let k=1;k<=(dense?2:4);k++){
     let b=cells[(n.j+k)%10];
-    stroke(g,[n.scr,b.scr],r.col,clamp(scale*.67,.5,1.3),dense?.39:.35);
+    stroke(g,[n.scr,b.scr],r.col,clamp(scale*.67,.5,1.3),dense?.39:.35);if(k===1){let u=position(n),v=position(b);saveTissueLink(n,b,[u,mix(u,v,.33),mix(u,v,.67),v],.39)}
     if(memory<0&&k===1&&(!dense||hot)&&n.j%3===0)curves.push({points:[n.scr,n.scr,b.scr,b.scr],col:r.col,speed:.42,phase:n.j*.15,wide:1})
    }
   }
@@ -881,7 +885,7 @@ function network(){
  let lw=clamp(scale*(focus?1.85:inside?(deep?.36:1):e.local?.92:1.16),.55,3.8);
  let opacity=focus?.91:inside?.48:e.local?.30:filter===2?.55:.35;
  if(focus||!e.local)line3(u,c1,c2,v,col,lw*4,.055,0,rand);
- line3(u,c1,c2,v,col,lw,opacity,(focus||inside||rand<(e.local?.105:.29))?(.17+.16*rand):0,rand);
+ line3(u,c1,c2,v,col,lw,opacity,(focus||inside||rand<(e.local?.105:.29))?(.17+.16*rand):0,rand);saveTissueLink(a,b,[u,c1,c2,v],opacity);
  if(focus||inside&&rand<.43){
  let [p,q,r,s]=[u,c1,c2,v].map(proj),x=bezier(p,q,r,s,.64),y=bezier(p,q,r,s,.62),t=Math.atan2(x[1]-y[1],x[0]-y[0]);
  g.save();g.translate(x[0],x[1]);g.rotate(t);path(g,[[3,0],[-5,3.3],[-3,0],[-5,-3.3]],true);g.fillStyle=col;g.fill();g.restore()
@@ -1005,33 +1009,157 @@ function drawLabels(){
  }
 }
 const gliaKinds=[
- {name:'Астроциты',col:'#72f5b0',desc:'Поддержка синапсов, захват медиаторов, регуляция ионов и метаболизма.'},
- {name:'Олигодендроциты',col:'#f7c66c',desc:'Миелинизация аксонов и поддержка проведения сигналов.'},
- {name:'Микроглия',col:'#d6a0ff',desc:'Иммунный надзор и ремоделирование синапсов.'}
+ {name:'Астроциты',col:'#72f5b0',desc:'Отростки контактируют с околосинаптической областью и капиллярами; участвуют в регуляции среды и метаболизма.'},
+ {name:'Олигодендроциты',col:'#f7c66c',desc:'Отростки образуют миелиновые оболочки на участках аксонов; помогают согласовывать проведение сигналов.'},
+ {name:'Микроглия',col:'#d6a0ff',desc:'Тело клетки находится в ткани, подвижные отростки исследуют её окружение.'}
 ];
-let gliaOn=false,gliaFilter=-1;
-function gliaUI(){state('gliaToggle',gliaOn);$('gliaPanel').hidden=!gliaOn||memory>=0;$('gliaDesc').textContent=gliaFilter<0?'Все три типа. Нажмите на тип, чтобы выделить его.':gliaKinds[gliaFilter].desc;for(const b of $('gliaTypes').children)b.setAttribute('aria-pressed',String(+b.dataset.kind===gliaFilter));dirty=true}
+// Representative contacts on visible paths, not a reconstruction of actual brain tissue.
+let gliaOn=false,gliaFilter=-1,tissueLinks=new Map(),microActors=[],patrolTime=0;
+const vesselColor='#fa7a88', reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function gliaUI(){state('gliaToggle',gliaOn);$('gliaPanel').hidden=!gliaOn||memory>=0;$('gliaDesc').textContent=gliaFilter<0?'Зелёные отростки касаются условных синапсов и капилляров; золотые оболочки лежат на аксонах. Фиолетовые отростки исследуют ткань.':gliaKinds[gliaFilter].desc;for(const b of $('gliaTypes').children)b.setAttribute('aria-pressed',String(+b.dataset.kind===gliaFilter));dirty=true}
 for(let i=0;i<3;i++){const b=document.createElement('button');b.dataset.kind=i;b.innerHTML='<span class="gliaDot" style="background:'+gliaKinds[i].col+'"></span>'+gliaKinds[i].name;b.onclick=()=>{gliaFilter=gliaFilter===i?-1:i;gliaUI()};$('gliaTypes').append(b)}
 $('gliaToggle').onclick=()=>{gliaOn=!gliaOn;gliaUI()};$('gliaLearn').onclick=()=>$('gliaGuide').showModal();
-function gliaGlyph(pos,k,size,alpha,phase){
- const p=proj(pos),col=gliaKinds[k].col,r=clamp(size*p[3],2.2,15);
- glow(g,p,r*2.7,col,.25*alpha);
- if(k===1){for(let j=0;j<3;j++){let a=phase+j*TAU/3,q=add(pos,[cos(a),sin(a),.3],size*1.7),v=proj(q);stroke(g,[p,v],col,Math.max(.7,r*.18),alpha);stroke(g,[v,proj(add(q,[cos(a+.9),sin(a+.9),0],size*.8))],col,Math.max(1.3,r*.6),alpha)}}
- else{let count=k===0?7:5;for(let j=0;j<count;j++){let a=phase+j*TAU/count,d=[cos(a),sin(a),sin(a*2)*.55],q=add(pos,d,size*1.65),v=proj(q);stroke(g,[p,v],col,Math.max(.65,r*.18),alpha);for(let z of [-1,1]){let t=add(q,[cos(a+z*.75),sin(a+z*.75),z*.4],size*.85);stroke(g,[v,proj(t)],col,Math.max(.5,r*.1),alpha)}}}
- circle(g,p,r*.53,col,alpha);circle(g,p,r*.24,'#ffffff',alpha);
+function saveTissueLink(a,b,pts,alpha=1){
+ if(!gliaOn||alpha<.08)return;
+ let e={pts,alpha,local:a.r===b.r,source:a.r,target:b.r};
+ for(let id of new Set([a.r,b.r])){
+  let o=tissueLinks.get(id);if(!o){o={local:[],long:[],incoming:[]};tissueLinks.set(id,o)}
+  let list=e.local?o.local:o.long;
+  if(list.length<5)list.push(e);
+  if(id===b.r&&o.incoming.length<5)o.incoming.push(e);
+ }
 }
-function drawGlia(){
- if(!gliaOn||memory>=0)return;
- if(level==='micro'){const positions=[[-151,-58,16],[15,38,12],[113,-69,-12]];for(let k=0;k<3;k++)if(gliaFilter<0||gliaFilter===k){gliaGlyph(positions[k],k,22,1,k);if(opts.labels){let p=proj(positions[k]);overlays.push({p:[p[0],p[1]+35],text:gliaKinds[k].name,col:gliaKinds[k].col})}}return}
- const chosen=deep&&level==='all'&&task>=0?new Set(memory>=0?memoryIds():tasks[task].ids):null;
- let list=nodes.filter(n=>(!local()||n.r===area)&&(!deep||local()||anatomical()||displayIds.includes(n.r))&&(!anatomical()||!cut4||n.r===44||n.j>=5));
- let full=level==='all';
- for(let n of list){if(full&&n.j%5>2)continue;let k=n.j%5%3;if(gliaFilter>=0&&k!==gliaFilter)continue;let base=anatomical()?soma4(n):position(n),a=n.id*2.39996;let size=full?(deep?8:12):7;let pos=add(base,[cos(a),sin(a),cos(a*2)*.7],size*1.8);let alpha=chosen&&!chosen.has(n.r)?.12:anatomical()&&insideView&&isOuter(n.r)?.18:.86;gliaGlyph(pos,k,size,alpha,a)}
+function tissueSample(points,t){return bezier(...points,t)}
+function tissueStroke(c,points,col,width,alpha){stroke(c,points.map(proj),col,width,alpha)}
+function cellBody(c,pos,col,size,alpha){
+ let p=proj(pos),r=clamp(size*p[3],2,12);
+ glow(c,p,r*2.7,col,.18*alpha);circle(c,p,r,col,alpha);circle(c,p,r*.42,'#e7f2ff',alpha)
 }
+function tissueBranch(c,from,to,col,width,alpha,phase=0){
+ let d=add(to,from,-1),off=[-d[1]*.13*sin(phase+1),d[0]*.13*sin(phase+1),len(d)*.07*cos(phase)];
+ let q=add(mix(from,to,.5),off);
+ tissueStroke(c,[from,q,to],col,width,alpha)
+}
+function vesselFor(anchor,size,phase){
+ let a=phase,along=[cos(a),sin(a),.24*sin(a*2)],side=[-sin(a),cos(a),.25],mid=add(anchor,side,size*1.95);
+ let trunk=[add(mid,along,-size*2.5),add(add(mid,along,-size*.9),side,size*.22),mid,add(add(mid,along,size*.9),side,-size*.2),add(mid,along,size*2.5)];
+ let arm=[trunk[1],add(add(trunk[1],along,size*.45),side,size*.95),add(add(mid,along,size*1.55),side,size*1.3),trunk[4]];
+ return {trunk,arm,contact:mid,size}
+}
+function drawVessel(v,alpha){
+ let r=clamp(v.size*proj(v.contact)[3]*.28,1.4,8);
+ for(let pts of [v.trunk,v.arm]){
+  tissueStroke(g,pts,'#6b233b',r*2.25,.78*alpha);
+  tissueStroke(g,pts,vesselColor,r,.82*alpha);
+  tissueStroke(g,pts,'#ffd0d0',Math.max(.5,r*.3),.65*alpha)
+ }
+}
+function drawAstro(pos,contacts,vessel,size,alpha,phase){
+ let col=gliaKinds[0].col,p=proj(pos),width=clamp(size*p[3]*.105,.68,2.4);
+ // The small paired dots represent the two sides of an illustrative synaptic contact.
+ contacts.forEach((ct,j)=>{
+  let target=ct.p,tangent=ct.dir||[1,0,0],l=Math.max(1,len(tangent)),d=mul(tangent,1/l),gap=Math.max(size*.1,1.1),a=add(target,d,-gap),b=add(target,d,gap);
+  if(p[3]*size>4){circle(g,proj(a),clamp(size*p[3]*.12,1,3),'#d9f9ff',alpha);circle(g,proj(b),clamp(size*p[3]*.12,1,3),'#d9f9ff',alpha)}
+  let approach=add(target,add(pos,target,-1),.065);
+  tissueBranch(g,pos,approach,col,width,alpha,phase+j);
+  circle(g,proj(approach),Math.max(1,width*1.2),col,alpha)
+ });
+ if(vessel&&opts.vesselsToggle){
+  let target=vessel.contact; tissueBranch(g,pos,target,col,width*1.4,alpha,phase+.8);
+  circle(g,proj(target),Math.max(1.7,width*2.1),col,alpha)
+ }
+ for(let j=0;j<4;j++){
+  let a=phase+j*TAU/4,d=[cos(a),sin(a),sin(a*2)*.4],q=add(pos,d,size*.7);
+  tissueStroke(g,[pos,q,add(q,[cos(a+.6),sin(a+.6),.25],size*.34)],col,width*.72,alpha*.65);
+ }
+ cellBody(g,pos,col,size*.45,alpha)
+}
+function sheathOn(points,t,size,alpha){
+ let samples=Array.from({length:7},(_,i)=>tissueSample(points,t-.035+i*.07/6));
+ let mid=samples[3],r=clamp(size*proj(mid)[3]*.27,1.4,9),col=gliaKinds[1].col;
+ tissueStroke(g,samples,'#865329',r*2.2,alpha);
+ tissueStroke(g,samples,col,r*1.5,alpha);
+ tissueStroke(g,samples,'#fff0ba',Math.max(.65,r*.35),alpha*.85);
+ return mid
+}
+function drawOligo(pos,tracks,size,alpha,phase){
+ let col=gliaKinds[1].col,width=clamp(size*proj(pos)[3]*.1,.7,2.4);
+ tracks.forEach(({pts,t},i)=>{let mid=sheathOn(pts,t,size,alpha);tissueBranch(g,pos,mid,col,width,alpha,phase+i)});
+ cellBody(g,pos,col,size*.44,alpha)
+}
+function addMicro(pos,size,alpha,phase){microActors.push({pos,size,alpha,phase})}
+function drawPatrol(c,time){
+ for(let {pos,size,alpha,phase} of microActors){
+  let col=gliaKinds[2].col,width=clamp(size*proj(pos)[3]*.1,.6,2.2);
+  for(let j=0;j<5;j++){
+   let a=phase+j*TAU/5,wiggle=.25*sin(time*1.6+j*2.1+phase),reach=size*(.81+.24*sin(time*1.15+j*1.8+phase));
+   let q=add(pos,[cos(a),sin(a),.4*sin(a*2)],reach*.72),b=add(q,[cos(a+wiggle),sin(a+wiggle),.35*cos(a)],reach*.46);
+   tissueStroke(c,[pos,q,b],col,width,alpha);
+   for(let z of [-1,1]){let tip=add(b,[cos(a+z*.65+wiggle),sin(a+z*.65+wiggle),z*.3],reach*.36);tissueStroke(c,[b,tip],col,width*.75,alpha*.84)}
+  }
+  cellBody(c,pos,col,size*.39,alpha)
+ }
+}
+function contactOn(e,t){return {p:tissueSample(e.pts,t),dir:add(tissueSample(e.pts,Math.min(1,t+.025)),tissueSample(e.pts,Math.max(0,t-.025)),-1)}}
+function regionTissue(){
+ let full=level==='all',chosen=deep&&full&&task>=0?new Set(memory>=0?memoryIds():tasks[task].ids):null;
+ let ids=deep&&!local()?displayIds:local()?[area]:regions.map(r=>r.i);
+ for(let id of ids){
+  if(chosen&&!chosen.has(id)||anatomical()&&insideView&&isOuter(id))continue;
+  if(level==='node'&&!tissueLinks.has(id)&&!opts.vesselsToggle)continue;
+  let n=nodes[id*10+7];if(!n)continue;
+  let base=anatomical()?soma4(n):position(n),rec=tissueLinks.get(id),phase=id*2.39996+.4;
+  let size=deep?(full?12:17):full?21:24;
+  let astroEdge=rec?.local[0]||rec?.incoming[0],primary=astroEdge?contactOn(astroEdge,astroEdge.local?.86:.96):{p:base,dir:[1,0,0]};
+  let anchor=primary.p,offset=[cos(phase),sin(phase),.38*cos(phase*2)];
+  let vessel=vesselFor(base,size,phase+.8),alpha=.88;
+  if(opts.vesselsToggle)drawVessel(vessel,full?.67:.89);
+  if(!gliaOn)continue;
+  let kind=memory>=0?memoryStage().glia:-1;
+  let allows=k=>(kind<0||kind===k)&&(gliaFilter<0||gliaFilter===k);
+  // Local contact is close to the terminal, and the cell's body is displaced from the connection.
+  if(allows(0)&&astroEdge){
+   let contacts=[primary];
+   if(rec.local.length>1){let extra=contactOn(rec.local[1],.84);if(len(add(extra.p,anchor,-1))<size*3.1)contacts.push(extra)}
+   drawAstro(add(anchor,offset,size*.92),contacts,vessel,size,alpha,phase)
+  }
+  if(allows(1)&&rec){
+   let e=rec.long[0]||rec.local[0];if(e){
+    // Position myelin on the existing drawn connection near this region, not across the whole wire.
+    let start=e.source===id,t=start?.23:.77,mid=tissueSample(e.pts,t),tracks=[{pts:e.pts,t}];
+    let e2=rec.long[1]||rec.local[1];if(e2){let t2=e2.source===id?.24:.76,mid2=tissueSample(e2.pts,t2);if(len(add(mid2,mid,-1))<size*3.2)tracks.push({pts:e2.pts,t:t2})}
+    drawOligo(add(mid,[-offset[1],offset[0],-.25],size*.82),tracks,size,alpha,phase)
+   }
+  }
+  if(allows(2))addMicro(add(base,[-offset[0],-offset[1],.4],size*1.1),size,alpha,phase)
+ }
+}
+function microTissue(){
+ let inc=filter!==2,out=filter!==1, tip=tips.filter(t=>inc?!t.out:t.out)[Math.floor(tips.filter(t=>inc?!t.out:t.out).length*.42)];
+ let contact=tip?.q||[-190,-28,0],size=31,astroPos=add(contact,[.5,-.9,.45],size*1.15);
+ let vessel=vesselFor(astroPos,size,1.2);
+ if(opts.vesselsToggle){drawVessel(vessel,.94);if(opts.labels){let q=proj(vessel.contact);overlays.push({p:[q[0],q[1]-30],start:q,text:'Капилляр',col:vesselColor})}}
+ if(!gliaOn)return;
+ let allows=k=>gliaFilter<0||gliaFilter===k;
+ let label=(pos,k)=>{if(opts.labels){let p=proj(pos);overlays.push({p:[p[0],p[1]+28],start:p,text:gliaKinds[k].name,col:gliaKinds[k].col})}};
+ if(allows(0)){
+  drawAstro(astroPos,[{p:contact,dir:[1,.3,0]}],vessel,size,1,1.2);label(astroPos,0)
+ }
+ if(allows(1)&&out){
+  const axon=[[-105,0,0],[-36,0,0],[90,3,0],[128,3,0]],pos=[23,47,18];
+  drawOligo(pos,[{pts:axon,t:.28},{pts:axon,t:.56},{pts:axon,t:.80}],size,1,.8);label(pos,1)
+ }
+ if(allows(2)){let pos=[inc?-154:150,-85,24];addMicro(pos,size,.96,2.2);label(pos,2)}
+}
+function drawTissue(){
+ if(!gliaOn&&!opts.vesselsToggle)return;
+ if(level==='micro')microTissue();else regionTissue()
+}
+
 const memories=[
  {name:'Моторная память · пианино',base:0,steps:[
  {name:'Первое движение',text:'Вы видите клавишу и сознательно выбираете движение пальца. Зрение и теменная кора помогают найти клавишу, премоторная кора планирует движение, M1 посылает команду.',pairs:[[13,10],[10,5],[0,5],[5,7],[6,7]],glia:0,gliaText:'Астроциты поддерживают обмен веществ и регулируют среду активных синапсов. Это происходит и при первом движении.',weight:1},
- {name:'Ошибка и обратная связь',text:'Вы слышите результат и ощущаете положение пальцев. Мозжечок участвует в уточнении движения, моторная кора корректирует следующую попытку.',pairs:[[17,18],[18,10],[8,47],[7,43],[43,47],[47,36],[36,7]],glia:0,gliaText:'Астроциты участвуют в регуляции передачи и пластичности локальных синапсов. На карте это зелёные клетки рядом с условными контактами.',weight:1},
+ {name:'Ошибка и обратная связь',text:'Вы слышите результат и ощущаете положение пальцев. Мозжечок участвует в уточнении движения, моторная кора корректирует следующую попытку.',pairs:[[17,18],[18,10],[8,47],[7,43],[43,47],[47,36],[36,7]],glia:0,gliaText:'Астроциты участвуют в регуляции передачи и пластичности локальных синапсов. На карте зелёные отростки касаются обозначенных условных синапсов.',weight:1},
  {name:'Повторение и закрепление навыка',text:'Повторение меняет эффективность нейронных контуров. Стриатум, моторная кора и мозжечок участвуют в освоении последовательности. Часть связей условно усилена.',pairs:[[5,30],[7,30],[30,32],[32,36],[36,6],[6,7],[47,36]],glia:1,gliaText:'Адаптивная миелинизация может участвовать в обучении. В опытах на мышах образование новых олигодендроцитов оказалось необходимым для освоения моторной задачи. Золотые сегменты — иллюстрация этого медленного процесса.',weight:2.4},
  {name:'Знакомая последовательность',text:'После практики движение требует меньше сознательного контроля. Моторные контуры быстрее и надёжнее организуют знакомую последовательность; сенсорная обратная связь по-прежнему важна.',pairs:[[6,7],[7,30],[30,32],[32,36],[36,6],[8,47],[47,36]],glia:1,gliaText:'Миелин влияет на скорость и согласованность проведения. Нельзя считать, что навык записан в одном олигодендроците или что все показанные пути миелинизируются при игре.',weight:3}]
  },
@@ -1098,16 +1226,12 @@ function drawMemoryRoutes(){
   line3(u,c1,c2,v,col,width,.84,.18+s.weight*.065,i*.14);
   let p=proj(bezier(u,c1,c2,v,.72)),q=proj(bezier(u,c1,c2,v,.68));
   g.save();g.translate(p[0],p[1]);g.rotate(Math.atan2(p[1]-q[1],p[0]-q[0]));path(g,[[6,0],[-5,4],[-3,0],[-5,-4]],true);g.fillStyle=col;g.fill();g.restore();
-  if(gliaOn&&(gliaFilter<0||gliaFilter===s.glia)&&i%2===0){
-   if(s.glia===1){for(let t of [.29,.42,.55]){let l=proj(bezier(u,c1,c2,v,t)),r=proj(bezier(u,c1,c2,v,t+.045));stroke(g,[l,r],gliaCol,width+3,.92)}}
-   const anchor=s.glia===1?bezier(u,c1,c2,v,.45):v,offset=add(anchor,[.6,-.9,.8],16);
-   let ap=proj(anchor),gp=proj(offset);stroke(g,[ap,gp],gliaCol,1,.65);gliaGlyph(offset,s.glia,14,.98,i*1.9);
-  }
+  saveTissueLink(na,nb,[u,c1,c2,v],.84);
  });
 }
 
 function render(){
- dirty=false;setup();g.clearRect(0,0,w,h);g.lineCap='round';g.lineJoin='round';hits=[];curves=[];overlays=[];
+ dirty=false;setup();g.clearRect(0,0,w,h);g.lineCap='round';g.lineJoin='round';hits=[];curves=[];overlays=[];tissueLinks=new Map();microActors=[];
  if(level==='micro')cell();
  else if(anatomical())anatomyMap();
  else if(deep&&!local())drawMap();
@@ -1116,13 +1240,13 @@ function render(){
  for(let r of list)surface(r);
  network();labelRegions(list)
  }
- drawMemoryRoutes();drawGlia();drawLabels()
+ drawMemoryRoutes();drawTissue();drawLabels()
 }
 function animate(t){
  let dt=Math.min(.05,(t-(motion||t))/1000);motion=t;
  if(opts.spin){$('hoverbox').hidden=true;yaw+=dt*.23;dirty=true}
  if(keys.size){for(let k of keys){let step=dt*240;if(k==='w'||k==='s')zoomBy(Math.exp(dt*(k==='w'?1:-1)));else if(k==='a'||k==='d')panX+=k==='a'?step:-step;else panY+=k==='e'?step:-step}dirty=true}
- if(!dirty&&!opts.pulse){requestAnimationFrame(animate);return}
+ if(!dirty&&!opts.pulse&&(!microActors.length||reducedMotion)){requestAnimationFrame(animate);return}
  if(dirty)render();
  ctx.clearRect(0,0,w,h);ctx.drawImage(layer,0,0,w,h);
  if(opts.pulse){tick+=dt;
@@ -1134,6 +1258,7 @@ function animate(t){
  }
  ctx.globalCompositeOperation='source-over'
  }
+ if(microActors.length){if(!reducedMotion)patrolTime+=dt;drawPatrol(ctx,patrolTime)}
  requestAnimationFrame(animate)
 }
 function state(id,b){$(id).setAttribute('aria-pressed',String(b))}
@@ -1235,4 +1360,5 @@ function openLink(){if(location.hash==='#anatomy')changeLayout(true);else if(loc
 window.addEventListener('hashchange',openLink);
 openLink();requestAnimationFrame(animate)
 </script></body></html>
+
 
