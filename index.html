@@ -95,10 +95,33 @@ header .stats{gap:16px}
 #layers4{gap:6px;margin-top:-5px}#layers4 button{flex:1;min-height:34px;border:1px solid #87f4dd45;padding:0 6px}
 @media(max-height:780px){#browse{gap:7px;padding:12px}#browse p{font-size:14px}#browse .sidefoot{display:none}}
 #gliaPanel{position:absolute;right:72px;top:145px;width:220px;padding:12px;z-index:5;font-size:13px;user-select:text}#gliaPanel button{white-space:normal;justify-content:flex-start;width:100%;min-height:32px;padding:4px 6px;text-align:left}#gliaPanel p{margin:6px 0;color:#b9c9de}#gliaPanel h3{margin:0 0 6px;font-size:16px}#gliaPanel .gliaDot{width:9px;height:9px;border-radius:50%;flex:none}#gliaPanel a{color:var(--a)}@media(max-width:800px){#gliaPanel{right:10px;top:120px;width:190px}} 
+
+#memoryPanel{display:flex;flex-direction:column;gap:10px;overflow:auto;min-height:0;scrollbar-width:thin;padding-right:2px;user-select:text}
+#memoryPanel .memoryChoices{display:flex;flex-direction:column;gap:3px}
+#memoryPanel button{white-space:normal;text-align:left;justify-content:flex-start;min-height:34px;padding:7px 9px;border:1px solid #ffffff1a}
+#memoryPanel .memoryChoices button[aria-pressed=true]{border-color:#6df0dc66;background:#6df0dc17}
+#memoryPanel .memoryStep{border-top:1px solid #ffffff20;padding-top:10px}
+#memoryPanel #memoryCounter{font-size:12px;color:#8ebeb8;letter-spacing:.04em}
+#memoryPanel h3{margin:4px 0 6px;font-size:17px}
+#memoryPanel .memoryNav{display:flex;gap:4px}
+#memoryPanel .memoryNav button{flex:1;justify-content:center;text-align:center;padding:6px 3px;font-size:13px}
+#memoryPanel button:disabled{opacity:.35;cursor:default}
+#memoryPanel .memoryDots{display:flex;gap:5px}
+#memoryPanel .memoryDots button{flex:1;min-height:16px;padding:0;border-radius:4px;background:#23334a}
+#memoryPanel .memoryDots button[aria-pressed=true]{background:var(--a)}
+#memoryPanel .memoryGlia{padding:9px 10px;background:#0a1424;border-radius:9px;border:1px solid #ffffff20;font-size:13px;line-height:1.45}
+#memoryPanel .memoryGlia b{display:block;margin-bottom:4px}
+#memoryPanel #memoryRegions{font-size:12px;color:#a6bad3}
+#memoryPanel a{color:var(--a)}
+#memoryPanel details{font-size:12px;color:#a6bad3}
+#memoryPanel summary{cursor:pointer}
+#versions #memoryMode{color:#c4e8e2}
+#versions #memoryMode[aria-pressed=true]{color:var(--a)}
+@media(max-width:670px){#versions button{padding:0 6px}}
 </style></head>
 <body><main id="stage">
 <canvas id="view" aria-label="Объёмная модель шести областей мозга. Поверните её или выберите отдел в меню."></canvas>
-<header><div class="flex"><div class="brand"><svg width="40" height="40" viewBox="0 0 44 44" fill="none" stroke="#74edda" stroke-width="1.55"><path d="M21 7Q16 1 11 8Q5 8 6 15Q0 21 6 27Q4 34 12 35Q16 43 21 37ZM24 7Q30 1 34 9Q41 10 38 17Q45 23 38 29Q39 36 32 36Q27 43 24 37Z"/><path d="M6 15L13 18 21 12M6 27L13 25 13 18M12 35L16 30 21 31M26 16L32 12 38 17M24 24L33 24 38 29M33 24L30 33"/><g fill="#a5fff0"><circle cx="13" cy="18" r="2"/><circle cx="13" cy="25" r="1.6"/><circle cx="32" cy="12" r="1.6"/><circle cx="33" cy="24" r="2"/><circle cx="16" cy="30" r="1.5"/></g></svg>Нейроатлас <small>3D</small></div><div id="versions"><button id="overview" aria-pressed="true">Обзор</button><button id="functional" aria-pressed="false" title="Подробная карта для компьютера"><svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10"/></svg>Функции</button></div></div>
+<header><div class="flex"><div class="brand"><svg width="40" height="40" viewBox="0 0 44 44" fill="none" stroke="#74edda" stroke-width="1.55"><path d="M21 7Q16 1 11 8Q5 8 6 15Q0 21 6 27Q4 34 12 35Q16 43 21 37ZM24 7Q30 1 34 9Q41 10 38 17Q45 23 38 29Q39 36 32 36Q27 43 24 37Z"/><path d="M6 15L13 18 21 12M6 27L13 25 13 18M12 35L16 30 21 31M26 16L32 12 38 17M24 24L33 24 38 29M33 24L30 33"/><g fill="#a5fff0"><circle cx="13" cy="18" r="2"/><circle cx="13" cy="25" r="1.6"/><circle cx="32" cy="12" r="1.6"/><circle cx="33" cy="24" r="2"/><circle cx="16" cy="30" r="1.5"/></g></svg>Нейроатлас <small>3D</small></div><div id="versions"><button id="overview" aria-pressed="true">Обзор</button><button id="functional" aria-pressed="false" title="Подробная карта для компьютера"><svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10"/></svg>Функции</button><button id="memoryMode" aria-pressed="false" title="Интерактивные сценарии памяти">Память</button></div></div>
 <div class="flex"><div class="stats" id="stats"><span><b>6</b> отделов</span><span><b>60</b> нейронов</span><span><b>6 000</b> синапсов</span></div>
 <button class="square" id="save" data-icon="save" title="Скачать автономную модель"></button><button class="square" id="help" data-icon="help" title="Как устроена модель"></button></div></header>
 <button class="glass" id="areas" data-icon="layers" title="Выбор отдела"><span>Отделы</span></button>
@@ -128,6 +151,17 @@ header .stats{gap:16px}
 <div class="options" id="catalog"><button id="functions">Функции</button><button id="structures">Области</button></div>
 <div class="query" id="query"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="lookup" autocomplete="off" type="search" aria-label="Поиск по функциям и областям" placeholder="Поиск по функциям"></div>
 <div id="entries"></div>
+<div id="memoryPanel" hidden>
+<h2>Как работает память</h2>
+<div class="memoryChoices" id="memoryChoices"></div>
+<div class="memoryStep"><div id="memoryCounter"></div><h3 id="memoryTitle"></h3><p id="memoryText"></p></div>
+<div id="memoryDots" class="memoryDots" aria-label="Этапы сценария"></div>
+<div class="memoryNav"><button id="memoryPrev">← Назад</button><button id="memoryPlay">▶ Пуск</button><button id="memoryNext">Далее →</button></div>
+<div id="memoryGlia" class="memoryGlia"></div>
+<div id="memoryRegions"></div>
+<small>Стрелки показывают условные направления взаимодействия, толщина — условное усиление связей, а не измерения. Время анимации не соответствует реальному времени мозга.</small>
+<details><summary>Научные источники</summary><p><a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/19061920/">Моторное обучение и базальные ганглии</a><br><a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/25324381/">Миелинизация и моторное обучение (мыши)</a><br><a target="_blank" rel="noopener" href="https://doi.org/10.1016/j.tics.2019.09.011">Временная динамика воспоминаний</a><br><a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/41085104/">Астроциты и память</a></p></details>
+</div>
 <div class="sidefoot">Учебная схема. Расположение и связи условны. Перечень областей неполный.</div>
 </aside>
 <section id="gliaPanel" class="glass" hidden><h3>Глиальные клетки</h3><div id="gliaTypes"></div><p id="gliaDesc"></p><button id="gliaLearn">Механизмы памяти и источники</button><p>Условные клетки, не карта плотности.</p></section><dialog id="gliaGuide"><button onclick="this.parentNode.close()">Закрыть</button><h2>Глия и память</h2><p><b>Астроциты:</b> регулируют внеклеточные ионы, захват медиаторов и метаболическую поддержку. Кальциевые сигналы и взаимодействие с синапсами могут влиять на пластичность.</p><p><b>Олигодендроциты:</b> формируют миелин, меняют условия проведения импульсов; адаптивная миелинизация связана с обучением.</p><p><b>Микроглия:</b> иммунный надзор и ремоделирование синапсов, в том числе их удаление в определённых условиях.</p><p>Долговременная память не доказана как хранилище исключительно в глии. Нейронные ансамбли и синаптическая пластичность остаются центральными механизмами; вклад глии активно изучается. Цвета, число клеток, контакты и скорости на карте иллюстративны.</p><p>Источники: <a href="https://doi.org/10.1038/nrn.2017.95" target="_blank" rel="noopener">глия и пластичность миелина</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/?term=astrocytes+synaptic+plasticity+memory+review" target="_blank" rel="noopener">обзоры астроцитов и памяти</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/?term=microglia+synaptic+remodeling+review" target="_blank" rel="noopener">обзоры микроглии</a>.</p></dialog><div id="hoverbox" hidden></div>
@@ -277,6 +311,7 @@ const tasks=[
 ['Дыхание и пульс','Стволовые центры регулируют базовые ритмы. Состояние организма и эмоции меняют эту регуляцию.',[44,37,22,23,27]],
 ['Навигация','Чтобы найти дорогу, нужно сопоставить зрительные ориентиры, направление движения и память о месте.',[25,26,24,10,16,14]]
 ].map(([name,desc,ids],i)=>({name,desc,ids,i}));
+let memory=-1,memoryStep=0,memoryTimer=null, memoryGliaBefore=false,memoryFilterBefore=-1;
 let deep=false,task=-1,category=0,displayIds=[],sceneSet=new Set(),routeLinks=[],detailed,viewLayout=[],currentPanel='',areaHighlight=-1;
 const simple={regions,nodes,edges};
 function makeDetailed(){
@@ -327,7 +362,7 @@ function switchAtlas(on){
  if(on&&(w<1100||h<680)){$('screenNotice').showModal();return}
  if(on===deep)return;
  if(on&&!detailed)detailed=makeDetailed();
- deep=on;if(!deep){anatomy=false;applySpread(diagramSpread)}$('spreadTitle').textContent=deep?'Раздвинуть области и отделы':'Раздвинуть отделы';$('spread').setAttribute('aria-label',$('spreadTitle').textContent);task=-1;category=0;currentPanel='';$('lookup').value='';
+ if(!on&&memory>=0)closeMemory(false);deep=on;if(!deep){anatomy=false;applySpread(diagramSpread)}$('spreadTitle').textContent=deep?'Раздвинуть области и отделы':'Раздвинуть отделы';$('spread').setAttribute('aria-label',$('spreadTitle').textContent);task=-1;category=0;currentPanel='';$('lookup').value='';
  ({regions,nodes,edges}=deep?detailed:simple);
  $('stage').classList.toggle('deep',deep);$('browse').hidden=!deep;$('hoverbox').hidden=true;
  $('stats').innerHTML=deep?'<span><b>48</b> областей</span><span><b>480</b> нейронов</span><span><b>48 000</b> синапсов</span>':basicStats;
@@ -339,13 +374,16 @@ function switchAtlas(on){
  go('all')
 }
 const basicStats=$('stats').innerHTML,basicGuide=$('helpStats').textContent;
-$('overview').onclick=()=>switchAtlas(false);$('functional').onclick=()=>switchAtlas(true);
+$('overview').onclick=()=>switchAtlas(false);$('functional').onclick=()=>{if(memory>=0)closeMemory();else switchAtlas(true)};
 $('functions').onclick=()=>catalog(0);$('structures').onclick=()=>catalog(1);
 $('allAreas').onclick=()=>catalog(category);
 $('lookup').oninput=()=>fillEntries();
-function catalog(c){category=c;task=-1;$('lookup').value='';currentPanel='';go('all')}
-function selectTask(i){task=i;go('all')}
+function catalog(c){if(memory>=0)closeMemory(false);category=c;task=-1;$('lookup').value='';currentPanel='';go('all')}
+function selectTask(i){if(memory>=0)closeMemory(false);task=i;go('all')}
 function sidebar(){
+ let story=memory>=0&&level==='all';
+ $('memoryPanel').hidden=!story;$('summary').hidden=$('entries').hidden=story;
+ state('memoryMode',memory>=0);if(story){$('query').hidden=$('catalog').hidden=$('allAreas').hidden=true;currentPanel='memory';memoryUI();return}
  let menu=level==='all'&&task<0,current=tasks[task],r=regions[area];
  let key=[level,task,area,selected,category].join('/');
  if(currentPanel===key)return;
@@ -569,7 +607,7 @@ function annotate4(labels){
  }
 }
 function anatomyMap(){
- const chosen=task>=0?new Set(tasks[task].ids):null;
+ const chosen=task>=0?new Set(memory>=0?memoryIds():tasks[task].ids):null;
  let hi=areaHighlight>=0?areaHighlight:hover.startsWith('r')?+hover.slice(1):-1;
  const faded=i=>hi!==i&&(chosen?!chosen.has(i):insideView&&isOuter(i));
  let labels=[],patches=[];anatomyHit=[];
@@ -608,7 +646,7 @@ function anatomyMap(){
   }
   anatomyHit.push(a)
  }
- if(filter!==1)for(let e of routeLinks){
+ if(filter!==1&&memory<0)for(let e of routeLinks){
   let {a,b,rand}=e;
   if(cut4&&((a.r!==44&&a.j<5)||(b.r!==44&&b.j<5)))continue;
   if(chosen&&(!chosen.has(a.r)||!chosen.has(b.r)))continue;
@@ -667,7 +705,7 @@ function detailedSetup(){
 function drawMap(){
  const focus=level==='node',full=level==='all',dense=displayIds.length>14;
  const high=areaHighlight>=0?areaHighlight:hover.startsWith('r')?+hover.slice(1):-1;
- const chosen=full&&task>=0?new Set(tasks[task].ids):null;
+ const chosen=full&&task>=0?new Set(memory>=0?memoryIds():tasks[task].ids):null;
  const titles=full?envelopes(chosen):[];
  const order=displayIds.map(i=>regions[i]);
  for(let r of order)r.centerP=proj(point(r.center,r.i));
@@ -689,7 +727,7 @@ function drawMap(){
   }
   g.lineWidth=.6;g.strokeStyle=r.col+(hot?'64':'35');g.stroke()
  }
- const active=new Set(),links=focus?edges.filter(e=>(e.a.id===selected&&filter!==1)||(e.b.id===selected&&filter!==2)):filter===1?[]:routeLinks;
+ const active=new Set(),links=focus?edges.filter(e=>(e.a.id===selected&&filter!==1)||(e.b.id===selected&&filter!==2)):filter===1||memory>=0?[]:routeLinks;
  for(let e of links){
   let {a,b,rand,local}=e;
   if(chosen&&(!chosen.has(a.r)||!chosen.has(b.r)))continue;
@@ -720,7 +758,7 @@ function drawMap(){
    for(let n of cells)for(let k=1;k<=(dense?2:4);k++){
     let b=cells[(n.j+k)%10];
     stroke(g,[n.scr,b.scr],r.col,clamp(scale*.67,.5,1.3),dense?.39:.35);
-    if(k===1&&(!dense||hot)&&n.j%3===0)curves.push({points:[n.scr,n.scr,b.scr,b.scr],col:r.col,speed:.42,phase:n.j*.15,wide:1})
+    if(memory<0&&k===1&&(!dense||hot)&&n.j%3===0)curves.push({points:[n.scr,n.scr,b.scr,b.scr],col:r.col,speed:.42,phase:n.j*.15,wide:1})
    }
   }
   for(let n of cells){
@@ -962,7 +1000,7 @@ const gliaKinds=[
  {name:'Микроглия',col:'#d6a0ff',desc:'Иммунный надзор и ремоделирование синапсов.'}
 ];
 let gliaOn=false,gliaFilter=-1;
-function gliaUI(){state('gliaToggle',gliaOn);$('gliaPanel').hidden=!gliaOn;$('gliaDesc').textContent=gliaFilter<0?'Все три типа. Нажмите на тип, чтобы выделить его.':gliaKinds[gliaFilter].desc;for(const b of $('gliaTypes').children)b.setAttribute('aria-pressed',String(+b.dataset.kind===gliaFilter));dirty=true}
+function gliaUI(){state('gliaToggle',gliaOn);$('gliaPanel').hidden=!gliaOn||memory>=0;$('gliaDesc').textContent=gliaFilter<0?'Все три типа. Нажмите на тип, чтобы выделить его.':gliaKinds[gliaFilter].desc;for(const b of $('gliaTypes').children)b.setAttribute('aria-pressed',String(+b.dataset.kind===gliaFilter));dirty=true}
 for(let i=0;i<3;i++){const b=document.createElement('button');b.dataset.kind=i;b.innerHTML='<span class="gliaDot" style="background:'+gliaKinds[i].col+'"></span>'+gliaKinds[i].name;b.onclick=()=>{gliaFilter=gliaFilter===i?-1:i;gliaUI()};$('gliaTypes').append(b)}
 $('gliaToggle').onclick=()=>{gliaOn=!gliaOn;gliaUI()};$('gliaLearn').onclick=()=>$('gliaGuide').showModal();
 function gliaGlyph(pos,k,size,alpha,phase){
@@ -973,13 +1011,91 @@ function gliaGlyph(pos,k,size,alpha,phase){
  circle(g,p,r*.53,col,alpha);circle(g,p,r*.24,'#ffffff',alpha);
 }
 function drawGlia(){
- if(!gliaOn)return;
+ if(!gliaOn||memory>=0)return;
  if(level==='micro'){const positions=[[-151,-58,16],[15,38,12],[113,-69,-12]];for(let k=0;k<3;k++)if(gliaFilter<0||gliaFilter===k){gliaGlyph(positions[k],k,22,1,k);if(opts.labels){let p=proj(positions[k]);overlays.push({p:[p[0],p[1]+35],text:gliaKinds[k].name,col:gliaKinds[k].col})}}return}
- const chosen=deep&&level==='all'&&task>=0?new Set(tasks[task].ids):null;
+ const chosen=deep&&level==='all'&&task>=0?new Set(memory>=0?memoryIds():tasks[task].ids):null;
  let list=nodes.filter(n=>(!local()||n.r===area)&&(!deep||local()||anatomical()||displayIds.includes(n.r))&&(!anatomical()||!cut4||n.r===44||n.j>=5));
  let full=level==='all';
  for(let n of list){if(full&&n.j%5>2)continue;let k=n.j%5%3;if(gliaFilter>=0&&k!==gliaFilter)continue;let base=anatomical()?soma4(n):position(n),a=n.id*2.39996;let size=full?(deep?8:12):7;let pos=add(base,[cos(a),sin(a),cos(a*2)*.7],size*1.8);let alpha=chosen&&!chosen.has(n.r)?.12:anatomical()&&insideView&&isOuter(n.r)?.18:.86;gliaGlyph(pos,k,size,alpha,a)}
 }
+const memories=[
+ {name:'Моторная память · пианино',base:0,steps:[
+ {name:'Первое движение',text:'Вы видите клавишу и сознательно выбираете движение пальца. Зрение и теменная кора помогают найти клавишу, премоторная кора планирует движение, M1 посылает команду.',pairs:[[13,10],[10,5],[0,5],[5,7],[6,7]],glia:0,gliaText:'Астроциты поддерживают обмен веществ и регулируют среду активных синапсов. Это происходит и при первом движении.',weight:1},
+ {name:'Ошибка и обратная связь',text:'Вы слышите результат и ощущаете положение пальцев. Мозжечок участвует в уточнении движения, моторная кора корректирует следующую попытку.',pairs:[[17,18],[18,10],[8,47],[7,43],[43,47],[47,36],[36,7]],glia:0,gliaText:'Астроциты участвуют в регуляции передачи и пластичности локальных синапсов. На карте это зелёные клетки рядом с условными контактами.',weight:1},
+ {name:'Повторение и закрепление навыка',text:'Повторение меняет эффективность нейронных контуров. Стриатум, моторная кора и мозжечок участвуют в освоении последовательности. Часть связей условно усилена.',pairs:[[5,30],[7,30],[30,32],[32,36],[36,6],[6,7],[47,36]],glia:1,gliaText:'Адаптивная миелинизация может участвовать в обучении. В опытах на мышах образование новых олигодендроцитов оказалось необходимым для освоения моторной задачи. Золотые сегменты — иллюстрация этого медленного процесса.',weight:2.4},
+ {name:'Знакомая последовательность',text:'После практики движение требует меньше сознательного контроля. Моторные контуры быстрее и надёжнее организуют знакомую последовательность; сенсорная обратная связь по-прежнему важна.',pairs:[[6,7],[7,30],[30,32],[32,36],[36,6],[8,47],[47,36]],glia:1,gliaText:'Миелин влияет на скорость и согласованность проведения. Нельзя считать, что навык записан в одном олигодендроците или что все показанные пути миелинизируются при игре.',weight:3}]
+ },
+ {name:'Запоминание · новый эпизод',base:2,steps:[
+ {name:'Восприятие события',text:'Представьте, что вы впервые оказались в новом месте. Зрительная и слуховая кора обрабатывают признаки, ассоциативные области связывают их с контекстом, внимание помогает выделить важное.',pairs:[[13,14],[14,20],[17,18],[20,19],[18,19],[0,10]],glia:0,gliaText:'Астроциты поддерживают работу активных нейронов и регулируют внеклеточную среду.',weight:1},
+ {name:'Связывание деталей',text:'Энторинальная кора и гиппокамп участвуют в связывании разрозненных признаков с контекстом события. Параллельные корковые сети также участвуют в кодировании.',pairs:[[19,25],[11,25],[20,25],[25,26],[26,25],[27,26]],glia:0,gliaText:'Астроцитарные сигналы и обмен веществ могут влиять на синаптическую пластичность. Механизмы исследуются; это не передача готовой записи в глию.',weight:1.6},
+ {name:'Консолидация',text:'После события, в том числе во время сна, нейронные ансамбли могут реактивироваться, а связи между гиппокампом и корковыми сетями перестраиваться. На карте время сильно сжато.',pairs:[[26,25],[25,19],[25,11],[26,24],[24,1],[19,11]],glia:0,gliaText:'Глия участвует в поддержке нейронных сетей. Микроглия способна ремоделировать синапсы, но её конкретная роль для данного эпизода не задана — удаление контактов здесь не моделируется.',weight:2.7},
+ {name:'След памяти',text:'Распределённые нейронные ансамбли и изменённые синапсы могут поддерживать память о событии. Это не один файл в одной клетке.',pairs:[[26,25],[25,19],[25,11],[26,24],[24,1]],glia:0,gliaText:'Астроциты могут участвовать в поддержании и регуляции памяти. Доказательств, что вся долговременная память хранится только в глии, нет.',weight:2.7}]
+ },
+ {name:'Вспоминание · знакомый эпизод',base:2,steps:[
+ {name:'Подсказка',text:'Вы видите знакомое место. Зрительный сигнал обрабатывается в корковых областях и может активировать связанные с ним сети памяти.',pairs:[[13,14],[14,20],[20,19],[19,25]],glia:0,gliaText:'Астроциты регулируют передачу в активных сетях. Они не изображены как отдельное хранилище, считывающее воспоминание.',weight:1.5},
+ {name:'Восстановление по части деталей',text:'Гиппокамп может завершать паттерн — реактивировать более полный ансамбль по неполной подсказке. Это условная схема, а не буквальный однонаправленный маршрут.',pairs:[[25,26],[26,25],[26,24],[25,19],[25,11]],glia:0,gliaText:'Исследования связывают астроциты с регуляцией активности ансамблей при формировании и извлечении памяти. Их вклад зависит от области и условий.',weight:2.6},
+ {name:'Реактивация коры',text:'Элементы события вновь представлены в распределённых корковых сетях: место, образ, контекст, значение. Воспоминание реконструируется и может отличаться от оригинала.',pairs:[[26,25],[25,19],[19,20],[19,18],[24,11],[11,1],[27,26]],glia:0,gliaText:'Глия поддерживает работу реактивированных сетей. Временная последовательность и роли клеток здесь иллюстративны.',weight:2.6}]
+ }
+];
+function memoryStage(){return memories[memory].steps[memoryStep]}
+function memoryIds(){return [...new Set(memoryStage().pairs.flat())]}
+function stopMemoryTimer(){if(memoryTimer!==null){clearInterval(memoryTimer);memoryTimer=null}}
+function memoryUI(){
+ if(memory<0)return;
+ const m=memories[memory],s=memoryStage();
+ for(let b of $('memoryChoices').children)b.setAttribute('aria-pressed',String(+b.dataset.story===memory));
+ $('memoryCounter').textContent='Этап '+(memoryStep+1)+' из '+m.steps.length;
+ $('memoryTitle').textContent=s.name;$('memoryText').textContent=s.text;
+ $('memoryPrev').disabled=memoryStep===0;$('memoryNext').disabled=memoryStep===m.steps.length-1;
+ $('memoryPlay').textContent=memoryTimer!==null?'Ⅱ Пауза':memoryStep===m.steps.length-1?'↻ Сначала':'▶ Пуск';
+ $('memoryDots').replaceChildren();m.steps.forEach((v,i)=>{const b=document.createElement('button');b.title=v.name;b.setAttribute('aria-label','Этап '+(i+1)+': '+v.name);b.setAttribute('aria-pressed',String(i===memoryStep));b.onclick=()=>{stopMemoryTimer();setMemoryStep(i)};$('memoryDots').append(b)});
+ const color=gliaKinds[s.glia].col;$('memoryGlia').innerHTML='<b style="color:'+color+'">'+gliaKinds[s.glia].name+'</b>'+s.gliaText;
+ $('memoryRegions').textContent='На карте: '+memoryIds().map(i=>regions[i].shortName).join(' · ');
+}
+function setMemoryStep(i){memoryStep=clamp(i,0,memories[memory].steps.length-1);areaHighlight=-1;hover='';$('hoverbox').hidden=true;memoryUI();dirty=true}
+function beginMemory(i){
+ if(!deep)switchAtlas(true);if(!deep)return;
+ stopMemoryTimer();
+ if(memory<0){memoryGliaBefore=gliaOn;memoryFilterBefore=gliaFilter;gliaOn=true;gliaFilter=-1}
+ memory=i;memoryStep=0;task=memories[i].base;currentPanel='';
+ state('memoryMode',true);gliaUI();go('all');memoryUI();
+}
+function closeMemory(navigate=true){
+ if(memory<0)return;
+ stopMemoryTimer();memory=-1;task=-1;currentPanel='';gliaOn=memoryGliaBefore;gliaFilter=memoryFilterBefore;
+ state('memoryMode',false);gliaUI();
+ $('memoryPanel').hidden=true;$('summary').hidden=$('entries').hidden=false;
+ if(navigate)go('all');
+}
+memories.forEach((m,i)=>{const b=document.createElement('button');b.textContent=m.name;b.dataset.story=i;b.onclick=()=>beginMemory(i);$('memoryChoices').append(b)});
+$('memoryMode').onclick=()=>memory>=0?closeMemory():beginMemory(0);
+$('memoryPrev').onclick=()=>{stopMemoryTimer();setMemoryStep(memoryStep-1)};
+$('memoryNext').onclick=()=>{stopMemoryTimer();setMemoryStep(memoryStep+1)};
+$('memoryPlay').onclick=()=>{
+ if(memoryTimer!==null){stopMemoryTimer();memoryUI();return}
+ if(memoryStep===memories[memory].steps.length-1)setMemoryStep(0);
+ memoryTimer=setInterval(()=>{if(memory<0){stopMemoryTimer();return}if(memoryStep===memories[memory].steps.length-1){stopMemoryTimer();memoryUI();return}setMemoryStep(memoryStep+1)},6500);
+ memoryUI();
+};
+function drawMemoryRoutes(){
+ if(memory<0||!deep||level!=='all'||filter===1)return;
+ const s=memoryStage(),col='#78f9e3',gliaCol=gliaKinds[s.glia].col;
+ s.pairs.forEach(([a,b],i)=>{
+  let na=nodes[a*10+7],nb=nodes[b*10+8],u=anatomical()?soma4(na):position(na),v=anatomical()?soma4(nb):position(nb);
+  let d=add(v,u,-1),off=mul([-d[1],d[0],0],.10+(i%3)*.035);off[2]=30+(i%3)*14;
+  let c1=add(mix(u,v,.29),off),c2=add(mix(u,v,.69),off),width=1.1+s.weight*.87;
+  line3(u,c1,c2,v,col,width*3,.11,0,0);
+  line3(u,c1,c2,v,col,width,.84,.18+s.weight*.065,i*.14);
+  let p=proj(bezier(u,c1,c2,v,.72)),q=proj(bezier(u,c1,c2,v,.68));
+  g.save();g.translate(p[0],p[1]);g.rotate(Math.atan2(p[1]-q[1],p[0]-q[0]));path(g,[[6,0],[-5,4],[-3,0],[-5,-4]],true);g.fillStyle=col;g.fill();g.restore();
+  if(gliaOn&&(gliaFilter<0||gliaFilter===s.glia)&&i%2===0){
+   if(s.glia===1){for(let t of [.29,.42,.55]){let l=proj(bezier(u,c1,c2,v,t)),r=proj(bezier(u,c1,c2,v,t+.045));stroke(g,[l,r],gliaCol,width+3,.92)}}
+   const anchor=s.glia===1?bezier(u,c1,c2,v,.45):v,offset=add(anchor,[.6,-.9,.8],16);
+   let ap=proj(anchor),gp=proj(offset);stroke(g,[ap,gp],gliaCol,1,.65);gliaGlyph(offset,s.glia,14,.98,i*1.9);
+  }
+ });
+}
+
 function render(){
  dirty=false;setup();g.clearRect(0,0,w,h);g.lineCap='round';g.lineJoin='round';hits=[];curves=[];overlays=[];
  if(level==='micro')cell();
@@ -990,7 +1106,7 @@ function render(){
  for(let r of list)surface(r);
  network();labelRegions(list)
  }
- drawGlia();drawLabels()
+ drawMemoryRoutes();drawGlia();drawLabels()
 }
 function animate(t){
  let dt=Math.min(.05,(t-(motion||t))/1000);motion=t;
@@ -1037,15 +1153,16 @@ function showUI(){
  if(deep){
  $('hint').textContent=local()?'Выберите нейрон, чтобы увидеть его входящие и исходящие связи':level==='micro'?'Голубые точки обозначают входы, оранжевые — выходы':level==='node'?'Показаны только области, связанные с выбранным нейроном в модели':'Наведите на область для пояснения · Нажмите для увеличения · Линии объединяют связи модели';
  if(anatomical())$('hint').textContent=cut4?'Разрез по средней линии · Видны правые половины парных структур и их связи · Ствол сохранён в контуре':'Условная анатомия · Наведите на область для пояснения · Для выбора нейрона увеличьте масштаб';
- if(all)$('modes').lastChild.textContent='Между областями'
+ if(all)$('modes').lastChild.textContent='Между областями';if(memory>=0)$('hint').textContent='Память · подсвечены области текущего этапа · стрелки условны'
  }
  for(let id in opts)state(id,opts[id]);dirty=true
 }
 function go(l,r=-1,n=-1){
+ if(l!=='all'&&memory>=0)closeMemory(false);
  let stay=deep&&level==='all'&&l==='all';if(stay&&task>=0)areaHighlight=-1;
  level=l;area=r;selected=n;filter=0;if(!stay)home();else hover='';showUI()
 }
-function back(){if(deep&&level==="all"&&task>=0)return catalog(category);if(level==='micro')go('node',area,selected);else if(level==='node'||level==='external')go('region',area);else go('all')}
+function back(){if(memory>=0){closeMemory();return}if(deep&&level==="all"&&task>=0)return catalog(category);if(level==='micro')go('node',area,selected);else if(level==='node'||level==='external')go('region',area);else go('all')}
 function activate(key){
  if(!key)return;
  let i=Number(key.slice(1));
@@ -1108,3 +1225,4 @@ function openLink(){if(location.hash==='#anatomy')changeLayout(true);else if(loc
 window.addEventListener('hashchange',openLink);
 openLink();requestAnimationFrame(animate)
 </script></body></html>
+
