@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Нейроатлас — интерактивная модель мозга</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--ink:#f2f6ff;--muted:#a2b3cb;--rim:#ffffff21;--a:#6df0dc;--bg:#060b16}
+body{margin:0;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:var(--bg);overflow:hidden;user-select:none;-webkit-tap-highlight-color:transparent}
+main{width:100%;height:100vh;height:100dvh;position:relative;background:radial-gradient(ellipse at 48% 47%,#122240 0,#091427 45%,#060b16 81%);isolation:isolate;overflow:hidden}
+main:before{content:"";position:absolute;inset:0;background:radial-gradient(#91baff26 .7px,transparent 1px) 50% 50% / 24px 24px;mask-image:radial-gradient(ellipse,#0008,#000,#0004);pointer-events:none}
+canvas{position:absolute;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+header,.flex,button,.bar,.pill,.brand,.stats,.tool,.tabs,.listitem{display:flex;align-items:center}
+header{height:74px;padding:0 3%;position:relative;border-bottom:1px solid #ffffff15;background:#060c18b3;justify-content:space-between}
+.brand{font-size:23px;font-weight:650;letter-spacing:-.7px;gap:11px}
+.brand small{font:600 12px/1.5 monospace;padding:1px 6px;letter-spacing:.5px;background:#67e6d710;color:var(--a);border:1px solid #67e6d743;border-radius:6px}
+.stats{gap:26px;margin-right:22px;border-right:1px solid var(--rim);padding-right:26px;color:var(--muted);font-size:14px}.stats b{font-size:16px;font-weight:600;color:#eef6ff;margin-right:3px}
+button,input{font:inherit;cursor:pointer}button{border:none;background:none;justify-content:center;gap:8px;color:#bfcee2;border-radius:10px;transition:background .18s,color .18s;font-size:14px;font-weight:500;min-height:40px;padding:0 13px;white-space:nowrap}button:hover{background:#ffffff10;color:white}button:focus-visible,input:focus-visible{outline:2px solid var(--a)}button svg{width:19px;height:19px;flex-shrink:0}button[aria-pressed=true]{color:var(--a);background:#61efd911}
+.square{width:42px;height:42px;padding:0}.square svg{width:21px;height:21px}
+.glass,.bar,.tabs,.tool{background:#101a2cea;box-shadow:0 6px 26px #0003;border:1px solid var(--rim);backdrop-filter:blur(14px);border-radius:16px}
+.tabs,.bar,.hint,.info{position:absolute;left:50%;transform:translateX(-50%)}
+.tabs{top:94px;padding:4px;gap:2px;border-radius:14px}
+.tabs button{min-height:35px;padding:0 17px}.tabs button[aria-pressed=true]{background:#2b3c55;color:white;box-shadow:0 1px 3px #0003,inset 0 1px 0 #ffffff17}
+.tool{position:absolute;right:2.6%;top:50%;transform:translateY(-50%);flex-direction:column;padding:4px;gap:2px}
+hr{margin:3px auto;border:0;background:var(--rim);height:1px;width:28px}
+.bar{bottom:42px;padding:9px 11px;gap:6px;max-width:98%}.slider{padding:0 16px 0 8px;display:flex;align-items:center;gap:12px;white-space:nowrap;font-size:14px}
+.slider svg{color:#c3d2e8;width:21px;height:21px}
+input{width:clamp(90px,12vw,200px);accent-color:var(--a);margin:0;height:24px;appearance:none;background:transparent}
+input::-webkit-slider-runnable-track{height:4px;border-radius:8px;background:linear-gradient(to right,var(--a) var(--progress,45%),#39465b var(--progress,45%))}
+input::-webkit-slider-thumb{appearance:none;border:2px solid #0a222a;background:var(--a);border-radius:100%;width:17px;height:17px;margin-top:-6px;box-shadow:0 0 0 3px #64f6db24}
+.sep{height:25px;background:var(--rim);width:1px;margin:0 3px}
+.hint{bottom:12px;font-size:13px;color:var(--muted);white-space:nowrap;pointer-events:none}
+.info{bottom:115px;max-width:90%;width:max-content;font-size:15px;display:flex;gap:14px;align-items:center;background:#081222d9;padding:8px 14px;border:1px solid var(--rim);border-radius:14px}
+.info b{color:var(--accent);font-weight:600}.info span{color:#cedbea}.info button{min-height:34px;background:#253750;color:white}.info button:hover{background:#355375}
+#back,#areas{position:absolute;left:2.6%;top:95px;font-size:14px;border-radius:12px}
+#choose{position:absolute;left:2.6%;top:144px;width:235px;padding:7px;z-index:4}
+#choose button{justify-content:flex-start;width:100%;gap:12px;font-size:15px}i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+dialog{background:#101c30;color:#dce7fa;width:min(530px,94%);max-height:90dvh;border:1px solid #39465e;border-radius:22px;padding:24px 28px;box-shadow:0 20px 70px #000a;user-select:text}
+dialog::backdrop{background:#02060dad;backdrop-filter:blur(6px)}dialog p{margin:12px 0}dialog h2{margin:0 0 18px;font-size:22px}dialog b{color:var(--a)}dialog button{float:right}dialog a{color:var(--a)}dialog small{font-size:14px;color:#b1c2d8}
+[hidden]{display:none!important}
+@media(max-width:350px){.tabs button{padding:0 6px;font-size:12px}}
+@media(max-width:980px){.bar button{padding:0 9px}.stats{gap:14px;margin-right:10px;padding-right:15px}.bar{gap:3px}.slider{padding:0 6px}.info{font-size:14px}}
+@media(max-width:800px){header{height:59px;padding:0 12px}.brand{font-size:19px;gap:7px}.brand svg{width:31px}.stats{display:none}.tabs{top:73px}.tabs button{padding:0 12px;font-size:13px}.bar{bottom:36px;flex-wrap:wrap;width:min(96%,480px);padding:6px;justify-content:space-between}.bar button{font-size:13px;flex:1;gap:5px;padding:0 5px;min-height:38px}.bar .sep{display:none}.slider{width:100%;padding:2px 8px 7px;border-bottom:1px solid var(--rim);font-size:14px}.slider input{flex:1}.tool{right:10px;top:auto;bottom:140px;transform:none;padding:2px}.tool .square{height:37px;width:36px;min-height:36px}.hint{font-size:12px;bottom:10px}.info{bottom:141px;left:10px;transform:none;max-width:calc(100% - 68px);font-size:13px;gap:4px 10px;flex-wrap:wrap;padding:9px 11px}.info button{font-size:13px;min-height:32px}.info span{flex-basis:100%}#areas,#back{top:74px;left:10px;width:39px;padding:0}#areas span,#back span{display:none}#choose{top:122px;left:10px}.tabs{left:calc(50% + 15px)}}
+@media(max-width:480px){.tabs button{padding:0 9px;min-height:32px}.tabs{left:auto;right:10px;transform:none}.bar button{flex-direction:column;gap:3px;font-size:12px}.bar{padding:7px}.tool hr{display:none}.bar button svg{width:17px;height:17px}.tool .square{height:36px}.hint{font-size:11.5px}}
+@media(max-height:630px){header{height:48px}.brand{font-size:17px}.brand svg{height:30px}.tabs{top:55px;padding:2px}.tabs button{min-height:30px;font-size:13px;padding:0 9px}#back,#areas{top:54px;min-height:34px}#choose{top:94px;max-height:calc(100% - 100px);overflow:auto}.bar{bottom:7px;padding:4px;flex-wrap:nowrap;width:auto;gap:4px}.bar button{flex-direction:row;padding:0 10px;min-height:34px}.bar button span,.hint,.slider svg{display:none}.slider{width:auto;border:none;padding:0 8px}.slider input{width:100px}.tool{top:50%;bottom:auto;transform:translateY(-50%);padding:2px}.tool .square{min-height:32px;width:34px;height:32px}.info{left:10px;bottom:60px;transform:none;max-width:240px;padding:6px 8px;flex-wrap:wrap;gap:4px;font-size:12px}.info span{display:none}.stats{font-size:12px}.stats b{font-size:13px}}
+#versions{border:1px solid #ffffff20;background:#111b2b;border-radius:13px;padding:4px;display:flex;margin-left:clamp(16px,4vw,86px);gap:3px}
+#versions button{min-height:33px;padding:0 16px}
+#versions button[aria-pressed=true]{background:#244241;color:#84f7df}
+#versions svg{width:16px;height:16px}
+header .stats{gap:16px}
+#browse{position:absolute;top:91px;bottom:22px;left:20px;width:var(--side);padding:16px;display:flex;flex-direction:column;gap:12px;border-radius:20px;background:#0d1829f5}
+#browse h2{font-size:21px;line-height:1.2;letter-spacing:-.4px;margin:0;font-weight:600}
+#browse p{font-size:15px;margin:0;color:#ccdaea;line-height:1.45}
+#browse small{color:#9cb1cc;font-size:13px;line-height:1.4}
+#browse .options{background:#07101e;border-radius:11px;padding:4px;display:flex}
+#browse .options button{min-height:34px;flex:1}
+#browse .options button[aria-pressed=true]{background:#27384f;color:white}
+#lookup{height:40px;width:100%;padding:10px 12px 10px 34px;border-radius:10px;background:#0a1322;border:1px solid #ffffff26;color:white;font-size:14px;user-select:text;cursor:text}
+#lookup::placeholder{color:#99abc3}
+.query{position:relative}.query svg{width:16px;height:16px;position:absolute;left:11px;top:11px;pointer-events:none;color:#b1c6df}
+#entries{overflow:auto;min-height:0;flex:1;scrollbar-width:thin;scrollbar-color:#3e5069 transparent;overscroll-behavior:contain}
+#entries button,.linebtn{width:100%;min-height:42px;padding:9px 10px;justify-content:flex-start;white-space:normal;text-align:left;line-height:1.35;gap:10px;font-size:15px;color:#dce7f8}
+#entries button[aria-pressed=true]{color:var(--a)}
+#entries i{flex:none;width:7px;height:7px}
+#entries em{font-size:13px;color:#90a7c3;margin-left:auto;font-style:normal}
+#entries .section{font-size:13px;color:#96abc8;padding:12px 8px 6px;font-weight:600}
+#entries .linebtn{color:#74ebd4;background:#63ebd710}
+#entries .tt{margin-bottom:10px}
+#browse .sidefoot{padding-top:10px;border-top:1px solid var(--rim);font-size:13px;color:#a6bad3}
+#browse #allAreas{color:var(--a);justify-content:flex-start;padding:0;min-height:26px}
+#browse .led{margin-right:8px;vertical-align:2px}
+#hoverbox{position:absolute;pointer-events:none;padding:14px 16px;width:300px;z-index:6;border:1px solid #536984;box-shadow:0 6px 24px #02071386;border-radius:14px;background:#0a172afa;font-size:14px;line-height:1.45;color:#d8e6fc}
+#hoverbox b{display:block;font-size:16px;margin-bottom:4px}
+#hoverbox small{font-size:13px;color:#adc4df;display:block;margin-top:8px}
+#stage{--side:clamp(268px,20vw,348px)}
+#stage.deep .tabs,#stage.deep .hint,#stage.deep .bar,#stage.deep .info{left:calc(50% + var(--side)/2 - 15px)}
+#stage.deep #back{left:calc(var(--side) + 35px)}
+#stage.deep .tool{right:18px}
+#stage.deep .info{max-width:calc(100% - var(--side) - 110px)}
+#stage.deep .bar{max-width:calc(100% - var(--side) - 32px)}
+#stage.deep .bar input{width:clamp(96px,8vw,180px)}
+#stage.deep .bar button{padding:0 9px}
+#stage.deep .bar{bottom:38px}
+#stage.deep .hint{bottom:9px}
+#stage.deep .tabs{top:89px}
+#stage.deep #back{top:91px}
+#stage.deep #areas{display:none}
+#screenNotice{width:420px}
+#screenNotice button{float:none;color:var(--a);background:#69ffdf10}
+@media(min-width:1650px){#browse{padding:20px}#entries button{font-size:16px;min-height:46px}#browse p{font-size:16px}}
+@media(max-width:1260px){#stage.deep .bar button{padding:0 6px;gap:5px;font-size:13px}#stage.deep .bar{gap:2px;padding:7px}#stage.deep .slider{padding:0 5px}#stage.deep .tabs button{padding:0 12px}}
+@media(max-width:1040px){header .stats{display:none}}
+@media(max-width:670px){#versions{margin:0 0 0 10px;padding:3px}#versions button{font-size:12px;min-height:29px;padding:0 8px}#versions svg,.brand small{display:none}.brand{font-size:16px;gap:4px}header{padding:0 7px}header .square{width:32px}.brand svg{width:26px}}
+@media(max-width:409px){.brand{font-size:0;gap:0}.brand svg{width:31px}#versions{margin-left:7px}}
+@media(max-width:1270px){#stage.deep .slider svg{display:none}#stage.deep .bar{gap:0}#stage.deep .bar button{padding:0 6px}#stage.deep .bar input{width:85px}}
+#browse #layout4 button[aria-pressed=true]{color:#87f4dd;background:#21413f}
+#layers4{gap:6px;margin-top:-5px}#layers4 button{flex:1;min-height:34px;border:1px solid #87f4dd45;padding:0 6px}
+@media(max-height:780px){#browse{gap:7px;padding:12px}#browse p{font-size:14px}#browse .sidefoot{display:none}}
+</style></head>
+<body><main id="stage">
+<canvas id="view" aria-label="Объёмная модель шести областей мозга. Поверните её или выберите отдел в меню."></canvas>
+<header><div class="flex"><div class="brand"><svg width="40" height="40" viewBox="0 0 44 44" fill="none" stroke="#74edda" stroke-width="1.55"><path d="M21 7Q16 1 11 8Q5 8 6 15Q0 21 6 27Q4 34 12 35Q16 43 21 37ZM24 7Q30 1 34 9Q41 10 38 17Q45 23 38 29Q39 36 32 36Q27 43 24 37Z"/><path d="M6 15L13 18 21 12M6 27L13 25 13 18M12 35L16 30 21 31M26 16L32 12 38 17M24 24L33 24 38 29M33 24L30 33"/><g fill="#a5fff0"><circle cx="13" cy="18" r="2"/><circle cx="13" cy="25" r="1.6"/><circle cx="32" cy="12" r="1.6"/><circle cx="33" cy="24" r="2"/><circle cx="16" cy="30" r="1.5"/></g></svg>Нейроатлас <small>3D</small></div><div id="versions"><button id="overview" aria-pressed="true">Обзор</button><button id="functional" aria-pressed="false" title="Подробная карта для компьютера"><svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10"/></svg>Функции</button></div></div>
+<div class="flex"><div class="stats" id="stats"><span><b>6</b> отделов</span><span><b>60</b> нейронов</span><span><b>6 000</b> синапсов</span></div>
+<button class="square" id="save" data-icon="save" title="Скачать автономную модель"></button><button class="square" id="help" data-icon="help" title="Как устроена модель"></button></div></header>
+<button class="glass" id="areas" data-icon="layers" title="Выбор отдела"><span>Отделы</span></button>
+<button hidden class="glass" id="back" data-icon="back" title="Назад"><span>Назад</span></button>
+<div class="glass" id="choose" hidden></div>
+<div class="tabs" id="modes"></div>
+<div class="tool">
+<button class="square" id="plus" data-icon="plus" title="Приблизить"></button><button class="square" id="minus" data-icon="minus" title="Отдалить"></button><hr>
+<button class="square" id="reset" data-icon="reset" title="Вернуть исходный ракурс"></button>
+<button class="square" id="fullscreen" data-icon="full" title="Во весь экран"></button>
+</div>
+<div class="info" id="info" hidden></div>
+<div class="bar">
+<label class="slider" id="spreadLabel" data-icon="expand"><span id="spreadTitle">Раздвинуть отделы</span> <input aria-label="Расстояние между отделами" id="spread" type="range" min="0" max="100" value="45"></label>
+<div class="sep" id="div1"></div>
+<button id="shell" data-icon="box" title="Показать или скрыть границы"><span>Границы</span></button>
+<button id="labels" data-icon="tag" title="Включить или отключить подписи"><span>Подписи</span></button>
+<button id="pulse" data-icon="pulse" title="Движение сигналов"><span>Сигналы</span></button>
+<div class="sep"></div>
+<button id="spin" data-icon="rotate" title="Автоматическое вращение"><span>Вращение</span></button>
+</div>
+<div class="hint" id="hint"></div>
+<aside id="browse" class="glass" hidden>
+<div id="layout4" class="options"><button id="diagram4">Схема</button><button id="brain4">Анатомия</button></div><div id="layers4" class="flex" hidden><button hidden id="inner4" title="Приглушить поверхностные области">Глубокие структуры</button><button id="cut4" title="Скрыть левую половину парных структур">Разрез</button></div>
+<button id="allAreas" hidden>Все функции и области</button>
+<div id="summary"></div>
+<div class="options" id="catalog"><button id="functions">Функции</button><button id="structures">Области</button></div>
+<div class="query" id="query"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="lookup" autocomplete="off" type="search" aria-label="Поиск по функциям и областям" placeholder="Поиск по функциям"></div>
+<div id="entries"></div>
+<div class="sidefoot">Учебная схема. Расположение и связи условны. Перечень областей неполный.</div>
+</aside>
+<div id="hoverbox" hidden></div>
+<dialog id="screenNotice"><h2>Для большого экрана</h2><p>На карте 48 областей. Откройте её на компьютере в окне от 1100 × 680 пикселей. На телефоне доступен обзор шести отделов.</p><button onclick="this.parentNode.close()">Продолжить обзор</button></dialog>
+<dialog id="guide"><button class="square" data-icon="close" title="Закрыть" onclick="this.parentNode.close()"></button><h2>Как устроена модель</h2>
+<p><span id="helpStats">Здесь 6 условных областей, в каждой по 10 нейронов. Нажмите на название области, чтобы рассмотреть её отдельно, или на светящийся нейрон, чтобы увидеть его связи.</span></p>
+<p id="moreGuide" hidden>Подробная карта показывает примеры распределённых функций. В режиме «Анатомия» контуры шести отделов взяты из обзора. Форма, размер и положение областей приблизительны. Переключатель «Глубокие структуры» приглушает наружные области. «Разрез» скрывает левую половину парных областей и её связи. Контур ствола и непарная группа продолговатого мозга сохраняются. Нажатие на область открывает полную группу из десяти нейронов. В обзоре карты подписи сокращены, линии объединены и часть связей скрыта. Наведение выделяет соседей, нажатие открывает область. При выборе задачи карта сохраняет расположение областей. На схеме сплошной контур обозначает один из шести отделов обзора. Пунктиром выделены две дополнительные группы для структур за пределами этого деления. Пограничные области показаны один раз. Числа рядом с задачами показывают количество областей в примере. Список неполный, линии модели не подтверждают прямую анатомическую связь. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4990127/" target="_blank" rel="noopener">Атлас HCP</a> · <a href="https://www.ncbi.nlm.nih.gov/books/NBK542179/" target="_blank" rel="noopener">Анатомия ЦНС</a></p>
+<p><b>Одна линия объединяет несколько синапсов.</b> От каждого нейрона идут 5 локальных связей по 16 контактов и 2 дальние по 10. У каждого также 100 входящих контактов. Всего <span id="formula">60 × 100 = 6 000</span> синапсов. Входы и выходы описывают те же контакты с двух сторон.</p>
+<p>В режиме нейрона нажмите <b>«Строение»</b>. Голубые точки обозначают места приёма сигналов, оранжевые — места передачи. Движение показывает направление. Модель показывает направление передачи сигнала в упрощённом виде.</p>
+<p><b>Камера.</b> Вращайте одним пальцем или мышью. Сдвигайте сцену двумя пальцами или правой кнопкой мыши. Масштаб меняется щипком и колёсиком. Клавиши W и S двигают камеру вперёд и назад, A и D — в стороны, Q и E — по вертикали. Esc возвращает на уровень выше.</p>
+<p><small>Это учебная схема. В анатомическом виде парные области показаны симметрично, по пять условных клеток с каждой стороны. Функциональную асимметрию полушарий модель не передаёт. Цвета, границы, форма, пути, частота импульсов и доля локальных связей условны. Масштаб 1 к 100 относится к примеру с 10 000 входами на клетку. Реальные нейроны сильно различаются.</small></p>
+<small>Справка NINDS · <a href="https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain" target="_blank" rel="noopener">Отделы мозга</a> · <a href="https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-life-and-death-neuron" target="_blank" rel="noopener">Строение нейрона</a></small></dialog>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const icons={help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 5 2.2Q12 12 12 14M12 17v.2',save:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',back:'M20 12H4m7-7-7 7 7 7',plus:'M4 12h16M12 4v16',minus:'M4 12h16',reset:'M4 12a8 8 0 1 0 8-8Q7 4 4 9m0-6v6h6',full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',expand:'M9 5v14m6-14v14M6 12H1m3-3-3 3 3 3m14-3h5m-3-3 3 3-3 3',box:'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',tag:'M3 4h9l9 9-8 8-10-10z M8 8h.2',pulse:'M2 12h5l3-9 4 18 3-9h5',rotate:'M19 8q5 3 1 7c-4 4-16 4-18-1q-2-6 10-7m-3-3 4 3-4 4',close:'M5 5l14 14M19 5 5 19'};
+const template='<!doctype html>'+document.documentElement.outerHTML;document.querySelectorAll('[data-icon]').forEach(e=>{e.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="'+icons[e.dataset.icon]+'"/></svg>');if(e.title)e.setAttribute('aria-label',e.title)});
+
+const canvas=$('view'), ctx=canvas.getContext('2d'), TAU=Math.PI*2, sin=Math.sin,cos=Math.cos, clamp=(n,a,b)=>Math.max(a,Math.min(n,b)),add=(a,b,k=1)=>a.map((v,i)=>v+k*b[i]),mul=(a,k)=>a.map(x=>x*k),mix=(a,b,t)=>add(mul(a,1-t),b,t),len=a=>Math.hypot(...a),bezier=(a,b,c,d,t)=>{let u=1-t;return a.map((v,i)=>u*u*u*v+3*t*u*u*b[i]+3*t*t*u*c[i]+t*t*t*d[i])};
+let seed=3411;function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}const rr=()=>rnd()*2-1;
+let regions=[
+['Лобная доля','#43e7cf',[-195,-84,0],[-132,-46,0],168,'Планирование и произвольные движения',
+[[-345,-20],[-336,-79],[-292,-148],[-224,-194],[-148,-219],[-51,-227],[-23,-211],[-38,-162],[-65,-114],[-82,-72],[-112,-41],[-169,-17],[-201,4],[-227,41],[-288,50],[-332,31]],
+[[-300,-47],[-257,-112],[-205,-146],[-120,-178],[-83,-134],[-143,-74],[-206,-73],[-244,-12],[-289,12],[-167,-120]]],
+['Теменная доля','#ae8bff',[69,-134,0],[44,-115,0],175,'Обработка ощущений и пространственная ориентация',
+[[-86,-55],[-60,-106],[-25,-163],[-9,-215],[43,-225],[123,-209],[195,-174],[222,-141],[191,-98],[157,-51],[111,-28],[43,-34],[-12,-49]],
+[[-43,-79],[-2,-127],[18,-184],[71,-168],[125,-169],[173,-137],[135,-86],[77,-72],[43,-117],[8,-79]]],
+['Затылочная доля','#ffb768',[255,-39,0],[150,-9,0],116,'Обработка зрительной информации',
+[[171,-42],[205,-89],[238,-127],[285,-101],[322,-52],[347,13],[320,41],[257,42],[190,35],[164,7]],
+[[204,-42],[245,-88],[281,-63],[301,-20],[313,9],[268,10],[248,-38],[217,-5],[191,10],[283,-28]]],
+['Височная доля','#57aeff',[-53,38,0],[-100,95,0],160,'Слух, понимание речи и память',
+[[-204,60],[-179,19],[-127,-11],[-74,-35],[-1,-33],[63,-17],[130,-9],[156,20],[134,51],[72,70],[16,74],[-47,105],[-115,117],[-177,100]],
+[[-159,56],[-104,15],[-44,4],[12,16],[65,11],[110,32],[44,46],[-28,55],[-89,76],[-132,81]]],
+['Мозжечок','#ff82af',[184,123,0],[113,101,0],124,'Координация движений и моторное обучение',
+[[80,98],[131,71],[188,54],[259,60],[296,82],[292,119],[252,160],[201,186],[140,182],[95,153]],
+[[117,114],[145,96],[181,87],[229,87],[265,100],[228,135],[190,152],[145,145],[188,117],[254,120]]],
+['Ствол мозга','#badf77',[43,170,0],[-24,148,0],55,'Регуляция дыхания и сердечного ритма',
+[[-2,108],[51,88],[66,108],[76,154],[69,185],[82,229],[93,266],[51,280],[25,236],[12,194],[-11,173],[-22,138]],
+[[9,127],[40,114],[47,147],[16,159],[37,180],[53,198],[45,214],[63,235],[57,250],[72,260]]]
+].map(([name,col,center,dir,depth,desc,outline,pts],i)=>({name,col,center,dir,depth,desc,outline,pts,i}));
+let nodes=[],edges=[];
+function cat(p,x){let i=Math.floor(x),n=p.length,t=x-i,a=p[(i+n-1)%n],b=p[i%n],c=p[(i+1)%n],d=p[(i+2)%n];return b.map((v,k)=>.5*(2*v+t*(c[k]-a[k]+t*(2*a[k]-5*v+4*c[k]-d[k]+t*(3*v-a[k]-3*c[k]+d[k])))))}
+function buildAreas(regions,nodes,detail=false){regions.forEach(r=>{
+ r.mesh=[];let N=detail?22:56,M=detail?10:26;
+ for(let j=0;j<=M;j++){
+ let ring=[],phi=(j/M-.5)*Math.PI;
+ for(let k=0;k<N;k++){
+ let t=TAU*k/N,ab=cat(r.outline,(k+.5*(j%2))/N*r.outline.length);
+ let f=t*8+2*sin(4*phi+t*2)+1.2*sin(3*t-phi*5),g=phi*11+sin(t*5)+.5*sin(t*9+phi*2);
+ let fold=r.i===4?sin(20*phi+sin(t*2)*2):sin(f)*.65+cos(g)*.35;
+ let s=Math.pow(Math.max(0,cos(phi)),.79)*(1+fold*(r.i===5?.016:.029));
+ ring.push([r.center[0]+(ab[0]-r.center[0])*s,r.center[1]+(ab[1]-r.center[1])*s,r.depth*sin(phi)*(1+.05*fold*cos(phi))]);
+ }r.mesh.push(ring)}
+ r.pts.forEach(([x,y],j)=>{
+ const pos=[x,y,(j%2===0?1:-1)*r.depth*(.19+.44*rnd())],branches=[];
+ for(let k=0;k<8;k++){let a=TAU*(k+rnd()*.7)/8,b=rr(),f=(detail?7:r.i===5?12:22)*(.65+.6*rnd()),last=pos,seg=[];
+ for(let l=0;l<4;l++){a+=rr()*.5;let v=add(last,[cos(a),sin(a),b],f*.25);seg.push([last,v,1.35-l*.29]);if(l>0&&rnd()<.8){let ang=a+(rnd()>.5?1:-1)*.84;let q=add(last,[cos(ang),sin(ang),b],f*.28);seg.push([last,q,.55],[q,add(q,[cos(ang+rr()),sin(ang),rr()],f*.17),.3])}last=v}branches.push(...seg)}
+ nodes.push({id:nodes.length,r:r.i,j,pos,branches})
+ })
+});
+}
+buildAreas(regions,nodes);
+for(const a of nodes){
+ const link=(r,j,n)=>{let b=nodes[r*10+j%10];edges.push({a,b,n,local:r===a.r,rand:rnd(),bend:[rr(),rr(),rr()]})};
+ for(let k=1;k<=5;k++)link(a.r,a.j+k,16);
+ const routes=[[0,1,2,3,4,5],[0,3,1,5,4,2]];
+ routes.forEach((v,i)=>{let src=a.j%2?v.slice().reverse():v;link(src[(src.indexOf(a.r)+1)%6],a.j+2+i*2,10)});
+}
+const COLD='#5adfff',HOT='#ffab63';
+let w,h,dpr,small,short,scale,cx,cy,camDist,sy,cyaw,sp,cp,dirty=true,tick=0,zoom=1,yaw=-.115,pitch=.09,panX=0,panY=0,spread=.45,level='all',area=-1,selected=-1,filter=0,hover='',hits=[],curves=[],overlays=[],keys=new Set(),motion=0;
+const opts={shell:true,labels:true,pulse:!matchMedia('(prefers-reduced-motion: reduce)').matches,spin:false};
+const layer=document.createElement('canvas'),g=layer.getContext('2d');
+const groups=[
+ ['Лобная кора','#4de3c7'],['Теменная кора','#b69aff'],['Зрительные области','#ffba62'],['Височная кора','#58b6ff'],['Островок и поясная кора','#f08be7'],['Медиальная височная область и обоняние','#fea48f'],['Базальные ганглии и связанные ядра','#65dced'],['Промежуточный мозг','#f5d875'],['Ядра ствола мозга','#b4df76'],['Мозжечок','#ff82af']];
+const spec=[
+[0,'DLPFC','Дорсолатеральная префронтальная кора','Удерживает цель и помогает менять содержимое рабочей памяти, например при счёте в уме.'],
+[0,'vmPFC','Вентромедиальная префронтальная кора','Связывает оценку ситуации с прошлым опытом и субъективной ценностью результата.'],
+[0,'OFC','Орбитофронтальная кора','Помогает переоценить ожидаемый результат, когда меняются условия или потребности.'],
+[0,'Брока','Область Брока','Участвует в языковой обработке и подготовке речи. Обычно сильнее вовлечена слева.'],
+[0,'FEF','Лобное глазное поле','Направляет взгляд и помогает переключать зрительное внимание.'],
+[0,'PM','Премоторная кора','Подбирает движение по внешнему сигналу, например по виду нужной клавиши.'],
+[0,'SMA','Дополнительная моторная область','Помогает выстроить серию движений и согласовать работу двух рук.'],
+[0,'M1','Первичная моторная кора','Участвует в управлении произвольными движениями, в том числе отдельных пальцев.'],
+[1,'S1','Первичная соматосенсорная кора','Обрабатывает прикосновение и сведения о положении частей тела.'],
+[1,'S2','Вторичная соматосенсорная кора','Объединяет тактильные признаки, важные для узнавания предмета на ощупь.'],
+[1,'IPS','Область внутритеменной борозды','Участвует в распределении внимания, оценке количества и управлении движениями руки в пространстве.'],
+[1,'Угловая','Угловая извилина','Помогает связывать значения слов, знания и детали воспоминаний.'],
+[1,'Краевая','Надкраевая извилина','Участвует в обработке звуков речи и удержании их последовательности.'],
+[2,'V1','Первичная зрительная кора','Обрабатывает локальные контрасты, ориентацию линий и положение деталей в поле зрения.'],
+[2,'V2','Вторичная зрительная кора','Участвует в выделении контуров, границ и различении фигуры и фона.'],
+[2,'hV4','Зрительная область hV4','Участвует в восприятии цвета и формы.'],
+[2,'MT+','Зрительный комплекс MT+','Помогает оценить направление и скорость видимого движения.'],
+[3,'A1','Первичная слуховая кора','Анализирует частоты и временную структуру звука.'],
+[3,'pSTG','Задняя часть верхней височной извилины','Участвует в различении сложных звуков и фонетических признаков речи.'],
+[3,'ATL','Передняя височная кора','Помогает объединять знания о значении слов и предметов.'],
+[3,'FFA','Область распознавания лиц','Часть веретенообразной извилины, особенно чувствительная к изображениям лиц.'],
+[3,'VWFA','Область зрительной формы слова','В ходе обучения чтению специализируется на знакомых сочетаниях букв. Обычно выражена слева.'],
+[4,'Островок','Островковая кора','Обрабатывает сигналы о состоянии тела и вкусе. Передние участки помогают выделять значимые события.'],
+[4,'ACC','Передняя поясная кора','Участвует в оценке усилий, отслеживании ошибок и выборе момента для усиления контроля.'],
+[4,'PCC','Задняя поясная кора','Участвует в обращении к личному опыту и мысленном восстановлении событий.'],
+[5,'ЭК','Энторинальная кора','Обеспечивает обмен информацией между гиппокампом и другими участками коры. Участвует в навигации.'],
+[5,'Гиппокамп','Гиппокамп','Связывает события с местом и временем. Помогает восстановить эпизод по части его деталей.'],
+[5,'Миндалина','Миндалина','Помогает оценивать эмоциональную значимость событий и учиться на последствиях.'],
+[5,'Пириформ.','Грушевидная кора','Объединяет компоненты обонятельного сигнала в узнаваемый запах.'],
+[6,'Хвостатое','Хвостатое ядро','Помогает выбирать действия с учётом цели и ожидаемого результата.'],
+[6,'Скорлупа','Скорлупа','Участвует в освоении движений и выполнении привычных последовательностей.'],
+[6,'NAcc','Прилежащее ядро','Связывает ожидаемое вознаграждение с мотивацией действовать.'],
+[6,'Паллидум','Бледный шар','Его ядра регулируют выходные сигналы базальных ганглиев и выбор движений.'],
+[6,'STN','Субталамическое ядро','Участвует в изменении и приостановке двигательных программ.'],
+[6,'SNc','Компактная часть чёрной субстанции','Её дофаминовые нейроны регулируют работу стриатума и обучение действиям. Расположена в среднем мозге.'],
+[6,'VTA','Вентральная область покрышки','Часть её нейронов сигнализирует о расхождении между ожидаемым и полученным вознаграждением. Расположена в среднем мозге.'],
+[7,'Таламус','Ассоциативные и моторные ядра таламуса','Связывают корковые и подкорковые контуры внимания и движения. Зрительное и слуховое ядра вынесены отдельно.'],
+[7,'Гипотал.','Гипоталамус','Согласует температуру, голод, суточные ритмы и гормональные реакции с состоянием организма.'],
+[7,'ЛКТ','Латеральное коленчатое тело','Зрительное ядро таламуса. Передаёт и модулирует сигналы от сетчатки к зрительной коре.'],
+[7,'МКТ','Медиальное коленчатое тело','Слуховое ядро таламуса. Передаёт обработанную звуковую информацию в кору.'],
+[8,'В. холмики','Верхние холмики среднего мозга','Помогают быстро перевести взгляд и сориентироваться в сторону нового стимула.'],
+[8,'Н. холмики','Нижние холмики среднего мозга','Объединяют слуховые сигналы, в том числе сведения о расположении источника звука.'],
+[8,'LC','Голубое пятно','Норадреналиновые нейроны этого ядра моста участвуют в регуляции бодрствования и внимания.'],
+[8,'Ядра моста','Собственные ядра моста','Передают информацию из коры к мозжечку для настройки движений.'],
+[8,'Продолг.','Ядра продолговатого мозга','Разные группы нейронов участвуют в поддержании дыхательного ритма, кровообращения и защитных рефлексов.'],
+[9,'Вестибул.','Вестибулоцеребеллум','Согласует движения глаз и головы, помогает поддерживать равновесие.'],
+[9,'Спиноцер.','Спиноцеребеллум','Использует обратную связь о движении тела для коррекции позы и движений.'],
+[9,'Цереброц.','Цереброцеребеллум','Латеральные зоны мозжечка участвуют в планировании, точной синхронизации и обучении движениям.']
+];
+const tasks=[
+['Игра на пианино','Слух помогает заметить неточную ноту, а обратная связь от пальцев и мозжечок помогают скорректировать следующее движение.',[17,18,10,5,6,7,8,30,43,47]],
+['Рабочая память','Чтобы перемножить два числа в уме, нужно сохранить промежуточный результат и переключить внимание на следующий шаг.',[0,10,23,22,36,12]],
+['Воспоминание события','Запах или знакомая деталь могут помочь восстановить, где и когда произошло событие и какие эмоции оно вызвало.',[26,25,24,11,1,27,19]],
+['Внимание и контроль','При смене задачи нужно заметить новый стимул, перенаправить внимание и удерживать новую цель.',[0,4,10,23,22,36,42,40]],
+['Решения и награда','Ожидание результата влияет на выбор. Неожиданный исход помогает изменить последующие решения.',[2,1,31,35,29,23,27]],
+['Эмоции и стресс','Оценка значимости события связана с воспоминаниями, ощущениями в теле и регуляцией физиологической реакции.',[27,26,1,22,23,37,42]],
+['Понимание речи','Мозг различает звуки, объединяет их в слова и соотносит услышанное со значением и контекстом.',[17,18,12,11,19,3]],
+['Разговор','Чтобы произнести и проверить фразу, нужно подобрать слова, спланировать артикуляцию и услышать собственный голос.',[19,3,5,7,8,18,17,6]],
+['Чтение','Визуальный рисунок букв связывается со звучанием слова и его значением.',[13,14,21,12,3,11,19]],
+['Зрение и цвет','Сигналы от сетчатки проходят через зрительное ядро таламуса. Кора обрабатывает контуры, цвет и форму.',[38,13,14,15,19]],
+['Узнавание лица','Черты лица сопоставляются со знакомыми образами и знаниями о человеке.',[13,14,15,20,19,27]],
+['Слежение взглядом','Чтобы удерживать взгляд на движущемся объекте, нужно оценить его скорость и координировать движения глаз.',[13,16,10,4,40,45]],
+['Слух','Разные уровни слуховой системы обрабатывают высоту, расположение и временной рисунок звука.',[41,39,17,18]],
+['Осязание','При ощупывании предмета мозг объединяет сведения от кожи и суставов с движениями пальцев.',[8,9,10,5,7,22]],
+['Вкус и обоняние','Запах, вкус и текущее чувство голода вместе влияют на привлекательность пищи.',[28,22,2,27,37,31]],
+['Произвольное движение','При движении руки к цели важны положение предмета, выбор движения и непрерывная коррекция траектории.',[10,5,7,8,36,43,46,47]],
+['Навыки и привычки','По мере повторения знакомая последовательность движений требует меньше сознательного контроля.',[0,29,30,34,32,36,6,47]],
+['Остановка действия','Чтобы вовремя остановить начатое действие, мозг меняет активность моторных контуров.',[23,6,33,32,36,7]],
+['Равновесие','При повороте головы зрение, ощущения положения тела и работа мозжечка помогают удержать позу и взгляд.',[45,46,16,8,40]],
+['Сон и бодрствование','Уровень бодрствования и суточные ритмы зависят от взаимодействия нескольких групп нейронов.',[37,42,36,0]],
+['Дыхание и пульс','Стволовые центры регулируют базовые ритмы. Состояние организма и эмоции меняют эту регуляцию.',[44,37,22,23,27]],
+['Навигация','Чтобы найти дорогу, нужно сопоставить зрительные ориентиры, направление движения и память о месте.',[25,26,24,10,16,14]]
+].map(([name,desc,ids],i)=>({name,desc,ids,i}));
+let deep=false,task=-1,category=0,displayIds=[],sceneSet=new Set(),routeLinks=[],detailed,viewLayout=[],currentPanel='',areaHighlight=-1;
+const simple={regions,nodes,edges};
+function makeDetailed(){
+ const regions=spec.map(([group,shortName,name,desc],i)=>{
+  let outline=[],pts=[],depth=34+6*rnd();
+  for(let k=0;k<16;k++){
+   let t=TAU*k/16,rad=1+.088*sin(3*t+i)+.055*rr();
+   outline.push([57*cos(t)*rad,39*sin(t)*rad+cos(t)*(i%5-2)*4])
+  }
+  for(let k=0;k<10;k++){
+   let t=(k<7?k/7:(k-7)/3)*TAU+.25*i,rad=k<7?.69:.29;
+   pts.push([cos(t)*57*rad,sin(t)*39*rad+cos(t)*(i%5-2)*3*rad])
+  }
+  return {i,group,shortName,name,desc,depth,outline,pts,center:[0,0,0],col:groups[group][1],dir:[0,0,0]}
+ });
+ let nodes=[],edges=[];buildAreas(regions,nodes,true);
+ // Each of the 20 permutations has exactly one source and one target per area.
+ const permutations=Array.from({length:20},()=>new Map());
+ for(let {ids} of tasks){
+  let m=permutations.find(m=>ids.every(i=>!m.has(i)));
+  if(!m)throw Error('Missing matching');
+  ids.forEach((v,i)=>m.set(v,ids[(i+1)%ids.length]));
+ }
+ let score=regions.map(r=>regions.map(s=>tasks.filter(t=>t.ids.includes(r.i)&&t.ids.includes(s.i)).length*5+(r.group===s.group?2:0)));
+ let counts=regions.map(()=>regions.map(()=>0));
+ permutations.forEach((m,k)=>{
+  let left=regions.map(r=>r.i).filter(i=>!m.has(i)),pool=left.slice();
+  while(pool.length){
+   let a=pool.shift(),chain=[a];
+   while(pool.length){
+    let u=chain.at(-1),v=pool.reduce((a,b)=>score[u][a]-counts[u][a]*4+rnd()>score[u][b]-counts[u][b]*4?a:b);
+    pool.splice(pool.indexOf(v),1);chain.push(v);
+    if(chain.length>=4&&pool.length!==1&&score[v][a]>0)break
+   }
+   if(chain.length===1){let [u,v]=m.entries().next().value;m.set(u,a);m.set(a,v)}
+   else chain.forEach((v,i)=>m.set(v,chain[(i+1)%chain.length]))
+  }
+  for(let [a,b] of m)counts[a][b]++;
+ });
+ for(let a of nodes){
+  function link(r,j,n){edges.push({a,b:nodes[r*10+j%10],n,local:r===a.r,rand:rnd(),bend:[rr(),rr(),rr()]})}
+  for(let k=1;k<=5;k++)link(a.r,a.j+k,16);
+  for(let k=0;k<2;k++)link(permutations[a.j*2+k].get(a.r),a.j+2+3*k,10)
+ }
+ return {regions,nodes,edges}
+}
+function switchAtlas(on){
+ if(on&&(w<1100||h<680)){$('screenNotice').showModal();return}
+ if(on===deep)return;
+ if(on&&!detailed)detailed=makeDetailed();
+ deep=on;if(!deep){anatomy=false;applySpread(diagramSpread)}$('spreadTitle').textContent=deep?'Раздвинуть области и отделы':'Раздвинуть отделы';$('spread').setAttribute('aria-label',$('spreadTitle').textContent);task=-1;category=0;currentPanel='';$('lookup').value='';
+ ({regions,nodes,edges}=deep?detailed:simple);
+ $('stage').classList.toggle('deep',deep);$('browse').hidden=!deep;$('hoverbox').hidden=true;
+ $('stats').innerHTML=deep?'<span><b>48</b> областей</span><span><b>480</b> нейронов</span><span><b>48 000</b> синапсов</span>':basicStats;
+ state('overview',!deep);state('functional',deep);try{history.replaceState(null,'',deep?'#functions':'#overview')}catch{}
+ $('helpStats').textContent=deep?'Здесь 48 областей и групп ядер, по 10 нейронов в каждой. Слева выберите функцию или найдите структуру по названию. Наведите мышь на область для пояснения, нажмите для просмотра нейронов.':basicGuide;
+ $('formula').textContent=deep?'480 × 100 = 48 000':'60 × 100 = 6 000';
+ $('moreGuide').hidden=!deep;
+ $('view').setAttribute('aria-label',deep?'Объёмная карта 48 областей. Выберите функцию или область в списке.':'Объёмная модель шести областей мозга. Поверните её или выберите отдел в меню.');
+ go('all')
+}
+const basicStats=$('stats').innerHTML,basicGuide=$('helpStats').textContent;
+$('overview').onclick=()=>switchAtlas(false);$('functional').onclick=()=>switchAtlas(true);
+$('functions').onclick=()=>catalog(0);$('structures').onclick=()=>catalog(1);
+$('allAreas').onclick=()=>catalog(category);
+$('lookup').oninput=()=>fillEntries();
+function catalog(c){category=c;task=-1;$('lookup').value='';currentPanel='';go('all')}
+function selectTask(i){task=i;go('all')}
+function sidebar(){
+ let menu=level==='all'&&task<0,current=tasks[task],r=regions[area];
+ let key=[level,task,area,selected,category].join('/');
+ if(currentPanel===key)return;
+ currentPanel=key;
+ $('query').hidden=$('catalog').hidden=!menu;$('allAreas').hidden=menu;
+ state('functions',!category);state('structures',!!category);
+ $('lookup').placeholder=category?'Название или сокращение':'Поиск по функциям';
+ let title=menu?(category?'48 областей':'22 функции и задачи'):level==='all'?current.name:r.name;
+ let desc=menu?(category?'Цвет обозначает группу. Выберите область, чтобы рассмотреть её нейроны.':'Выберите задачу. На общей карте подсветятся участвующие области и связи между ними.'):level==='all'?current.desc:(margins[area]?margins[area]+' ':'')+r.desc;
+ $('summary').innerHTML='<h2>'+(r?'<i class="led" style="--c:'+r.col+'"></i>':'')+title+'</h2><p style="margin-top:9px">'+desc+'</p>';
+ fillEntries()
+}
+function fillEntries(){
+ let wrap=$('entries'),q=$('lookup').value.trim().toLocaleLowerCase('ru').replaceAll('ё','е');
+ wrap.replaceChildren();wrap.scrollTop=0;areaHighlight=-1;
+ function head(s){let el=document.createElement('div');el.className='section';el.textContent=s;wrap.append(el)}
+ function row(label,i,isTask){
+  let b=document.createElement('button'),r=regions[i];
+  b.innerHTML=(isTask?'':'<i style="--c:'+r.col+'"></i>')+'<span>'+label+'</span>'+(isTask?'<em>'+tasks[i].ids.length+'</em>':'');
+  if(isTask){b.setAttribute('aria-pressed',String(i===task));b.onclick=()=>selectTask(i)}
+  else{b.onclick=()=>go('region',i);b.onmouseenter=()=>{areaHighlight=i;dirty=true};b.onmouseleave=()=>{areaHighlight=-1;dirty=true}}
+  wrap.append(b)
+ }
+ const showR=i=>row(regions[i].name,i,false),showT=t=>row(t.name,t.i,true);
+ const matches=s=>s.toLocaleLowerCase('ru').replaceAll('ё','е').includes(q);
+ if(level!=='all'){
+  let r=regions[area];head(r.family.name+' · '+r.shortName);
+
+  head('Участие в задачах');tasks.filter(t=>t.ids.includes(area)).forEach(showT)
+ }else if(task>=0){
+  let ids=tasks[task].ids;head('Области в примере · '+ids.length);ids.forEach(showR)
+ }else if(!category)tasks.filter(t=>matches(t.name+' '+t.desc)).forEach(showT);
+ else for(let j=0;j<groups.length;j++){
+  let set=regions.filter(r=>r.group===j&&matches(r.name+' '+r.shortName+' '+groups[j][0]));
+  if(set.length){head(groups[j][0]);set.forEach(r=>showR(r.i))}
+ }
+ if(!wrap.children.length)head('Совпадений нет. Попробуйте другое слово.')
+}
+const families=[
+ ['Лобная доля','#43e7cf',-3.18,-1.62,[[0,4,6],[1,5,7],[2,3]]],
+ ['Теменная доля','#bb9cff',.12,-2.27,[[8,9,10],[12,11]]],
+ ['Затылочная доля','#ffb768',3.09,-1.98,[[13,14],[16,15]]],
+ ['Височная доля','#57aeff',-3.82,1.84,[[17,18,19],[20,21,28],[25,26,27]]],
+ ['Мозжечок','#ff82af',4.85,1.73,[[47],[46],[45]]],
+ ['Ствол мозга','#badf77',2.55,1.84,[[34,35,40],[41,42,43],[44]]],
+ ['Островок и поясная кора','#ee99f0',.12,-.49,[[22,23,24]]],
+ ['Глубокие структуры','#f8d880',-.63,1.84,[[29,30,31],[32,33,36],[37,38,39]]]
+].map(([name,col,x,y,grid],i)=>({name,col,x,y,grid,i,ids:grid.flat()}));
+const margins={16:'У границы затылочной и височной долей.',20:'Вентральная височно-затылочная поверхность.',21:'Левая височно-затылочная кора у большинства людей.',28:'Грушевидная кора имеет височную и лобную части. Здесь показана один раз.'};
+function familyLayout(){
+ for(let f of families)f.grid.forEach((row,j)=>row.forEach((id,i)=>{
+  let dx=i-(row.length-1)/2,dy=j-(f.grid.length-1)/2;
+  let r=regions[id];r.family=f;
+  let z=[65,85,40,55,-10,-42,-85,-115][f.i]+15*sin(3*id);
+  r.loc=[f.x*131+dx*122,f.y*124+dy*107,z];
+  r.dir=[f.x*94+dx*66,f.y*94+dy*65,z*1.35];
+ }))
+}
+function envelopes(chosen){
+ let labels=[];
+ for(let f of families){
+  let cloud=[];
+  for(let id of f.ids){
+   let r=regions[id],center=point(r.center,id);
+   for(let j=0;j<20;j++){
+    let t=j*TAU/20;
+    for(let z of [-1,1])cloud.push(proj(add(center,[72*cos(t),59*sin(t)+8,49*z])))
+   }
+  }
+  let edge=hull(cloud),xs=edge.map(v=>v[0]),ys=edge.map(v=>v[1]);
+  let x=(Math.min(...xs)+Math.max(...xs))/2,y=Math.min(...ys)-6;
+  let on=!chosen||f.ids.some(id=>chosen.has(id));
+  if(opts.shell){
+   path(g,edge,true);g.fillStyle=f.col+(on?'0c':'05');g.fill();
+   g.strokeStyle=f.col+(on?'84':'42');g.lineWidth=1.3;
+   if(f.i>=6)g.setLineDash([5,4]);g.stroke();g.setLineDash([]);
+  }
+  if(opts.labels)labels.push({x,y,f,on})
+ }
+ return labels
+}
+function departmentLabels(labels){
+ for(let {x,y,f,on} of labels){
+  let fs=clamp(scale*16,12,17);
+  g.font='600 '+fs+'px "Segoe UI",Arial,sans-serif';
+  let ww=g.measureText(f.name).width+18,hh=fs+9;
+  g.beginPath();g.roundRect(x-ww/2,y-hh/2,ww,hh,hh/2);
+  g.fillStyle='#0a1628';g.fill();g.strokeStyle=f.col+(on?'88':'50');g.lineWidth=1;g.stroke();
+  g.textAlign='center';g.textBaseline='middle';g.fillStyle=f.col+(on?'ff':'b0');g.fillText(f.name,x,y+.5)
+ }
+}
+
+function organize(){
+ let full=level==='all';
+ let ids=full?families.flatMap(f=>f.ids):[area];
+ if(level==='external'||level==='node'){
+  for(let {a,b,local} of edges){
+   if(local)continue;
+   if(level==='external'){if(a.r===area)ids.push(b.r);if(b.r===area)ids.push(a.r)}
+   else{if(a.id===selected&&filter!==1)ids.push(b.r);if(b.id===selected&&filter!==2)ids.push(a.r)}
+  }
+ }
+ displayIds=[...new Set(ids)];sceneSet=new Set(displayIds);
+ let n=displayIds.length,cols=n<=3?n:n<=6?Math.ceil(n/2):n<=12?Math.ceil(n/3):Math.ceil(Math.sqrt(n*1.45));
+ let lines=[],start=0;
+ if(!full){
+  let vals=displayIds.slice(),count=Math.ceil(n/cols);
+  if(level==='node'||level==='external'){vals.shift();vals.splice(Math.floor(n/2),0,area)}
+  for(let k=0;k<count;k++){let size=Math.ceil((n-start)/(count-k));lines.push(vals.slice(start,start+size));start+=size}
+ }
+ let maxcols=Math.max(0,...lines.map(a=>a.length)),unit=128;
+ lines.forEach((line,j)=>line.forEach((id,i)=>{
+  let r=regions[id],off=0;
+  let x=(i-(line.length-1)/2+off)*unit,y=(j-(lines.length-1)/2)*116;
+  let z=full?(r.group===6||r.group===7?-90:r.group===8?-25:60)+32*sin(id*3.4):60*sin(id*2.7);
+  r.loc=[x,y,z];r.dir=[x*.8,y*.8,z*.53]
+ }));
+ viewLayout=[maxcols*unit,lines.length*144];if(full)familyLayout();
+ let links=new Map();
+ for(let e of edges){
+  let a=e.a.r,b=e.b.r;
+  if(e.local||!sceneSet.has(a)||!sceneSet.has(b))continue;
+  if(level==='external'&&a!==area&&b!==area)continue;
+  let key=a*100+b;
+  if(!links.has(key))links.set(key,{...e,weight:0});
+  links.get(key).weight+=e.n;
+ }
+ routeLinks=[...links.values()];
+ sidebar()
+}
+let cut4=false,anatomy=false,insideView=false,anatomyHit=[],anatomySpread=.045,diagramSpread=.45;
+const anatomical=()=>deep&&anatomy&&level==='all';
+// Illustrative coordinates in the same profile as the overview. x, y, depth,
+// three radii, long-axis angle, curvature. Each paired patch shares ten cells.
+const atlas4=[
+ [-234,-119,121,75,46,22,-34,8],[-254,-53,33,57,38,19,-28,3],[-271,13,72,52,22,44,-12,6],[-160,-57,137,52,25,18,-22,-9],
+ [-147,-150,131,36,21,17,-58,7],[-119,-118,119,72,20,19,-60,7],[-94,-184,32,45,22,25,-20,3],[-81,-130,85,79,14,54,-65,7],
+ [-27,-130,86,80,15,56,-66,8],[-18,-57,118,36,13,23,3,2],[93,-144,126,82,17,22,18,8],[139,-80,110,43,33,19,-32,-5],[47,-85,144,43,29,17,-7,7],
+ [287,-21,23,51,19,15,14,9],[265,-47,59,59,24,23,36,10],[237,15,71,49,15,21,3,3],[212,-49,84,37,23,17,-42,6],
+ [-75,-5,115,41,14,27,-10,3],[36,1,136,68,17,18,11,-4],[-159,56,83,41,42,50,-20,4],[97,45,91,47,15,22,-15,2],[30,68,77,52,14,17,-12,5],
+ [-97,-43,86,57,29,13,-15,6],[-126,-96,19,77,21,14,-37,25],[31,-117,21,56,24,17,30,17],
+ [-70,73,53,43,17,15,-18,6],[-8,45,37,70,15,14,-22,14],[-93,32,46,23,20,19,0,1],[-142,20,54,30,13,16,-14,5],
+ [-49,-69,44,86,14,15,-4,39],[-65,-28,63,45,21,15,-22,8],[-99,-4,34,17,12,11,0,0],[-46,-21,43,29,16,11,-24,2],[-7,6,25,16,8,7,-22,2],
+ [9,56,27,24,7,9,24,3],[5,68,10,14,8,7,15,0],
+ [12,-32,23,48,29,20,-7,5],[-40,12,10,31,19,9,10,2],[56,-7,38,14,9,10,-10,1],[49,8,29,11,8,8,0,0],
+ [62,46,14,16,12,11,0,0],[64,72,14,14,10,10,0,0],[49,107,13,22,5,5,76,1],[17,132,19,36,28,21,8,6],[48,209,0,52,19,24,69,3],
+ [121,142,54,38,16,22,22,4],[193,117,25,92,38,23,-12,11],[204,118,88,84,49,38,-14,9]
+];
+const exterior=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,47];
+const isOuter=i=>exterior.includes(i);
+function shift4(i,side){
+ const a=atlas4[i],group=regions[i].family.i;
+ const v=group<6?simple.regions[group].dir:group===6?[-38,-53,0]:[18,12,0];
+ return [a[0]+spread*(1.72*v[0]+a[0]*.15),a[1]+spread*(1.55*v[1]+a[1]*.2),side*(a[2]+spread*(a[2]*.86+12))]
+}
+function warp4(i,u,v,z){
+ let [,,,l,b,d,ang,arc]=atlas4[i],t=ang*Math.PI/180;
+ let x=u*l,y=v*b*(1+.14*u)+arc*(u*u-.32);
+ return [cos(t)*x-sin(t)*y,sin(t)*x+cos(t)*y,d*z]
+}
+function soma4(n){
+ let i=n.r,side=i===44?0:n.j<5?1:-1,k=n.j%5,angle=(k-1)*2.39996+i*.6;
+ let u=[-.7,-.34,0,.35,.72][k],v=.43*sin(angle),z=.5*cos(angle);
+ if(i===44)z=(n.j<5?1:-1)*.52;
+ return add(shift4(i,side),warp4(i,u,v,z))
+}
+const patch4=atlas4.map((a,i)=>Array.from({length:9},(_,j)=>{
+ let phi=(j/8-.5)*Math.PI;
+ return Array.from({length:24},(_,k)=>{
+ let t=TAU*k/24,f=cos(phi)*(1+.065*sin(t*3+i)+.035*cos(7*t+phi));
+ return warp4(i,cos(t)*f,sin(t)*f,sin(phi))
+ })
+}));
+function shell4(r,side){
+ let pos=r.center,dir=r.dir,grid=[];
+ for(let j=0;j<=12;j++){
+  let a=j/12,lat=a*Math.PI*.5,s=r.i===5?cos(lat):Math.pow(cos(lat),.72);
+  let row=[];
+  for(let k=0;k<72;k++){
+   let t=k/72*TAU,[x,y]=cat(r.outline,k/72*r.outline.length);
+   if(r.i===5&&y<116){x+=(116-y)*.41;y-=(116-y)*2.38}
+   let fold=sin(10*t+2*sin(4*t+4*lat)+lat*8)*.018+cos(18*t-5*lat)*.009;
+   let dx=(x-pos[0])*s*(1+fold),dy=(y-pos[1])*s*(1+fold);
+   let z=side*(r.i===5?sin(lat)*55:4+sin(lat)*r.depth*(1.04+fold)+spread*(r.depth*.8+12));
+   row.push(proj([pos[0]+dx+spread*(dir[0]*1.72+.15*(pos[0]+dx)),pos[1]+dy+spread*(dir[1]*1.55+.2*(pos[1]+dy)),z]))
+  }grid.push(row)
+ }
+ return grid
+}
+function drawShell4(r,grids,fade){
+ let col=r.col;
+ for(let grid of grids){
+  let outline=grid[0],bound=hull(grid.flat());
+  path(g,bound,true);g.fillStyle=col+(fade?'03':'0b');g.fill();
+  g.lineWidth=1.35;g.strokeStyle=col+(fade?'37':'a8');g.stroke();
+  g.beginPath();
+  grid.forEach((row,j)=>row.forEach((p,k)=>{
+   let q=row[(k+1)%row.length];
+   g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);
+   if(j)g.lineTo(grid[j-1][k][0],grid[j-1][k][1])
+  }));
+  g.lineWidth=.64;g.strokeStyle=col+(fade?'0e':'29');g.stroke();
+  path(g,outline,true);g.strokeStyle=col+(fade?'33':'85');g.lineWidth=1;g.stroke();
+ }
+}
+function annotate4(labels){
+ const capacity=Math.ceil(labels.length/2);
+ if(labels.length>10){let sorted=labels.slice().sort((a,b)=>a.p[0]-b.p[0]);sorted.forEach((v,i)=>v.side=i<capacity?-1:1)}
+ let left=$('browse').offsetWidth+45,right=w-83;
+ for(let side of [-1,1]){
+ let ls=labels.filter(l=>l.side===side).sort((a,b)=>a.p[1]-b.p[1]),last=143,gap=Math.min(29,(h-270)/Math.max(ls.length,1));
+ ls.forEach(({p,col,name,key},i)=>{
+  let y=clamp(p[1],last+gap,h-123-(ls.length-i-1)*gap);last=y;
+  g.font='500 '+(w>1500?15:13)+'px "Segoe UI",Arial';
+  let ww=g.measureText(name).width+21,x=side<0?left+ww/2:right-ww/2,end=x-side*ww/2;
+  stroke(g,[p,[end-side*14,y],[end,y]],col,1,.65);circle(g,p,2.4,col);
+  g.beginPath();g.roundRect(x-ww/2,y-13,ww,26,10);g.fillStyle='#081727f5';g.fill();g.strokeStyle=col+'99';g.stroke();
+  g.textAlign='center';g.textBaseline='middle';g.fillStyle=col;g.fillText(name,x,y);
+  if(key)hits.push({p:[x,y],key,ww,hh:27})
+ })
+ }
+}
+function anatomyMap(){
+ const chosen=task>=0?new Set(tasks[task].ids):null;
+ let hi=areaHighlight>=0?areaHighlight:hover.startsWith('r')?+hover.slice(1):-1;
+ const faded=i=>hi!==i&&(chosen?!chosen.has(i):insideView&&isOuter(i));
+ let labels=[],patches=[];anatomyHit=[];
+ for(let r of simple.regions){
+  let grids=cut4&&r.i!==5?[shell4(r,-1)]:[shell4(r,-1),shell4(r,1)];
+  if(opts.shell)drawShell4(r,grids,chosen?!families[r.i].ids.some(i=>chosen.has(i)):insideView&&r.i<5);
+  if(opts.labels&&!chosen&&!insideView){
+   let side=([0,3,5].includes(r.i)?-1:1)*(cyaw>=0?1:-1);
+   let p=grids.flat(2).reduce((a,b)=>side*a[0]>side*b[0]?a:b);
+   labels.push({p,col:r.col,name:r.name,side})
+  }
+ }
+ for(let r of regions){
+  let i=r.i;
+  for(let side of i===44?[0]:cut4?[-1]:[-1,1]){
+   let center=shift4(i,side),p=proj(center);
+   let mesh=patch4[i].map(row=>row.map(v=>proj(add(center,v))));
+   let path2=hull(mesh.flat());
+   if(Math.abs(atlas4[i][7])>10&&Math.abs(cyaw)>.6)path2=mesh[4];
+   patches.push({r,i,side,p,mesh,path2,fade:faded(i)})
+  }
+ }
+ patches.sort((a,b)=>a.p[2]-b.p[2]);
+ for(let a of patches){
+  let {i,r,p,mesh,path2,fade}=a,c=r.col,hot=i===hi,front=p[2]>0;
+  let lit=!fade&&(hot||chosen||insideView);
+  path(g,path2,true);g.fillStyle=c+(fade?'05':hot?'99':lit?'62':front?'33':'13');g.fill();
+  g.lineWidth=lit?1.9:1;g.strokeStyle=c+(fade?'23':lit?'ff':front?'c0':'60');g.stroke();
+  if(!fade){
+   g.beginPath();
+   for(let j=1;j<8;j+=2)for(let k=0;k<24;k++){
+    let u=mesh[j][k],v=mesh[j][(k+1)%24];g.moveTo(u[0],u[1]);g.lineTo(v[0],v[1]);
+    if(k%3===0)g.lineTo(mesh[j+1][k][0],mesh[j+1][k][1])
+   }
+   g.lineWidth=.55;g.strokeStyle=c+(lit?'58':'32');g.stroke()
+  }
+  anatomyHit.push(a)
+ }
+ if(filter!==1)for(let e of routeLinks){
+  let {a,b,rand}=e;
+  if(cut4&&((a.r!==44&&a.j<5)||(b.r!==44&&b.j<5)))continue;
+  if(chosen&&(!chosen.has(a.r)||!chosen.has(b.r)))continue;
+  if(!chosen&&hi>=0&&a.r!==hi&&b.r!==hi)continue;
+  if(!chosen&&insideView&&(faded(a.r)||faded(b.r)))continue;
+  if(!chosen&&hi<0&&e.weight<20&&filter!==2)continue;
+  let u=soma4(a),v=soma4(b),mid=mix(u,v,.5);
+  mid[1]-=len(add(u,v,-1))*(.06+.22*rand);mid[2]*=.48;
+  let intense=chosen||hi>=0;
+  line3(u,mix(u,mid,.85),mix(v,mid,.85),v,regions[a.r].col,intense?1.45:.9,intense?.68:.16,intense||rand<.09?.21:0,rand)
+ }
+ for(let a of patches){
+  let {i,r,p,side,fade}=a,lit=!fade&&(chosen||hi===i||insideView),c=r.col;
+  let cells=nodes.slice(i*10,i*10+10).filter(n=>!side||(n.j<5?1:-1)===side);
+  let pts=cells.map(n=>proj(soma4(n)));
+  pts.forEach((q,k)=>{
+   if(!fade&&filter!==2)stroke(g,[q,pts[(k+1)%pts.length]],c,.9,lit?.75:.33);
+   let rad=clamp(scale*(lit?2.45:1.55),1,7),alpha=fade?.08:lit?1:q[2]>0?.9:.48;
+   if(!fade)glow(g,q,rad*3.5,c,.55*alpha);
+   circle(g,q,rad,c,alpha);circle(g,q,rad*.53,'#ffffff',alpha);
+   if(zoom>1.55&&!fade)hits.push({p:q,r:5,key:'n'+cells[k].id})
+  });
+  if(opts.labels&&(cut4||!side||side*cyaw>=0)&&(chosen?chosen.has(i):insideView&&!isOuter(i))){
+   labels.push({p,col:r.col,name:r.shortName,key:'r'+i,side:p[0]<cx?-1:1})
+  }
+ }
+ if(opts.labels)annotate4(labels)
+}
+function changeLayout(on){
+ anatomy=on;cut4=false;insideView=false;applySpread(on?anatomySpread:diagramSpread);
+ if(!deep)switchAtlas(true);
+ if(deep){go('all');home();try{history.replaceState(null,'',on?'#anatomy':'#functions')}catch{}}
+}
+function applySpread(value){
+ spread=value;$('spread').value=Math.round(value*100);$('spread').style.setProperty('--progress',value*100+'%');dirty=true
+}
+$('diagram4').onclick=()=>changeLayout(false);$('brain4').onclick=()=>changeLayout(true);
+$('cut4').onclick=()=>{cut4=!cut4;showUI()};
+$('inner4').onclick=()=>{insideView=!insideView;state('inner4',insideView);dirty=true};
+
+function detailedSetup(){
+ let left=$('browse').offsetWidth+42,top=146,bottom=level==='all'?109:166;
+ let aw=w-left-78,ah=h-top-bottom,full=level==='all',localArea=local(),micro=level==='micro';
+ let [bx,by]=viewLayout;
+ bx=bx*(1+.8*spread)+60;by=by*(1+.8*spread)+60;
+ if(full){bx=1480+spread*951;by=850+spread*565}
+ if(anatomical()){bx=944+spread*660;by=565+spread*475}
+ if(localArea){bx=160;by=119}
+ if(micro){bx=795;by=500}
+ scale=Math.min(aw/bx,ah/by)*zoom;
+ cx=left+aw/2+panX;cy=top+ah/2+panY-(localArea||micro?0:8);
+ if(anatomical())cy-=(18+spread*85)*scale;
+ camDist=localArea?500:micro?1850:full?4700:2400;
+ sy=sin(yaw);cyaw=cos(yaw);sp=sin(pitch);cp=cos(pitch)
+}
+function drawMap(){
+ const focus=level==='node',full=level==='all',dense=displayIds.length>14;
+ const high=areaHighlight>=0?areaHighlight:hover.startsWith('r')?+hover.slice(1):-1;
+ const chosen=full&&task>=0?new Set(tasks[task].ids):null;
+ const titles=full?envelopes(chosen):[];
+ const order=displayIds.map(i=>regions[i]);
+ for(let r of order)r.centerP=proj(point(r.center,r.i));
+ order.sort((a,b)=>a.centerP[2]-b.centerP[2]);
+ for(let r of order){
+  const center=r.centerP,hot=high===r.i||r.i===area;
+  const mesh=r.mesh.map(l=>l.map(p=>proj(point(p,r.i))));
+  let bound=r.bound=hull(mesh.flat());
+  if(!opts.shell)continue;
+  if(chosen&&!chosen.has(r.i)){path(g,bound,true);g.fillStyle=r.col+'06';g.fill();g.lineWidth=1;g.strokeStyle=r.col+(hot?'8a':'33');g.stroke();continue}
+  path(g,bound,true);g.fillStyle=r.col+(chosen?'4a':hot?'3e':'19');g.fill();
+  g.lineWidth=hot||chosen?2.3:1.15;g.strokeStyle=r.col+(hot?'ff':'b6');g.stroke();
+  g.beginPath();
+  for(let j=0;j<mesh.length;j++)for(let k=0;k<mesh[j].length;k++){
+   let a=mesh[j][k],b=mesh[j][(k+1)%mesh[j].length];
+   if(a[2]<center[2]&&j%2)continue;
+   g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);
+   if(j+1<mesh.length){let c=mesh[j+1][k];g.lineTo(c[0],c[1]);g.lineTo(a[0],a[1])}
+  }
+  g.lineWidth=.6;g.strokeStyle=r.col+(hot?'64':'35');g.stroke()
+ }
+ const active=new Set(),links=focus?edges.filter(e=>(e.a.id===selected&&filter!==1)||(e.b.id===selected&&filter!==2)):filter===1?[]:routeLinks;
+ for(let e of links){
+  let {a,b,rand,local}=e;
+  if(chosen&&(!chosen.has(a.r)||!chosen.has(b.r)))continue;
+  let accent=focus||high===a.r||high===b.r||!!chosen,dim=!accent&&high>=0;
+  if(!focus&&full&&!accent&&e.weight<20&&filter!==2)continue;
+  let u=position(a),v=position(b),delta=add(v,u,-1);
+  let off=mul([-delta[1],delta[0],0],local?.28:.12+rand*.13);
+  off[2]=(rand-.5)*140;
+  let c1=add(mix(u,v,.29),off),c2=add(mix(u,v,.71),off);
+  let col=focus?(a.id===selected?HOT:COLD):regions[a.r].col;
+  let width=focus?2.2:chosen?1.45:accent?1.9:dense?.95:1.35;
+  let alpha=chosen?(high<0?.65:high===a.r||high===b.r?.98:.31):dim?.045:accent?.98:full?.2:dense?.32:.56;
+  if(accent&&!chosen)line3(u,c1,c2,v,col,width*3,.085,0,rand);
+  line3(u,c1,c2,v,col,width,alpha,!dim&&(accent||!full||rand<.14)?.16+.14*rand:0,rand);
+  if(focus){
+   active.add(a.id);active.add(b.id);
+   let p=proj(bezier(u,c1,c2,v,.68)),q=proj(bezier(u,c1,c2,v,.64));
+   g.save();g.translate(p[0],p[1]);g.rotate(Math.atan2(p[1]-q[1],p[0]-q[0]));path(g,[[5,0],[-5,4],[-3,0],[-5,-4]],true);g.fillStyle=col;g.fill();g.restore()
+  }
+ }
+ let occupied=[];
+ for(let r of order.slice().reverse()){
+  let center=r.centerP,hot=high===r.i||r.i===area;
+  let cells=nodes.slice(10*r.i,10*r.i+10);
+  for(let n of cells)n.scr=proj(position(n));
+  let inactive=chosen&&!chosen.has(r.i);
+  if(!inactive&&!focus&&filter!==2&&level!=='external'){
+   for(let n of cells)for(let k=1;k<=(dense?2:4);k++){
+    let b=cells[(n.j+k)%10];
+    stroke(g,[n.scr,b.scr],r.col,clamp(scale*.67,.5,1.3),dense?.39:.35);
+    if(k===1&&(!dense||hot)&&n.j%3===0)curves.push({points:[n.scr,n.scr,b.scr,b.scr],col:r.col,speed:.42,phase:n.j*.15,wide:1})
+   }
+  }
+  for(let n of cells){
+   let p=n.scr,sel=n.id===selected,bright=active.has(n.id),rad=clamp(scale*2.65,1.5,12)*(sel?1.55:1);
+   let col=focus&&bright&&!sel?(links.some(e=>e.b===n)?HOT:COLD):r.col;
+   let a=inactive?.15:focus&&!bright?.25:1;
+   if(!dense||hot||zoom>1.55||full)glow(g,p,rad*3.3,col,.62*a);
+   circle(g,p,rad,col,a);circle(g,p,rad*.58,'#fff',a);
+   if(sel){g.beginPath();g.arc(p[0],p[1],rad+4,0,TAU);g.lineWidth=1.6;g.strokeStyle='white';g.stroke()}
+   if(!dense||zoom>1.6)hits.push({p,r:Math.max(rad+3,6),key:'n'+n.id})
+  }
+  if(!opts.labels&&high!==r.i)continue;
+  let fs=clamp(dense?12*scale+6:15,12,16);
+  g.font='500 '+fs+'px "Segoe UI", Arial, sans-serif';
+  let text=dense?r.shortName:r.name;
+  if(g.measureText(text).width>Math.min(220,154*scale))text=r.shortName;
+  let ww=g.measureText(text).width+(full?6:14),hh=fs+(full?4:8),x=center[0],y=Math.max(...r.bound.map(v=>v[1]))+hh/2+2;
+  if(full)ww=Math.min(ww,scale*(115+spread*66));
+  if(!hot&&occupied.some(b=>Math.abs(x-b.x)<(ww+b.ww)/2+2&&Math.abs(y-b.y)<hh))continue;
+  occupied.push({x,y,ww});g.fillStyle=hot?'#1f3651':'#081424ed';g.beginPath();g.roundRect(x-ww/2,y-hh/2,ww,hh,7);g.fill();
+  g.fillStyle=hot?'white':inactive?'#647992':r.col;g.textAlign='center';g.textBaseline='middle';g.fillText(text,x,y+.5,Math.min(ww,full?scale*(112+spread*66):ww));
+  hits.push({p:[x,y],key:'r'+r.i,ww,hh})
+ }
+ departmentLabels(titles)
+}
+function hoverDetail(key,x,y){
+ let el=$('hoverbox');el.hidden=true;
+ if(!deep||local()||level==='micro'||!key)return;
+ let i=+key.slice(1),r=regions[key.startsWith('n')?nodes[i].r:i];
+ el.innerHTML='<b style="color:'+r.col+'">'+r.name+'</b>'+(r.family?r.family.name+' · ':'')+(margins[r.i]?margins[r.i]+' ':'')+r.desc+'<small>'+ (key.startsWith('n')?'Показать связи нейрона №'+(i%10+1):'Рассмотреть 10 нейронов')+'</small>';
+ el.hidden=false;el.style.left=(x+326>w?x-315:x+18)+'px';el.style.top=clamp(y+15,80,h-el.offsetHeight-12)+'px'
+}
+
+function resize(){w=canvas.clientWidth;h=canvas.clientHeight;dpr=Math.min(devicePixelRatio,2,Math.sqrt(4e6/w/h));small=w<=800;short=h<=630;if(deep&&(w<1100||h<680)){switchAtlas(false);if(!$("screenNotice").open)$("screenNotice").showModal()}for(let c of [canvas,layer]){c.width=w*dpr;c.height=h*dpr;c.getContext('2d').setTransform(dpr,0,0,dpr,0,0)}dirty=true}
+function tr(p){let x=p[0]*cyaw-p[2]*sy,z=p[0]*sy+p[2]*cyaw;return [x,p[1]*cp-z*sp,p[1]*sp+z*cp]}
+function proj(p){let [x,y,z]=tr(p),s=scale*camDist/Math.max(120,camDist-z);return [cx+x*s,cy+y*s,z,s]}
+function local(){return level==='region'}
+function point(p,r){if(deep&&!local())return add(add(p,regions[r].loc),regions[r].dir,spread);const v=local()?regions[area].center:regions[r].dir,k=local()?-1:spread;return [p[0]+k*v[0],p[1]+k*v[1],p[2]+k*v[2]]}
+function position(n){return point(n.pos,n.r)}
+function setup(){if(deep)return detailedSetup();
+ let top=short?90:small?118:140,bot=short?58:small?148:115;
+ if(level!=='all')bot+=short?0:small?80:60;
+ let width=w*(short?.80:small?.92:.81),height=Math.max(130,h-top-bot);
+ let bx=735+spread*300,by=550+spread*262;
+ if(local()){let r=regions[area];bx=[408,410,315,440,355,210][area];by=[345,295,280,260,235,255][area]}
+ if(level==='micro'){bx=795;by=500}
+ scale=Math.min(width/bx,height/by)*zoom;
+ cx=w*.5+panX;cy=top+height/2+panY-(local()||level==='micro'?0:(26+spread*12)*scale);
+ camDist=local()?860:1850+spread*400;
+ sy=sin(yaw);cyaw=cos(yaw);sp=sin(pitch);cp=cos(pitch)
+}
+function path(c,p,close=false){c.beginPath();for(let i=0;i<p.length;i++)c.lineTo(p[i][0],p[i][1]);if(close)c.closePath()}
+function stroke(c,p,col,width,alpha=1){path(c,p);c.strokeStyle=col;c.lineWidth=width;c.globalAlpha=alpha;c.stroke();c.globalAlpha=1}
+function circle(c,p,r,col,a=1){c.globalAlpha=a;c.fillStyle=col;c.beginPath();c.arc(p[0],p[1],r,0,TAU);c.fill();c.globalAlpha=1}
+function glow(c,p,r,col,a){let b=c.createRadialGradient(...p.slice(0,2),0,...p.slice(0,2),r);b.addColorStop(0,col);b.addColorStop(.32,col+'74');b.addColorStop(1,col+'00');circle(c,p,r,b,a)}
+function hull(arr){let p=arr.slice().sort((a,b)=>a[0]-b[0]);function half(q){let a=[];for(let x of q){while(a.length>=2){let i=a.at(-2),j=a.at(-1);if((j[0]-i[0])*(x[1]-i[1])>(j[1]-i[1])*(x[0]-i[0]))break;a.pop()}a.push(x)}a.pop();return a}return half(p).concat(half(p.reverse()))}
+function surface(r){
+ const mesh=r.mesh.map(pts=>pts.map(p=>proj(point(p,r.i)))),flat=mesh.flat(),bound=hull(flat),center=proj(point(r.center,r.i)),col=r.col,hot=hover==='r'+r.i;
+ r.centerP=center;r.bound=bound;
+ if(!opts.shell)return;
+ let radius=Math.max(...bound.map(p=>Math.hypot(p[0]-center[0],p[1]-center[1])));
+ let grad=g.createRadialGradient(center[0],center[1],0,center[0],center[1],radius);
+ grad.addColorStop(0,col+'08');grad.addColorStop(.7,col+'18');grad.addColorStop(1,col+'36');
+ path(g,bound,true);g.fillStyle=grad;g.fill();g.strokeStyle=col;g.lineWidth=hot?2:1.15;g.globalAlpha=hot?.97:.66;g.shadowColor=col;g.shadowBlur=10;g.stroke();g.shadowBlur=0;g.globalAlpha=1;
+ const m=mesh.length-1,N=mesh[0].length;
+ g.strokeStyle=col;g.fillStyle=col;
+ // The projected triangular surface remains translucent on both sides.
+ let front=[],rim=[],back=[];
+ for(let j=0;j<m;j++)for(let k=0;k<N;k++){
+ let a=mesh[j][k],b=mesh[j][(k+1)%N],c=mesh[j+1][k],d=mesh[j+1][(k+(j%2?1:N-1))%N];
+ let z=(a[2]-center[2])/r.depth,arr=z<-.22?back:z<.22?rim:front;
+ arr.push(a,b,a,c,a,d);
+ }
+ for(let [arr,alpha] of [[back,.065],[front,.195],[rim,.32]]){
+ g.beginPath();for(let k=0;k<arr.length;k+=2){g.moveTo(arr[k][0],arr[k][1]);g.lineTo(arr[k+1][0],arr[k+1][1])}
+ g.globalAlpha=alpha*(hot?1.5:1);g.lineWidth=clamp(scale*.52,.32,.9);g.stroke()}
+ g.globalAlpha=.52;let size=clamp(.85*scale,.52,1.65);
+ for(let i=0;i<flat.length;i+=3){let p=flat[i];if(p[2]>center[2])g.fillRect(p[0],p[1],size,size)}
+ g.globalAlpha=1
+}
+function line3(a,b,c,d,col,wide,alpha,speed,phase){
+ let points=[a,b,c,d].map(proj);let [u,v,q,t]=points;
+ g.beginPath();g.moveTo(...u.slice(0,2));g.bezierCurveTo(v[0],v[1],q[0],q[1],t[0],t[1]);g.strokeStyle=col;g.lineWidth=wide;g.globalAlpha=alpha;g.stroke();g.globalAlpha=1;
+ if(speed)curves.push({points,col,speed,phase,wide});
+}
+function network(){
+ let focus=level==='node',inside=local(),active=new Set();
+ for(let e of edges){
+ let {a,b,n,rand,bend}=e;
+ if(level==='external'&&(e.local||a.r!==area&&b.r!==area))continue;
+ if(focus){
+ if(a.id!==selected&&b.id!==selected)continue;
+ if(filter===1&&b.id!==selected||filter===2&&a.id!==selected)continue
+ }else if(filter===1&&!e.local||filter===2&&e.local)continue;
+ if(inside&&(!e.local||a.r!==area))continue;
+ active.add(a.id);active.add(b.id);
+ let u=position(a),v=position(b),delta=add(v,u,-1),dist=len(delta);
+ let c1,c2;
+ if(e.local){
+ let perpendicular=[-delta[1],delta[0],delta[2]*.3];
+ let off=add(mul(perpendicular,.17+.18*rand),bend,dist*.17);
+ c1=add(mix(u,v,.28),off,.92);c2=add(mix(u,v,.74),off,.7)
+ }else{
+ let ca=point(regions[a.r].center,a.r),cb=point(regions[b.r].center,b.r);
+ let normal=add(cb,ca,-1),off=add(mul([-normal[1],normal[0],0],.125),[0,0,1],(a.r<b.r?1:-1)*85);
+ c1=add(add(mix(ca,cb,.28),off),bend,21);
+ c2=add(add(mix(ca,cb,.72),off),bend,20)
+ }
+ let col=focus?(a.id===selected?HOT:COLD):regions[a.r].col;
+ let lw=clamp(scale*(focus?1.85:inside?(deep?.36:1):e.local?.92:1.16),.55,3.8);
+ let opacity=focus?.91:inside?.48:e.local?.30:filter===2?.55:.35;
+ if(focus||!e.local)line3(u,c1,c2,v,col,lw*4,.055,0,rand);
+ line3(u,c1,c2,v,col,lw,opacity,(focus||inside||rand<(e.local?.105:.29))?(.17+.16*rand):0,rand);
+ if(focus||inside&&rand<.43){
+ let [p,q,r,s]=[u,c1,c2,v].map(proj),x=bezier(p,q,r,s,.64),y=bezier(p,q,r,s,.62),t=Math.atan2(x[1]-y[1],x[0]-y[0]);
+ g.save();g.translate(x[0],x[1]);g.rotate(t);path(g,[[3,0],[-5,3.3],[-3,0],[-5,-3.3]],true);g.fillStyle=col;g.fill();g.restore()
+ }
+ }
+ let visible=nodes.filter(n=>!inside||n.r===area);
+ for(let n of visible)n.scr=proj(position(n));
+ for(let n of visible.sort((a,b)=>a.scr[2]-b.scr[2])){
+ let p=n.scr,c=regions[n.r].col,sel=selected===n.id,hot=hover==='n'+n.id;
+ let fade=focus&&!active.has(n.id)&&!sel?.22:1;
+ if(focus&&!sel&&active.has(n.id))c=edges.some(e=>e.a.id===selected&&e.b===n&&filter!==1)?HOT:COLD;
+ let rad=clamp((deep?2.45:n.r===5?4.6:6.4)*p[3],small?2.85:3.7,30)*(hot||sel?1.3:1);
+ let intensity=clamp(.86+p[2]/650,.56,1)*fade;
+ glow(g,p,rad*4.4,c,.52*intensity);
+ for(let [a,b,size] of n.branches)stroke(g,[proj(point(a,n.r)),proj(point(b,n.r))],c,clamp(size*p[3]*(deep?.44:1.3),.45,4),intensity*.89);
+ circle(g,p,rad,c,intensity);circle(g,p,rad*.66,'#efffff',intensity);circle(g,[p[0]-.1*rad,p[1]-.12*rad],rad*.4,'#ffffff',intensity);
+ if(sel||hot){g.beginPath();g.arc(p[0],p[1],rad+6,0,TAU);g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke()}
+ hits.push({p,r:Math.max(small?12:10,rad+5),key:'n'+n.id});
+ if(inside&&opts.labels)overlays.push({p:[p[0],p[1]-rad-14],text:String(n.j+1).padStart(2,'0'),key:'n'+n.id,col:c})
+ }
+}
+let limbs=[],tips=[];
+function grow(){
+ seed=445;
+ for(let out=0;out<2;out++){
+ let begin=out?[127,3,0]:[-105,0,0];
+ for(let k=0;k<5;k++){
+ let a=(k-2)*(out?.54:.65),dz=(k%2?1:-1)*.52;
+ let start=out?begin:add(begin,[-16*cos(a),16*sin(a),dz*10]);
+ function branch(p,angle,f,depth,z){
+ let q=add(p,[(out?1:-1)*cos(angle),sin(angle),z],f);
+ let b=add(mix(p,q,.32),[rr(),rr(),rr()],f*.17),c=add(mix(p,q,.75),[rr(),rr(),rr()],f*.13);
+ limbs.push({pts:out?[p,b,c,q]:[q,c,b,p],out,depth,rand:rnd()});
+ if(depth===3){tips.push({q,out});return}
+ let count=depth===2?5:2;
+ for(let i=0;i<count;i++)branch(q,angle+(depth===2?.35:.32)*(i-(count-1)*.5)*(depth===2?1:1.75)+rr()*.17,f*(.66+rnd()*.14),depth+1,z*.54+rr()*.78)
+ }
+ branch(start,a,(out?74:88)+rr()*10,0,dz)
+ }
+ }
+}grow();
+function cell(){
+ let o=proj([-105,0,0]),sz=o[3];
+ for(let limb of limbs){
+ let {out,pts,depth,rand}=limb;
+ if(filter===1&&out||filter===2&&!out)continue;
+ let col=out?HOT:COLD,lw=sz*[6.5,3.8,2,.97][depth];
+ line3(...pts,col,lw+4,.10,0,0);
+ line3(...pts,col,Math.max(.7,lw),.9,rand<.27||depth===0?.37:0,rand)
+ }
+ if(filter!==1){
+ let start=[-105,0,0],end=[128,3,0];
+ line3(start,[-36,0,0],[90,3,0],end,HOT,sz*5,1,.41,0);
+ for(let i=0;i<5;i++){
+ let x=-57+i*35;stroke(g,[proj([x,1+i*.36,0]),proj([x+21,1+i*.36,0])],'#d99059',12*sz,.97);
+ stroke(g,[proj([x,-1+i*.36,1]),proj([x+21,-1+i*.36,1])],'#ffdbab',5*sz,.85)
+ }
+ }
+ for(let {q,out} of tips){
+ if(filter===1&&out||filter===2&&!out)continue;
+ let p=proj(q),col=out?HOT:COLD,r=clamp(p[3]*3.1,1.6,12);
+ glow(g,p,r*3.4,col,.62);circle(g,p,r,col);circle(g,p,r*.5,'white')
+ }
+ let r=sz*31,grad=g.createRadialGradient(o[0]-r*.3,o[1]-r*.4,0,o[0],o[1],r);
+ grad.addColorStop(0,'#e1fbff');grad.addColorStop(.4,'#67bad4');grad.addColorStop(.83,'#256881');grad.addColorStop(1,'#9de9ec');
+ glow(g,o,r*1.6,COLD,.4);circle(g,o,r,grad);circle(g,o,r*.53,'#15455f');circle(g,o,r*.45,'#4e8fb3');circle(g,[o[0]-r*.12,o[1]-r*.18],r*.23,'#97dbeb');
+ if(!opts.labels)return;
+ let addLabel=(pos,text,col,dy)=>{let p=proj(pos);overlays.push({p:[p[0],p[1]+dy],start:p,text,col})};
+ addLabel([-105,18,0],'Тело клетки','#c4e7fc',53);
+ if(filter!==2)addLabel([-225,-68,0],'Дендриты',COLD,small&&!short?-99:-56);
+ if(filter!==1){addLabel([26,0,0],'Аксон',HOT,-56);addLabel([227,75,0],'Окончания аксона',HOT,small&&!short?95:60)}
+}
+function labelRegions(list){
+ if(!opts.labels||local())return;
+ let sides=[[],[]],isDefault=Math.abs(sy)<.44&&Math.abs(sp)<.46;
+ for(let r of list){
+ let p=r.centerP;
+ if(p[0]<-70||p[0]>w+70||p[1]<40||p[1]>h-28)continue;
+ let angle=(small&&!short?[-2.00,-1.34,-1.16,2.41,.95,2.32]:[-2.78,-.89,-.20,2.77,.62,2.69])[r.i];
+ let dx=p[0]-cx,dy=p[1]-cy;
+ if(isDefault){dx=cos(angle)*Math.sign(cyaw);dy=sin(angle)}
+ let side=dx>0?1:0,sg=side?1:-1;
+ let edge=r.bound.reduce((best,q)=>(q[0]-best[0])*dx+(q[1]-best[1])*dy>0?q:best,p);
+ let x=edge[0]+sg*(small?36:78),y=edge[1]+(dy<0?-1:1)*(small?32:34);
+ if(small&&!short&&isDefault&&r.i===2){x=p[0]+sg*22;y=Math.min(...r.bound.map(v=>v[1]))-20}
+ if(small&&!short&&isDefault&&r.i===0)y=Math.min(...r.bound.map(v=>v[1]))-23;
+ sides[side].push({r,p,edge,x,y})
+ }
+ let top=short?97:small?139:163,bot=h-(short?67:small?165:138);
+ for(let side of sides){
+ side.sort((a,b)=>a.y-b.y);let spacing=Math.max(22,Math.min(small?36:46,(bot-top)/Math.max(1,side.length-1)));
+ let last=top-spacing;
+ side.forEach(({r,p,edge,x,y},i)=>{
+ y=last=clamp(y,last+spacing,Math.max(last+spacing,bot-(side.length-1-i)*spacing));
+ overlays.push({p:[x,y],start:edge,text:r.name,key:'r'+r.i,col:r.col})
+ })
+ }
+}
+function drawLabels(){
+ let used=[];
+ for(let item of overlays){
+ let {p,text,key,col,start}=item,hot=key&&hover===key;
+ let compact=small||short,fs=compact?12:14;
+ g.font='500 '+fs+'px "Segoe UI",Arial,sans-serif';
+ let ww=g.measureText(text).width+(start?(compact?27:34):13),hh=start?(compact?27:33):22;
+ if(!start&&(p[0]<0||p[0]>w||p[1]<0||p[1]>h))continue;
+ let x=clamp(p[0],ww/2+6,w-ww/2-(short?56:small&&p[1]>h-315?56:small?6:90)),y=p[1];
+ if(start){
+ y=clamp(y,short?97:small?138:158,h-(short?65:small?162:135));
+ for(let step=0;step<12&&used.some(a=>Math.abs(x-a[0])<(ww+a[2])/2+4&&Math.abs(y-a[1])<hh+4);step++)y+=y<h/2?hh+5:-hh-5;
+ used.push([x,y,ww]);
+ let side=x>start[0]?-1:1;
+ let t=clamp(start[0],x-ww/2+6,x+ww/2-6);
+ stroke(g,Math.abs(start[0]-x)>ww/2+13?[start,[t+side*13,y],[t,y]]:[start,[t,y]],col,1,.8);circle(g,start,2.7,col);
+ }
+ g.beginPath();g.roundRect(x-ww/2,y-hh/2,ww,hh,hh*.42);
+ g.fillStyle=hot?'#213650':'#081424ec';g.fill();g.strokeStyle=col+(hot?'ff':'78');g.lineWidth=1;g.stroke();
+ if(start)circle(g,[x-ww/2+(compact?11:14),y],3.7,col);
+ g.textAlign='center';g.textBaseline='middle';g.fillStyle=hot?'white':'#eff6ff';g.fillText(text,x+(start?6:0),y+.5);
+ if(key)hits.push({p:[x,y],ww,hh,key})
+ }
+}
+function render(){
+ dirty=false;setup();g.clearRect(0,0,w,h);g.lineCap='round';g.lineJoin='round';hits=[];curves=[];overlays=[];
+ if(level==='micro')cell();
+ else if(anatomical())anatomyMap();
+ else if(deep&&!local())drawMap();
+ else {
+ let list=regions.filter(r=>!local()||r.i===area).sort((a,b)=>tr(point(a.center,a.i))[2]-tr(point(b.center,b.i))[2]);
+ for(let r of list)surface(r);
+ network();labelRegions(list)
+ }
+ drawLabels()
+}
+function animate(t){
+ let dt=Math.min(.05,(t-(motion||t))/1000);motion=t;
+ if(opts.spin){$('hoverbox').hidden=true;yaw+=dt*.23;dirty=true}
+ if(keys.size){for(let k of keys){let step=dt*240;if(k==='w'||k==='s')zoomBy(Math.exp(dt*(k==='w'?1:-1)));else if(k==='a'||k==='d')panX+=k==='a'?step:-step;else panY+=k==='e'?step:-step}dirty=true}
+ if(!dirty&&!opts.pulse){requestAnimationFrame(animate);return}
+ if(dirty)render();
+ ctx.clearRect(0,0,w,h);ctx.drawImage(layer,0,0,w,h);
+ if(opts.pulse){tick+=dt;
+ ctx.globalCompositeOperation='lighter';
+ for(let {points,col,speed,phase,wide} of curves){
+ let t=(tick*speed+phase)%1,p=bezier(...points,t),rad=clamp(wide*.73,1.2,2.8);
+ let q=bezier(...points,Math.max(0,t-.049));
+ stroke(ctx,[q,p],col,rad*1.6,.65);circle(ctx,p,rad*2.6,col,.13);circle(ctx,p,rad,'#e0faff',.96)
+ }
+ ctx.globalCompositeOperation='source-over'
+ }
+ requestAnimationFrame(animate)
+}
+function state(id,b){$(id).setAttribute('aria-pressed',String(b))}
+function flag(id){opts[id]=!opts[id];state(id,opts[id]);dirty=true}
+for(let id in opts)$(id).onclick=()=>flag(id);
+function home(){zoom=1;pitch=level==='micro'?0:anatomical()?.12:deep?.035:.09;yaw=level==='micro'?0:anatomical()?-.17:deep?-.047:-.115;panX=panY=0;hover='';if(opts.spin)flag('spin');dirty=true}
+function showUI(){
+ $('layers4').hidden=!anatomical();state('cut4',cut4);$('layout4').hidden=!deep||level!=='all';$('inner4').hidden=!anatomical()||task>=0;
+ state('diagram4',!anatomy);state('brain4',anatomy);state('inner4',insideView);
+ if(deep){organize();$('hoverbox').hidden=true}
+ let micro=level==='micro',one=level==='node',all=level==='all',r=regions[area>=0?area:nodes[selected]?.r];
+ $('back').hidden=all&&(!deep||task<0);$('areas').hidden=!all;$('choose').hidden=true;
+ $('spreadLabel').hidden=local()||micro;$('div1').hidden=local()||micro;$('shell').hidden=micro;
+ let tabs=level==='external'?['Между отделами']:one||micro?['Все','Входящие','Исходящие']:all?['Все связи','Внутри','Между отделами']:['Внутри отдела','Показать внешние'];
+ $('modes').innerHTML='';
+ tabs.forEach((v,i)=>{let el=document.createElement('button');el.textContent=v;el.setAttribute('aria-pressed',String(i===filter));if((one||micro)&&i)el.style.color=i===1?COLD:HOT;
+ el.onclick=()=>{if(level==='region'&&i){let chosen=area;go('external',chosen);return}filter=i;showUI()};$('modes').append(el)});
+ $('info').hidden=all;
+ if(!all){
+ let title=deep?r.shortName:r.name,extra=deep?'10 нейронов · 1 000 исходящих контактов':r.desc,btn='Нейрон 01';
+ if(one||micro){title+=' · №'+String(nodes[selected].j+1).padStart(2,'0');extra=(filter!==2?'<strong style="color:'+COLD+'">100 входов</strong>':'')+(filter===0?' &nbsp;·&nbsp; ':'')+(filter!==1?'<strong style="color:'+HOT+'">100 выходов</strong>':'');btn=micro?'К связям':'Строение'}
+ if(level==='external'){extra='Внешние связи отдела';btn='Внутрь отдела'}
+ $('info').innerHTML='<b style="--accent:'+r.col+'">'+title+'</b><span>'+extra+'</span><button>'+btn+'</button>';
+ $('info').querySelector('button').onclick=()=>one?go('micro',area,selected):micro?go('node',area,selected):level==='external'?go('region',area):go('node',area,area*10)
+ }
+ $('hint').textContent=small?'Поворот одним пальцем · Масштаб и сдвиг двумя':level==='region'?'Выберите нейрон, чтобы увидеть его связи с другими отделами':'Тяните для поворота   ·   Колесо для масштаба   ·   Правая кнопка для сдвига';
+ if(deep){
+ $('hint').textContent=local()?'Выберите нейрон, чтобы увидеть его входящие и исходящие связи':level==='micro'?'Голубые точки обозначают входы, оранжевые — выходы':level==='node'?'Показаны только области, связанные с выбранным нейроном в модели':'Наведите на область для пояснения · Нажмите для увеличения · Линии объединяют связи модели';
+ if(anatomical())$('hint').textContent=cut4?'Разрез по средней линии · Видны правые половины парных структур и их связи · Ствол сохранён в контуре':'Условная анатомия · Наведите на область для пояснения · Для выбора нейрона увеличьте масштаб';
+ if(all)$('modes').lastChild.textContent='Между областями'
+ }
+ for(let id in opts)state(id,opts[id]);dirty=true
+}
+function go(l,r=-1,n=-1){
+ let stay=deep&&level==='all'&&l==='all';if(stay&&task>=0)areaHighlight=-1;
+ level=l;area=r;selected=n;filter=0;if(!stay)home();else hover='';showUI()
+}
+function back(){if(deep&&level==="all"&&task>=0)return catalog(category);if(level==='micro')go('node',area,selected);else if(level==='node'||level==='external')go('region',area);else go('all')}
+function activate(key){
+ if(!key)return;
+ let i=Number(key.slice(1));
+ if(key[0]==='r')go('region',i);
+ else if(selected===i)go('micro',area,i);
+ else go('node',nodes[i].r,i)
+}
+function pick(x,y){
+ let best,dist=Infinity;
+ for(let a of hits){
+ let dx=Math.abs(x-a.p[0]),dy=Math.abs(y-a.p[1]);
+ if(a.ww){if(dx<a.ww/2+2&&dy<a.hh/2+2)return a.key}
+ else{let d=Math.hypot(dx,dy);if(d<a.r&&d<dist){best=a.key;dist=d}}
+ }
+ if(best)return best;
+ if(anatomical()){
+  let candidates=anatomyHit.filter(a=>{path(g,a.path2,true);return g.isPointInPath(x*dpr,y*dpr)});
+  candidates.sort((a,b)=>Number(a.fade)-Number(b.fade)||b.p[2]-a.p[2]);
+  return candidates.length?'r'+candidates[0].i:''
+ }
+ if(!local()&&level!=='micro'&&(opts.shell||deep)){
+ let rs=regions.filter(r=>{if(deep&&!sceneSet.has(r.i))return false;path(g,r.bound,true);return g.isPointInPath(x*dpr,y*dpr)}).sort((a,b)=>b.centerP[2]-a.centerP[2]);
+ if(rs.length)return 'r'+rs[0].i
+ }return ''
+}
+$('areas').onclick=()=>$('choose').hidden=!$('choose').hidden;
+regions.forEach(r=>{let b=document.createElement('button');b.innerHTML='<i style="--c:'+r.col+'"></i>'+r.name;b.onclick=()=>go('region',r.i);$('choose').append(b)});
+$('back').onclick=back;$('reset').onclick=home;
+$('help').onclick=()=>$('guide').showModal();
+$('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([template],{type:'text/html;charset=utf-8'}));a.download='neuroatlas-3d.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+$('spread').oninput=e=>{spread=+e.target.value/100;if(anatomical())anatomySpread=spread;else diagramSpread=spread;e.target.style.setProperty('--progress',e.target.value+'%');dirty=true};
+if(!document.fullscreenEnabled)$('fullscreen').hidden=true;
+$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('stage').requestFullscreen()}catch{$('fullscreen').hidden=true}};
+function zoomBy(f,x=cx,y=cy){$('hoverbox').hidden=true;let z=clamp(zoom*f,.25,15),k=z/zoom;panX+=(x-cx)*(1-k);panY+=(y-cy)*(1-k);zoom=z;dirty=true}
+$('plus').onclick=()=>zoomBy(1.3);$('minus').onclick=()=>zoomBy(1/1.3);
+canvas.onwheel=e=>{e.preventDefault();zoomBy(Math.exp(-clamp(e.deltaY,-150,150)*.00165),e.clientX,e.clientY)};
+canvas.oncontextmenu=e=>e.preventDefault();
+const fingers=new Map();let moved=false,startX,startY;
+function gest(){let [a,b]=[...fingers.values()];return b?[(a.x+b.x)/2,(a.y+b.y)/2,Math.hypot(a.x-b.x,a.y-b.y)]:[a.x,a.y,0]}
+canvas.onpointerleave=()=>{$('hoverbox').hidden=true;hover='';dirty=true};canvas.onpointerdown=e=>{$('hoverbox').hidden=true;
+ $('choose').hidden=true;canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=fingers.size>1;startX=e.clientX;startY=e.clientY;
+ if(opts.spin)flag('spin')
+};
+canvas.onpointermove=e=>{
+ let x=e.clientX,y=e.clientY;
+ if(!fingers.has(e.pointerId)){if(e.pointerType==='mouse'){let k=pick(x,y);hoverDetail(k,x,y);if(k!==hover){hover=k;canvas.style.cursor=k?'pointer':'grab';dirty=true}}return}
+ let [px,py,pd]=gest();fingers.set(e.pointerId,{x,y});let [xx,yy,d]=gest();
+ if(Math.hypot(x-startX,y-startY)>4)moved=true;
+ if(!moved)return;
+ if(fingers.size>1||e.buttons&2||e.shiftKey){if(pd>0&&d>0)zoomBy(d/pd,px,py);panX+=xx-px;panY+=yy-py}
+ else{yaw+=(xx-px)*.007;pitch=clamp(pitch-(yy-py)*.007,-1.56,1.56)}
+ hover='';dirty=true
+};
+canvas.onpointerup=e=>{fingers.delete(e.pointerId);if(!moved&&e.button===0)activate(pick(e.clientX,e.clientY))};
+canvas.onpointercancel=e=>{fingers.delete(e.pointerId);moved=true};
+window.onkeydown=e=>{if(e.target.tagName==='INPUT'&&e.target.type==='search'){if(e.key==='Escape')e.target.blur();return}if($('screenNotice').open)return;if($('guide').open)return;if(e.key==='Escape'){if(!$('choose').hidden)$('choose').hidden=true;else back()}if(e.code==='Home')home();if(/^Key[WASDQE]$/.test(e.code))keys.add(e.code.slice(3).toLowerCase())};
+window.onkeyup=e=>keys.delete(e.code.slice(3).toLowerCase());window.onblur=()=>keys.clear();window.onresize=resize;
+resize();home();showUI();
+function openLink(){if(location.hash==='#anatomy')changeLayout(true);else if(location.hash==='#functions'){if(deep&&anatomy)changeLayout(false);else switchAtlas(true)}else if(location.hash==='#overview')switchAtlas(false)}
+window.addEventListener('hashchange',openLink);
+openLink();requestAnimationFrame(animate)
+</script></body></html>
