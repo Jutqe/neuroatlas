@@ -94,6 +94,7 @@ header .stats{gap:16px}
 #browse #layout4 button[aria-pressed=true]{color:#87f4dd;background:#21413f}
 #layers4{gap:6px;margin-top:-5px}#layers4 button{flex:1;min-height:34px;border:1px solid #87f4dd45;padding:0 6px}
 @media(max-height:780px){#browse{gap:7px;padding:12px}#browse p{font-size:14px}#browse .sidefoot{display:none}}
+#gliaPanel{position:absolute;right:72px;top:145px;width:220px;padding:12px;z-index:5;font-size:13px;user-select:text}#gliaPanel button{white-space:normal;justify-content:flex-start;width:100%;min-height:32px;padding:4px 6px;text-align:left}#gliaPanel p{margin:6px 0;color:#b9c9de}#gliaPanel h3{margin:0 0 6px;font-size:16px}#gliaPanel .gliaDot{width:9px;height:9px;border-radius:50%;flex:none}#gliaPanel a{color:var(--a)}@media(max-width:800px){#gliaPanel{right:10px;top:120px;width:190px}} 
 </style></head>
 <body><main id="stage">
 <canvas id="view" aria-label="Объёмная модель шести областей мозга. Поверните её или выберите отдел в меню."></canvas>
@@ -114,7 +115,7 @@ header .stats{gap:16px}
 <label class="slider" id="spreadLabel" data-icon="expand"><span id="spreadTitle">Раздвинуть отделы</span> <input aria-label="Расстояние между отделами" id="spread" type="range" min="0" max="100" value="45"></label>
 <div class="sep" id="div1"></div>
 <button id="shell" data-icon="box" title="Показать или скрыть границы"><span>Границы</span></button>
-<button id="labels" data-icon="tag" title="Включить или отключить подписи"><span>Подписи</span></button>
+<button id="gliaToggle" title="Показать глиальные клетки" aria-pressed="false">Глия</button><button id="labels" data-icon="tag" title="Включить или отключить подписи"><span>Подписи</span></button>
 <button id="pulse" data-icon="pulse" title="Движение сигналов"><span>Сигналы</span></button>
 <div class="sep"></div>
 <button id="spin" data-icon="rotate" title="Автоматическое вращение"><span>Вращение</span></button>
@@ -129,7 +130,7 @@ header .stats{gap:16px}
 <div id="entries"></div>
 <div class="sidefoot">Учебная схема. Расположение и связи условны. Перечень областей неполный.</div>
 </aside>
-<div id="hoverbox" hidden></div>
+<section id="gliaPanel" class="glass" hidden><h3>Глиальные клетки</h3><div id="gliaTypes"></div><p id="gliaDesc"></p><button id="gliaLearn">Механизмы памяти и источники</button><p>Условные клетки, не карта плотности.</p></section><dialog id="gliaGuide"><button onclick="this.parentNode.close()">Закрыть</button><h2>Глия и память</h2><p><b>Астроциты:</b> регулируют внеклеточные ионы, захват медиаторов и метаболическую поддержку. Кальциевые сигналы и взаимодействие с синапсами могут влиять на пластичность.</p><p><b>Олигодендроциты:</b> формируют миелин, меняют условия проведения импульсов; адаптивная миелинизация связана с обучением.</p><p><b>Микроглия:</b> иммунный надзор и ремоделирование синапсов, в том числе их удаление в определённых условиях.</p><p>Долговременная память не доказана как хранилище исключительно в глии. Нейронные ансамбли и синаптическая пластичность остаются центральными механизмами; вклад глии активно изучается. Цвета, число клеток, контакты и скорости на карте иллюстративны.</p><p>Источники: <a href="https://doi.org/10.1038/nrn.2017.95" target="_blank" rel="noopener">глия и пластичность миелина</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/?term=astrocytes+synaptic+plasticity+memory+review" target="_blank" rel="noopener">обзоры астроцитов и памяти</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/?term=microglia+synaptic+remodeling+review" target="_blank" rel="noopener">обзоры микроглии</a>.</p></dialog><div id="hoverbox" hidden></div>
 <dialog id="screenNotice"><h2>Для большого экрана</h2><p>На карте 48 областей. Откройте её на компьютере в окне от 1100 × 680 пикселей. На телефоне доступен обзор шести отделов.</p><button onclick="this.parentNode.close()">Продолжить обзор</button></dialog>
 <dialog id="guide"><button class="square" data-icon="close" title="Закрыть" onclick="this.parentNode.close()"></button><h2>Как устроена модель</h2>
 <p><span id="helpStats">Здесь 6 условных областей, в каждой по 10 нейронов. Нажмите на название области, чтобы рассмотреть её отдельно, или на светящийся нейрон, чтобы увидеть его связи.</span></p>
@@ -955,6 +956,30 @@ function drawLabels(){
  if(key)hits.push({p:[x,y],ww,hh,key})
  }
 }
+const gliaKinds=[
+ {name:'Астроциты',col:'#72f5b0',desc:'Поддержка синапсов, захват медиаторов, регуляция ионов и метаболизма.'},
+ {name:'Олигодендроциты',col:'#f7c66c',desc:'Миелинизация аксонов и поддержка проведения сигналов.'},
+ {name:'Микроглия',col:'#d6a0ff',desc:'Иммунный надзор и ремоделирование синапсов.'}
+];
+let gliaOn=false,gliaFilter=-1;
+function gliaUI(){state('gliaToggle',gliaOn);$('gliaPanel').hidden=!gliaOn;$('gliaDesc').textContent=gliaFilter<0?'Все три типа. Нажмите на тип, чтобы выделить его.':gliaKinds[gliaFilter].desc;for(const b of $('gliaTypes').children)b.setAttribute('aria-pressed',String(+b.dataset.kind===gliaFilter));dirty=true}
+for(let i=0;i<3;i++){const b=document.createElement('button');b.dataset.kind=i;b.innerHTML='<span class="gliaDot" style="background:'+gliaKinds[i].col+'"></span>'+gliaKinds[i].name;b.onclick=()=>{gliaFilter=gliaFilter===i?-1:i;gliaUI()};$('gliaTypes').append(b)}
+$('gliaToggle').onclick=()=>{gliaOn=!gliaOn;gliaUI()};$('gliaLearn').onclick=()=>$('gliaGuide').showModal();
+function gliaGlyph(pos,k,size,alpha,phase){
+ const p=proj(pos),col=gliaKinds[k].col,r=clamp(size*p[3],2.2,15);
+ glow(g,p,r*2.7,col,.25*alpha);
+ if(k===1){for(let j=0;j<3;j++){let a=phase+j*TAU/3,q=add(pos,[cos(a),sin(a),.3],size*1.7),v=proj(q);stroke(g,[p,v],col,Math.max(.7,r*.18),alpha);stroke(g,[v,proj(add(q,[cos(a+.9),sin(a+.9),0],size*.8))],col,Math.max(1.3,r*.6),alpha)}}
+ else{let count=k===0?7:5;for(let j=0;j<count;j++){let a=phase+j*TAU/count,d=[cos(a),sin(a),sin(a*2)*.55],q=add(pos,d,size*1.65),v=proj(q);stroke(g,[p,v],col,Math.max(.65,r*.18),alpha);for(let z of [-1,1]){let t=add(q,[cos(a+z*.75),sin(a+z*.75),z*.4],size*.85);stroke(g,[v,proj(t)],col,Math.max(.5,r*.1),alpha)}}}
+ circle(g,p,r*.53,col,alpha);circle(g,p,r*.24,'#ffffff',alpha);
+}
+function drawGlia(){
+ if(!gliaOn)return;
+ if(level==='micro'){const positions=[[-151,-58,16],[15,38,12],[113,-69,-12]];for(let k=0;k<3;k++)if(gliaFilter<0||gliaFilter===k){gliaGlyph(positions[k],k,22,1,k);if(opts.labels){let p=proj(positions[k]);overlays.push({p:[p[0],p[1]+35],text:gliaKinds[k].name,col:gliaKinds[k].col})}}return}
+ const chosen=deep&&level==='all'&&task>=0?new Set(tasks[task].ids):null;
+ let list=nodes.filter(n=>(!local()||n.r===area)&&(!deep||local()||anatomical()||displayIds.includes(n.r))&&(!anatomical()||!cut4||n.r===44||n.j>=5));
+ let full=level==='all';
+ for(let n of list){if(full&&n.j%5>2)continue;let k=n.j%5%3;if(gliaFilter>=0&&k!==gliaFilter)continue;let base=anatomical()?soma4(n):position(n),a=n.id*2.39996;let size=full?(deep?8:12):7;let pos=add(base,[cos(a),sin(a),cos(a*2)*.7],size*1.8);let alpha=chosen&&!chosen.has(n.r)?.12:anatomical()&&insideView&&isOuter(n.r)?.18:.86;gliaGlyph(pos,k,size,alpha,a)}
+}
 function render(){
  dirty=false;setup();g.clearRect(0,0,w,h);g.lineCap='round';g.lineJoin='round';hits=[];curves=[];overlays=[];
  if(level==='micro')cell();
@@ -965,7 +990,7 @@ function render(){
  for(let r of list)surface(r);
  network();labelRegions(list)
  }
- drawLabels()
+ drawGlia();drawLabels()
 }
 function animate(t){
  let dt=Math.min(.05,(t-(motion||t))/1000);motion=t;
@@ -1076,7 +1101,7 @@ canvas.onpointermove=e=>{
 };
 canvas.onpointerup=e=>{fingers.delete(e.pointerId);if(!moved&&e.button===0)activate(pick(e.clientX,e.clientY))};
 canvas.onpointercancel=e=>{fingers.delete(e.pointerId);moved=true};
-window.onkeydown=e=>{if(e.target.tagName==='INPUT'&&e.target.type==='search'){if(e.key==='Escape')e.target.blur();return}if($('screenNotice').open)return;if($('guide').open)return;if(e.key==='Escape'){if(!$('choose').hidden)$('choose').hidden=true;else back()}if(e.code==='Home')home();if(/^Key[WASDQE]$/.test(e.code))keys.add(e.code.slice(3).toLowerCase())};
+window.onkeydown=e=>{if(e.target.tagName==='INPUT'&&e.target.type==='search'){if(e.key==='Escape')e.target.blur();return}if($('screenNotice').open)return;if($('guide').open||$('gliaGuide').open)return;if(e.key==='Escape'){if(!$('choose').hidden)$('choose').hidden=true;else back()}if(e.code==='Home')home();if(/^Key[WASDQE]$/.test(e.code))keys.add(e.code.slice(3).toLowerCase())};
 window.onkeyup=e=>keys.delete(e.code.slice(3).toLowerCase());window.onblur=()=>keys.clear();window.onresize=resize;
 resize();home();showUI();
 function openLink(){if(location.hash==='#anatomy')changeLayout(true);else if(location.hash==='#functions'){if(deep&&anatomy)changeLayout(false);else switchAtlas(true)}else if(location.hash==='#overview')switchAtlas(false)}
