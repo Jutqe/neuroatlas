@@ -293,6 +293,17 @@ header .stats{gap:16px}
 }
 @media(max-width:800px){#stage.profiling #browse{top:59px}}
 @media(max-height:630px){#stage.profiling #browse{top:48px}}
+#entries .laterality{background:#0b1524;border:1px solid #ffffff1a;border-radius:12px;padding:7px;margin:2px 0 8px}
+#entries .laterality button{min-height:32px;font-size:13px;padding:5px 7px;justify-content:center;border:1px solid #ffffff18}
+#entries .laterality button[aria-pressed=true]{background:#20403f;color:#96f3de}
+#entries .handPicker{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:3px;margin-top:6px}
+#entries .handPicker button{padding:4px 1px}
+#browse .laterality p{font-size:13px;line-height:1.38;margin:8px 3px}
+.latKey{font-size:12px;color:#becfe2;padding:2px 3px}
+.latKey span{color:#ffda91}
+.meters{display:flex;flex-direction:column;gap:2px;margin-left:auto;min-width:42px}
+.meter{font-size:11px;line-height:1.15;color:#dbe9fc;white-space:nowrap}
+.meter b{font-weight:400;color:#70e1d1;letter-spacing:1px;margin-left:4px}
 </style></head>
 <body><main id="stage">
 <canvas id="view" aria-label="Объёмная модель шести областей мозга. Поверните её или выберите отдел в меню."></canvas>
@@ -368,7 +379,7 @@ header .stats{gap:16px}
 <p><b>Одна линия объединяет несколько синапсов.</b> От каждого нейрона идут 5 локальных связей по 16 контактов и 2 дальние по 10. У каждого также 100 входящих контактов. Всего <span id="formula">60 × 100 = 6 000</span> синапсов. Входы и выходы описывают те же контакты с двух сторон.</p>
 <p>В режиме нейрона нажмите <b>«Строение»</b>. Голубые точки обозначают места приёма сигналов, оранжевые — места передачи. Движение показывает направление. Модель показывает направление передачи сигнала в упрощённом виде.</p>
 <p><b>Камера.</b> Вращайте одним пальцем или мышью. Сдвигайте сцену двумя пальцами или правой кнопкой мыши. Масштаб меняется щипком и колёсиком. Клавиши W и S двигают камеру вперёд и назад, A и D — в стороны, Q и E — по вертикали. Esc возвращает на уровень выше.</p>
-<p><small>Это учебная схема. В анатомическом виде парные области показаны симметрично, по пять условных клеток с каждой стороны. Функциональную асимметрию полушарий модель не передаёт. Цвета, границы, форма, пути, частота импульсов и доля локальных связей условны. Масштаб 1 к 100 относится к примеру с 10 000 входами на клетку. Реальные нейроны сильно различаются.</small></p>
+<p><small>Это учебная схема. В анатомическом виде парные области показаны симметрично, по пять условных клеток с каждой стороны. В разделе «Функции» яркость и шкала Л / П показывают условное участие двух сторон у правшей. Одинаковая яркость означает отсутствие заданного преимущества. Золотые линии иллюстрируют отдельные межполушарные связи коры. Переключатель «Полушария» возвращает прежнюю схему. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6825896/" target="_blank" rel="noopener">Моторные сети</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/30986634/" target="_blank" rel="noopener">Слова и лица</a>. Цвета, границы, форма, пути, частота импульсов и доля локальных связей условны. Масштаб 1 к 100 относится к примеру с 10 000 входами на клетку. Реальные нейроны сильно различаются.</small></p>
 <small>Справка NINDS · <a href="https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain" target="_blank" rel="noopener">Отделы мозга</a> · <a href="https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-life-and-death-neuron" target="_blank" rel="noopener">Строение нейрона</a></small></dialog>
 <!-- DYNAMICS LAB TEST MODULE -->
 <section id="dynLab" hidden aria-label="Лаборатория клеточных процессов">
@@ -717,6 +728,132 @@ function openProfiles(){
 }
 $('profilesOpen').onclick=()=>profilesActive&&profileView()?leaveProfiles():openProfiles();
 $('profilesClose').onclick=leaveProfiles;
+// Display-only overlays. Keep the 22 network seeds and existing task indices intact.
+const drawingStudy='https://doi.org/10.1007/s11065-021-09494-4';
+addTask(0,'Рисование с натуры','Правой рукой рисуем чашку, сверяя линии с предметом.',[
+ step('Рассмотреть предмет','Взгляд перемещается между чашкой и листом. Зрительные области обрабатывают форму, теменные помогают соотнести пропорции.',[[38,13],[13,14],[14,10],[10,4],[14,19]]),
+ step('Наметить контур','Оба полушария участвуют в планировании. Движениями пальцев правой руки преимущественно управляет левая моторная кора.',[[10,5],[5,7],[7,43],[43,47]]),
+ step('Уточнить линию','Видимый след и ощущения от пальцев помогают скорректировать следующий штрих.',[[14,10],[8,10],[10,5],[5,7],[47,36],[36,7]])
+],drawingStudy);
+addTask(0,'Рисование по памяти','Чашку убрали. Нужно восстановить её форму и положение ручки, затем нарисовать правой рукой.',[
+ step('Восстановить образ','Вспоминаем конкретную чашку. Сети эпизодической памяти и знания о предмете дополняют друг друга.',[[25,26],[26,24],[25,19],[19,14]]),
+ step('Разместить на листе','Удерживаем образ в рабочей памяти и намечаем положение деталей.',[[19,0],[0,10],[14,10],[10,5]]),
+ step('Провести штрих','Сравниваем линию с мысленным образом. Мозжечок участвует в уточнении движений.',[[5,7],[8,10],[10,5],[7,43],[43,47]])
+],drawingStudy);
+addTask(2,'Письмо от руки','Записываем услышанное слово правой рукой. Языковые и двигательные задачи можно рассмотреть отдельно.',[
+ step('Распознать слово','Слуховые области обоих полушарий участвуют в восприятии. Языковая обработка у многих правшей сильнее слева.',[[17,18],[18,19],[18,12]]),
+ step('Подобрать буквы','Связываем звучание с написанием и планируем последовательность штрихов.',[[19,11],[11,21],[12,3],[3,5],[21,5]]),
+ step('Написать и проверить','Теменные и моторные области направляют руку, а зрение и осязание помогают уточнять движение.',[[13,14],[14,10],[10,5],[5,7],[8,10],[7,43],[43,47]])
+],'https://pmc.ncbi.nlm.nih.gov/articles/PMC4425548/');
+const [fromLife,fromRecall,handwriting]=tasks.slice(-3);
+let showSides=true,pianoHand='both';
+const splitView=()=>showSides&&deep&&level==='all'&&task>=0&&memory<0&&!profilesActive;
+const sideOf=n=>n.r===44?0:n.j<5?1:-1; // +z = left, -z = right
+
+const sideRules=new Map();
+function rule(t,areas,left,right,why){
+ if(!sideRules.has(t))sideRules.set(t,[]);
+ sideRules.get(t).push({areas,left,right,why})
+}
+for(const t of [fromLife,fromRecall,handwriting,tasks[15],tasks[13]]){
+ rule(t,[7,8],3,1,'В примере работает правая рука. Для движений пальцев и осязания заметнее вклад левой коры.');
+ rule(t,[46,47],2,3,'Для коррекции движений правой руки выделена правая сторона мозжечка.')
+}
+for(const t of [tasks[6],tasks[7],tasks[8],handwriting])
+ rule(t,[3,11,12,18,21],3,2,'Для речевой обработки у правшей чаще выражено левостороннее преимущество.');
+rule(tasks[10],[20],2,3,'При распознавании лиц веретенообразная область часто сильнее вовлечена справа.');
+function sideRulesForTask(){
+ if(task!==0)return sideRules.get(tasks[task])||[];
+ let l=pianoHand==='left',both=pianoHand==='both';
+ return [{areas:[7,8],left:l?1:3,right:both||l?3:1,why:both?'Обе руки играют. Выделены моторные и сенсорные области с двух сторон.':'Ведущая роль в управлении пальцами у коры противоположной стороны.'},
+ {areas:[47],left:both||l?3:2,right:l?2:3,why:both?'Мозжечок участвует в координации обеих рук.':'В мозжечке выделена сторона играющей руки.'}]
+}
+function sideLevel(id,side){
+ if(!side||!splitView())return 3;
+ const r=sideRulesForTask().find(v=>v.areas.includes(id));
+ return r?(side===1?r.left:r.right):2
+}
+function sideLight(id,side){return [0,.28,.74,1][sideLevel(id,side)]}
+const sideNames=['','слабое','умеренное','выраженное'];
+function sideBadge(id){
+ if(!splitView()||id===44)return '';
+ const meter=(s,name)=>{const level=sideLevel(id,s),label=name+' · '+sideNames[level];
+ return '<span class="meter" aria-label="'+label+'" title="'+label+'">'+name+'<b>'+('▮'.repeat(level))+'</b></span>'};
+ return '<span class="meters">'+meter(1,'Л')+meter(-1,'П')+'</span>'
+}
+function sidePanel(wrap,ids){
+ const box=document.createElement('div');box.className='laterality';
+ function control(parent,title,pressed,action){
+  let b=document.createElement('button');b.textContent=title;b.setAttribute('aria-pressed',String(pressed));
+  b.onclick=()=>{action();fillEntries();dirty=true};parent.append(b)
+ }
+ control(box,'Полушария · '+(showSides?'вкл':'выкл'),showSides,()=>showSides=!showSides);
+ if(showSides){
+  if(task===0){
+   let row=document.createElement('div');row.className='handPicker';row.setAttribute('role','group');row.setAttribute('aria-label','Играющая рука');
+   for(let [k,label] of [['left','Левая'],['both','Обе руки'],['right','Правая']])control(row,label,k===pianoHand,()=>pianoHand=k);
+   box.append(row)
+  }
+  let notes=sideRulesForTask().filter(r=>r.areas.some(i=>ids.includes(i))).map(r=>r.why);
+  let p=document.createElement('p');p.className='mechanismText';p.textContent=notes.join(' ')||'Показано двустороннее участие. Для этого примера преимущество одной стороны не задано.';box.append(p);
+  let legend=document.createElement('div');legend.className='latKey';
+  legend.innerHTML='Л / П · левое и правое полушария<br>▮ слабое　▮▮ умеренное　▮▮▮ выраженное<br>Условная шкала для правшей.'+
+   (anatomical()&&cut4?'<br>В разрезе видно только правую сторону.':filter!==1&&ids.some(isCallosal)?'<br><span>◆</span> Связи через мозолистое тело':'');box.append(legend);
+ }
+ wrap.append(box)
+}
+function isCallosal(i){return [0,1,2,4,5,6,9,10,11,12,14,15,16,17,18,19,20,22,23,24].includes(i)}
+// In the diagram, preserve region centres and separate each active pair into two clusters.
+function splitPosition(n){
+ let t=(n.j%5)*TAU/5+.3*n.r;
+ return point([-sideOf(n)*24+13*cos(t),16*sin(t),6*cos(2*t)],n.r)
+}
+function drawCallosum(ids){
+ const anatomyView=anatomical(),color='#ffda91';
+ if(filter===1||!ids.some(isCallosal))return;
+ if(anatomyView){
+  const u=[-112,-48,0],v=[98,-57,0],a=[-120,-122,0],b=[94,-115,0];
+  line3(u,a,b,v,color,12,.18,0,0);line3(u,a,b,v,color,3,.8,0,0);
+  if(opts.labels){let q=proj(bezier(u,a,b,v,.48));overlays.push({p:[q[0],q[1]-62],start:q,text:'Мозолистое тело',col:color})}
+  if(cut4)return
+ }
+ for(let id of ids.filter(isCallosal)){
+  let pos=anatomyView?soma4:position,u=pos(nodes[id*10+1]),v=pos(nodes[id*10+6]);
+  let x=clamp(atlas4[id][0]*.45,-98,88),via=[x,-100+.002*x*x,0];
+  let a=anatomyView?mix(u,via,.64):add(u,[0,-40,0]),b=anatomyView?mix(v,via,.64):add(v,[0,-40,0]);
+  let mid=anatomyView?via:bezier(u,a,b,v,.5);
+  // Mirror the two control points around the midpoint for a continuous crossing.
+  const delta=mul(add(a,b,-1),.5);
+  a=add(mid,delta);b=add(mid,delta,-1);
+  if(!anatomyView){a[1]-=28;b[1]-=28}
+  line3(u,a,b,v,color,1.45,.78,.32,id*.09);
+  if(task===0&&pianoHand==='both')line3(v,b,a,u,color,1,.21,.32,id*.09+.32)
+ }
+}
+function drawSplitRoutes(){
+ const ids=taskActiveIds(),set=new Set(ids),view=anatomical(),pos=view?soma4:position;
+ if(filter===1)return;
+ drawCallosum(ids);
+ const pairs=task===0?[[17,18],[18,10],[10,5],[5,7],[6,7],[8,5],[7,43],[43,47],[30,6]]:taskMechanism()?taskPairs():routeLinks.filter(e=>set.has(e.a.r)&&set.has(e.b.r)).map(e=>[e.a.r,e.b.r]);
+ pairs.forEach(([a,b],i)=>{
+  for(let s of [1,-1]){
+   const cross=(a>=45)!==(b>=45),other=cross?-s:s;
+   if(view&&cut4&&((s===1&&a!==44)||(other===1&&b!==44)))continue;
+   const na=nodes[a*10+(s===1?2:7)],nb=nodes[b*10+(other===1?3:8)],u=pos(na),v=pos(nb);
+   const d=add(v,u,-1),off=mul([-d[1],d[0],0],.09*s);off[2]=s*(20+i%3*9);
+   const c1=add(mix(u,v,.29),off),c2=add(mix(u,v,.71),off);
+   const light=Math.min(sideLight(a,s),sideLight(b,other)),hot=areaHighlight<0||areaHighlight===a||areaHighlight===b;
+   let col=emotionTheme()?.signal||(taskMechanism()?'#78f9e3':regions[a].col),alpha=light*(hot?.83:.24);
+   line3(u,c1,c2,v,col,.55+light,alpha,light>.3?.26:0,i*.17);
+   if(taskMechanism()||task===0){
+    let p=proj(bezier(u,c1,c2,v,.72)),q=proj(bezier(u,c1,c2,v,.68));
+    g.save();g.translate(p[0],p[1]);g.rotate(Math.atan2(p[1]-q[1],p[0]-q[0]));path(g,[[5,0],[-4,3],[-3,0],[-4,-3]],true);g.globalAlpha=alpha;g.fillStyle=col;g.fill();g.restore()
+   }
+   saveTissueLink(na,nb,[u,c1,c2,v],alpha)
+  }
+ })
+}
+
 let taskPhase=-1;
 function taskMechanism(){return deep&&level==='all'&&memory<0&&task>=0&&!!tasks[task].steps}
 function taskPairs(){
@@ -831,13 +968,13 @@ function sidebar(){
  $('memoryPanel').hidden=!story;$('summary').hidden=$('entries').hidden=story;
  state('memoryMode',memory>=0);if(story){$('query').hidden=$('catalog').hidden=$('allAreas').hidden=true;currentPanel='memory';memoryUI();return}
  let menu=level==='all'&&task<0,current=tasks[task],r=regions[area];
- let key=[level,task,area,selected,category,taskPhase].join('/');
+ let key=[level,task,area,selected,category,taskPhase,filter,anatomy,cut4].join('/');
  if(currentPanel===key)return;
  currentPanel=key;
  $('query').hidden=$('catalog').hidden=!menu;$('allAreas').hidden=menu;
  state('functions',!category);state('structures',!!category);
  $('lookup').placeholder=category?'Название или сокращение':'Поиск по функциям';
- let title=menu?(category?'48 областей':tasks.length+' функций и задач'):level==='all'?current.name:r.name;
+ let title=menu?(category?'48 областей':tasks.length+' функции и задачи'):level==='all'?current.name:r.name;
  let desc=menu?(category?'Цвет обозначает группу. Выберите область, чтобы рассмотреть её нейроны.':'Выберите задачу. На общей карте подсветятся участвующие области и связи между ними.'):level==='all'?current.desc:(margins[area]?margins[area]+' ':'')+r.desc;
  $('summary').innerHTML='<h2>'+(r?'<i class="led" style="--c:'+r.col+'"></i>':'')+title+'</h2><p style="margin-top:9px">'+desc+'</p>';
  fillEntries()
@@ -850,7 +987,7 @@ function fillEntries(){
   let b=document.createElement('button'),r=regions[i];
   b.innerHTML=(isTask?'':'<i style="--c:'+r.col+'"></i>')+'<span>'+label+'</span>'+(isTask?'<em>'+tasks[i].ids.length+'</em>':'');
   if(isTask){b.setAttribute('aria-pressed',String(i===task));b.onclick=()=>selectTask(i)}
-  else{b.onclick=()=>go('region',i);b.onmouseenter=()=>{areaHighlight=i;dirty=true};b.onmouseleave=()=>{areaHighlight=-1;dirty=true}}
+  else{if(splitView())b.innerHTML+=sideBadge(i);b.onclick=()=>go('region',i);b.onmouseenter=()=>{areaHighlight=i;dirty=true};b.onmouseleave=()=>{areaHighlight=-1;dirty=true}}
   wrap.append(b)
  }
  const showR=i=>row(regions[i].name,i,false),showT=t=>row(t.name,t.i,true);
@@ -860,7 +997,7 @@ function fillEntries(){
 
   head('Участие в задачах');tasks.filter(t=>t.ids.includes(area)).forEach(showT)
  }else if(task>=0){
-  let t=tasks[task],ids=taskActiveIds();
+  let t=tasks[task],ids=taskActiveIds();sidePanel(wrap,ids);
   if(t.steps){
    head('Механизм · этапы взаимодействия');
    function phaseButton(name,i){
@@ -1098,7 +1235,7 @@ function anatomyMap(){
  patches.sort((a,b)=>a.p[2]-b.p[2]);
  for(let a of patches){
   let {i,r,p,mesh,path2,fade}=a,c=r.col,hot=i===hi,front=p[2]>0;
-  let lit=!fade&&(hot||chosen||insideView);
+  let lit=!fade&&(hot||chosen||insideView);g.save();if(chosen?.has(i))g.globalAlpha=sideLight(i,a.side);
   path(g,path2,true);g.fillStyle=theme&&chosen.has(i)?theme.fill+(hot?'99':theme.fill==='#454c54'?'a0':'73'):c+(fade?'05':hot?'99':lit?'62':front?'33':'13');g.fill();
   g.lineWidth=lit?1.9:1;g.strokeStyle=c+(fade?'23':lit?'ff':front?'c0':'60');g.stroke();
   if(!fade){
@@ -1109,9 +1246,9 @@ function anatomyMap(){
    }
    g.lineWidth=.55;g.strokeStyle=theme&&chosen.has(i)?theme.signal+'55':c+(lit?'58':'32');g.stroke()
   }
-  anatomyHit.push(a)
+  g.restore();anatomyHit.push(a)
  }
- if(filter!==1&&memory<0&&!taskMechanism())for(let e of routeLinks){
+ if(filter!==1&&memory<0&&!taskMechanism()&&!splitView())for(let e of routeLinks){
   let {a,b,rand}=e;
   if(cut4&&((a.r!==44&&a.j<5)||(b.r!==44&&b.j<5)))continue;
   if(chosen&&(!chosen.has(a.r)||!chosen.has(b.r)))continue;
@@ -1128,14 +1265,14 @@ function anatomyMap(){
   let cells=nodes.slice(i*10,i*10+10).filter(n=>!side||(n.j<5?1:-1)===side);
   let pts=cells.map(n=>proj(soma4(n)));
   pts.forEach((q,k)=>{
-   if(!fade&&filter!==2&&cells.length>1){let next=(k+1)%pts.length;stroke(g,[q,pts[next]],signal,.9,lit?.75:.33);let u=soma4(cells[k]),v=soma4(cells[next]);saveTissueLink(cells[k],cells[next],[u,mix(u,v,.33),mix(u,v,.67),v],lit?.75:.33)}
-   let rad=clamp(scale*(lit?2.45:1.55),1,7),alpha=fade?.08:lit?1:q[2]>0?.9:.48;
+   if(!fade&&filter!==2&&cells.length>1){let next=(k+1)%pts.length;stroke(g,[q,pts[next]],signal,.9,lit?.75*sideLight(i,side):.33);let u=soma4(cells[k]),v=soma4(cells[next]);saveTissueLink(cells[k],cells[next],[u,mix(u,v,.33),mix(u,v,.67),v],lit?.75:.33)}
+   let rad=clamp(scale*(lit?2.45:1.55),1,7),alpha=fade?.08:lit?sideLight(i,side):q[2]>0?.9:.48;
    if(!fade)glow(g,q,rad*3.5,signal,.55*alpha);
    circle(g,q,rad,signal,alpha);circle(g,q,rad*.53,'#ffffff',alpha);
    if(zoom>1.55&&!fade)hits.push({p:q,r:5,key:'n'+cells[k].id})
   });
   if(opts.labels&&(cut4||!side||side*cyaw>=0)&&(chosen?chosen.has(i):insideView&&!isOuter(i))){
-   labels.push({p,col:r.col,name:r.shortName,key:'r'+i,side:p[0]<cx?-1:1})
+   labels.push({p,col:r.col,name:(splitView()&&side?(side===1?'Л · ':'П · '):'')+r.shortName,key:'r'+i,side:p[0]<cx?-1:1})
   }
  }
  if(opts.labels)annotate4(labels)
@@ -1193,7 +1330,7 @@ function drawMap(){
   }
   g.lineWidth=.6;g.strokeStyle=theme?theme.signal+(hot?'64':'42'):r.col+(hot?'64':'35');g.stroke()
  }
- const active=new Set(),links=focus?edges.filter(e=>(e.a.id===selected&&filter!==1)||(e.b.id===selected&&filter!==2)):filter===1||memory>=0||taskMechanism()?[]:routeLinks;
+ const active=new Set(),links=focus?edges.filter(e=>(e.a.id===selected&&filter!==1)||(e.b.id===selected&&filter!==2)):filter===1||memory>=0||taskMechanism()||splitView()?[]:routeLinks;
  for(let e of links){
   let {a,b,rand,local}=e;
   if(chosen&&(!chosen.has(a.r)||!chosen.has(b.r)))continue;
@@ -1222,19 +1359,26 @@ function drawMap(){
   let inactive=chosen&&!chosen.has(r.i),signal=theme&&!inactive?theme.signal:r.col;
   if(!inactive&&!focus&&filter!==2&&level!=='external'){
    for(let n of cells)for(let k=1;k<=(dense?2:4);k++){
-    let b=cells[(n.j+k)%10];
-    stroke(g,[n.scr,b.scr],signal,clamp(scale*.67,.5,1.3),dense?.39:.35);if(k===1){let u=position(n),v=position(b);saveTissueLink(n,b,[u,mix(u,v,.33),mix(u,v,.67),v],.39)}
+    let b=cells[splitView()&&r.i!==44?(n.j<5?0:5)+(n.j+k)%5:(n.j+k)%10];
+    stroke(g,[n.scr,b.scr],signal,clamp(scale*.67,.5,1.3),dense?.39*sideLight(r.i,sideOf(n)):.35);if(k===1){let u=position(n),v=position(b);saveTissueLink(n,b,[u,mix(u,v,.33),mix(u,v,.67),v],.39)}
     if(memory<0&&k===1&&(!dense||hot)&&n.j%3===0)curves.push({points:[n.scr,n.scr,b.scr,b.scr],col:signal,speed:.42,phase:n.j*.15,wide:1})
    }
   }
   for(let n of cells){
    let p=n.scr,sel=n.id===selected,bright=active.has(n.id),rad=clamp(scale*2.65,1.5,12)*(sel?1.55:1);
    let col=focus&&bright&&!sel?(links.some(e=>e.b===n)?HOT:COLD):signal;
-   let a=inactive?.15:focus&&!bright?.25:1;
+   let a=inactive?.15:focus&&!bright?.25:sideLight(r.i,sideOf(n));
    if(!dense||hot||zoom>1.55||full)glow(g,p,rad*3.3,col,.62*a);
    circle(g,p,rad,col,a);circle(g,p,rad*.58,'#fff',a);
    if(sel){g.beginPath();g.arc(p[0],p[1],rad+4,0,TAU);g.lineWidth=1.6;g.strokeStyle='white';g.stroke()}
    if(!dense||zoom>1.6)hits.push({p,r:Math.max(rad+3,6),key:'n'+n.id})
+  }
+  if(splitView()&&!inactive&&r.i!==44&&opts.labels){
+   for(let side of [1,-1]){
+    let p=proj(point([-24*side,-25,0],r.i));
+    g.font='bold 11px Arial';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#061522';g.fillRect(p[0]-6,p[1]-6,12,12);
+    g.fillStyle='#f0ffff';g.fillText(side===1?'Л':'П',p[0],p[1])
+   }
   }
   if(!opts.labels&&high!==r.i)continue;
   let fs=clamp(dense?12*scale+6:15,12,16);
@@ -1264,7 +1408,7 @@ function tr(p){let x=p[0]*cyaw-p[2]*sy,z=p[0]*sy+p[2]*cyaw;return [x,p[1]*cp-z*s
 function proj(p){let [x,y,z]=tr(p),s=scale*camDist/Math.max(120,camDist-z);return [cx+x*s,cy+y*s,z,s]}
 function local(){return level==='region'}
 function point(p,r){if(deep&&!local())return add(add(p,regions[r].loc),regions[r].dir,spread);const v=local()?regions[area].center:regions[r].dir,k=local()?-1:spread;return [p[0]+k*v[0],p[1]+k*v[1],p[2]+k*v[2]]}
-function position(n){return point(n.pos,n.r)}
+function position(n){return splitView()&&n.r!==44&&taskActiveIds().includes(n.r)?splitPosition(n):point(n.pos,n.r)}
 // Reserve the actual screen area not occupied by the tabs, controls and notes.
 let sceneFrame=null;
 function controlRect(id){
@@ -1752,7 +1896,7 @@ function render(){
  for(let r of list)surface(r);
  network();labelRegions(list)
  }
- drawMemoryRoutes();drawTaskRoutes();drawTissue();drawLabels()
+ drawMemoryRoutes();if(splitView())drawSplitRoutes();else drawTaskRoutes();drawTissue();drawLabels()
 }
 function animate(t){
  let dt=Math.min(.05,(t-(motion||t))/1000);motion=t;
