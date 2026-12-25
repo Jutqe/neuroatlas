@@ -85,6 +85,10 @@ header .stats{gap:16px}
 #entries .section{font-size:13px;color:#96abc8;padding:12px 8px 6px;font-weight:600}
 #entries .linebtn{color:#74ebd4;background:#63ebd710}
 #entries .tt{margin-bottom:10px}
+#entries .mechanismText{font-size:13px;line-height:1.55;margin:5px 8px 10px;color:#c5d5e8}
+#entries .mechanismNote{color:#92a6bf;border-left:2px solid #426078;padding-left:9px}
+#entries .mechanismNote a{color:#79e6d4}
+#entries .linebtn[aria-pressed=true]{background:#63ebd72b;border-color:#63ebd7}
 #browse .sidefoot{padding-top:10px;border-top:1px solid var(--rim);font-size:13px;color:#a6bad3}
 #browse #allAreas{color:var(--a);justify-content:flex-start;padding:0;min-height:26px}
 #browse .led{margin-right:8px;vertical-align:2px}
@@ -434,6 +438,119 @@ const tasks=[
 ['Дыхание и пульс','Стволовые центры регулируют базовые ритмы. Состояние организма и эмоции меняют эту регуляцию.',[44,37,22,23,27]],
 ['Навигация','Чтобы найти дорогу, нужно сопоставить зрительные ориентиры, направление движения и память о месте.',[25,26,24,10,16,14]]
 ].map(([name,desc,ids],i)=>({name,desc,ids,i}));
+// The original 22 examples seed the illustrative network, independently of
+// the curated functional diagrams below. Adding examples does not change synapse counts.
+const baseTasks=tasks.slice();
+const taskGroups=[
+ ['Навыки и движение',[0,15,16,17,18]],
+ ['Мышление, внимание и память',[1,2,3,4,21]],
+ ['Речь и общение',[6,7,8]],
+ ['Физические ощущения · внешний мир',[9,10,11,12,13,14]],
+ ['Внутренние ощущения и регуляция тела',[19,20]],
+ ['Эмоции и внутренние состояния',[5]]
+];
+const refs={
+ emotion:'https://doi.org/10.1017/S0140525X11000446',
+ fear:'https://pubmed.ncbi.nlm.nih.gov/12837573/',
+ love:'https://doi.org/10.1152/jn.00838.2004',
+ reward:'https://doi.org/10.1016/j.neuron.2015.02.018',
+ body:'https://doi.org/10.1016/j.bpsc.2017.12.004'
+};
+const step=(name,text,pairs)=>({name,text,pairs});
+function addTask(group,name,desc,steps,source){
+ const i=tasks.length,ids=[...new Set(steps.flatMap(s=>s.pairs.flat()))];
+ tasks.push({name,desc,ids,i,steps,source});taskGroups[group][1].push(i);
+}
+addTask(1,'Игра в шахматы','Пример: заметить угрозу, просчитать варианты и выбрать ход. Опыт помогает узнавать знакомые позиции.',[
+ step('Распознавание позиции','Зрительные и теменные сети выделяют фигуры и их пространственные отношения; узнавание знакомых конфигураций опирается на память.',[[38,13],[13,14],[14,10],[14,19],[19,26]]),
+ step('Просчёт вариантов','Лобно-теменные сети удерживают позицию, внимание и альтернативные ходы; извлекаются знакомые паттерны.',[[26,25],[25,19],[19,0],[10,0],[0,10],[23,0]]),
+ step('Выбор хода','Контуры префронтальной коры и базальных ганглиев участвуют в выборе действия; моторная кора реализует движение.',[[0,29],[29,32],[32,36],[36,5],[5,7]])
+],'https://doi.org/10.1016/j.bramec.2025.202516');
+addTask(0,'Езда на велосипеде','Пример: удерживать равновесие, крутить педали и огибать препятствие. Знакомый навык выполняется с меньшим сознательным контролем.',[
+ step('Ориентация и баланс','Зрение, вестибулярная информация и обратная связь о положении тела помогают оценить наклон и движение.',[[38,13],[13,16],[16,10],[8,46],[45,40],[10,5]]),
+ step('Координация движений','Моторные сети управляют ногами и рулём; мозжечок корректирует ошибки на основе сенсорной обратной связи через промежуточные структуры.',[[5,7],[6,7],[7,43],[43,47],[46,36],[36,7],[8,46]]),
+ step('Автоматизация навыка','Контуры базальных ганглиев и мозжечка поддерживают освоенные последовательности и адаптацию. Вращение педалей также зависит от спинальных контуров, которых на карте нет.',[[34,30],[30,32],[32,36],[36,6],[47,36]])
+],'https://pubmed.ncbi.nlm.nih.gov/19061920/');
+addTask(3,'Обоняние','Пример: почувствовать запах кофе; запах может вызвать воспоминание и ожидание вкуса.',[
+ step('Распознавание запаха','От обонятельной луковицы (не показана отдельно) информация поступает в первичную обонятельную кору.',[[28,19],[28,27]]),
+ step('Значение и память','Орбитофронтальная кора, миндалина и сети памяти связывают запах с опытом и его привлекательностью.',[[28,2],[28,25],[25,26],[27,2]])
+]);
+addTask(3,'Вкус','Пример: различить сладкое и оценить, хочется ли продолжать есть.',[
+ step('Вкусовой сигнал','Вкусовые сигналы через ствол и таламус достигают вкусовых областей островка и оперкулума (последний не выделен).',[[44,36],[36,22]]),
+ step('Оценка пищи','Вкус, запах и физиологическое состояние участвуют в оценке пищи; приятность не равна интенсивности вкуса.',[[22,2],[28,2],[37,2],[2,31]])
+]);
+addTask(3,'Температура кожи','Пример: взяться за холодную чашку. Температурная информация влияет и на восприятие, и на терморегуляцию.',[
+ step('Тепло и холод','Кожные терморецепторы передают информацию через спинной мозг и таламус к коре; спинной мозг не показан.',[[36,22],[36,8]]),
+ step('Оценка и регуляция','Островок участвует в восприятии состояния тела; гипоталамус интегрирует температурные сигналы и регулирует теплообмен.',[[22,23],[37,44]])
+],refs.body);
+addTask(3,'Боль от внешнего раздражителя','Пример: прикоснуться к чему-то слишком горячему. Ноцицепция, неприятное переживание и защитная реакция не одно и то же.',[
+ step('Сенсорная информация','Сигналы о потенциальном повреждении через спинной мозг и таламус идут к разным корковым сетям.',[[36,8],[36,9],[36,22]]),
+ step('Оценка и защита','Островок и поясная кора участвуют в неприятности боли и выборе реакции; контекст способен изменить переживание. Спинальный рефлекс здесь не показан.',[[22,23],[23,0],[23,5],[5,7],[1,23]])
+],refs.body);
+addTask(4,'Голод и насыщение','Пример: решить, стоит ли ещё поесть. Голод зависит от сигналов тела, доступности пищи и опыта.',[
+ step('Состояние организма','Гормональные сигналы и информация от внутренних органов влияют на гипоталамические и стволовые сети.',[[44,37],[44,36],[36,22]]),
+ step('Мотивация и выбор','Гипоталамус, островок и системы вознаграждения взаимодействуют с оценкой привлекательности пищи.',[[37,31],[22,2],[2,31],[31,1]])
+],refs.body);
+addTask(4,'Жажда','Пример: почувствовать потребность в воде и облегчение после питья.',[
+ step('Потребность в воде','Осмочувствительные структуры около гипоталамуса и сигналы тела участвуют в регуляции жидкости; эти структуры не выделены отдельно.',[[44,37],[37,22],[44,36],[36,22]]),
+ step('Восприятие и мотивация','Островковые и поясные сети участвуют в субъективной потребности; мотивационные сети помогают выбрать действие.',[[22,23],[23,0],[37,31],[31,1]])
+],refs.body);
+addTask(4,'Положение тела · проприоцепция','Пример: закрыть глаза и понять, где находится рука, не глядя на неё.',[
+ step('Обратная связь','Рецепторы мышц и суставов передают сигналы через спинальные пути к мозжечку и таламусу.',[[36,8],[8,9],[8,46]]),
+ step('Схема тела и коррекция','Теменная кора объединяет сенсорную информацию; мозжечково-таламические контуры помогают корректировать движение.',[[9,10],[10,5],[46,36],[36,7]])
+]);
+addTask(4,'Ощущение сердцебиения','Пример: заметить учащённый пульс после подъёма по лестнице.',[
+ step('Сигналы от тела','Информация от сердечно-сосудистой системы поступает в стволовые и таламические сети, затем в корковые сети интероцепции.',[[44,36],[36,22]]),
+ step('Осознание и регуляция','Островок и поясная кора участвуют в восприятии телесного состояния; гипоталамус и ствол — в вегетативной регуляции.',[[22,23],[23,37],[37,44]])
+],refs.body);
+addTask(5,'Страх','Пример: заметить реальную угрозу. Защитная реакция и осознанное чувство страха частично различаются.',[
+ step('Распознавание угрозы','Сенсорные и ассоциативные сети оценивают стимул; миндалина участвует в обучении значимости, гиппокамп — в контексте.',[[38,13],[13,14],[14,19],[19,27],[26,27]]),
+ step('Защитная реакция','Миндалина, гипоталамус и стволовые контуры участвуют в защитных и вегетативных реакциях; центральное серое вещество отдельно не показано.',[[27,37],[27,42],[37,44]]),
+ step('Переживание и оценка','Островковые и префронтальные сети учитывают состояние тела и контекст. Субъективный страх не сводится к работе миндалины.',[[44,36],[36,22],[22,23],[26,1],[1,27]])
+],refs.fear);
+addTask(5,'Любовь · романтическая привязанность','Пример: увидеть дорогого человека. Здесь показаны мотивация, личная значимость и привязанность, а не все виды любви.',[
+ step('Узнавание и личная значимость','Зрительные и ассоциативные области узнают человека; память и оценка связывают образ с отношениями.',[[13,14],[14,20],[20,19],[19,26],[26,1]]),
+ step('Мотивация и вознаграждение','При романтической любви исследования обнаруживают участие VTA и хвостатого ядра. Дофаминовые системы связаны с мотивацией и обучением, а не с любовью как отдельным веществом.',[[35,29],[35,31],[29,32],[32,36],[36,1]]),
+ step('Привязанность и состояние тела','Оценка, память, ощущения тела и гипоталамическая регуляция участвуют в социальных переживаниях; вклад окситоцина и других систем зависит от контекста.',[[1,22],[22,23],[37,44],[26,1]])
+],refs.love);
+addTask(5,'Радость','Пример: получить хорошую новость. Радость включает оценку события, приятное переживание и иногда стремление повторить опыт.',[
+ step('Положительная оценка','Ассоциативные и оценочные сети связывают событие с целями и опытом.',[[19,26],[26,1],[19,2],[2,1]]),
+ step('Вознаграждение и обучение','VTA и стриатум участвуют в мотивации и обучении на результате. Удовольствие и стремление получить награду — не одно и то же.',[[35,31],[35,29],[31,1],[29,32]]),
+ step('Приятное переживание','Орбитофронтальные, островковые и другие сети участвуют в оценке приятности и осознании состояния; единого центра радости нет.',[[2,22],[22,23],[1,2]])
+],refs.reward);
+addTask(5,'Гнев','Пример: столкнуться с несправедливостью или препятствием; гнев не означает обязательной агрессии.',[
+ step('Оценка события','Оценочные сети и память помогают определить значимость препятствия и ситуацию.',[[19,27],[26,1],[27,2],[2,23]]),
+ step('Мобилизация и контроль','Гипоталамические и стволовые сети могут участвовать в телесной мобилизации; префронтальные и поясные сети влияют на выбор ответа.',[[27,37],[37,44],[22,23],[23,0],[0,5]])
+],refs.emotion);
+addTask(5,'Печаль','Пример: пережить потерю. Печаль может сочетать воспоминания, изменения мотивации и телесного состояния.',[
+ step('Оценка утраты','Сети автобиографической памяти и оценки связывают событие с личной значимостью.',[[26,24],[24,1],[19,26],[1,23]]),
+ step('Переживание и мотивация','Островковая и поясная кора участвуют в переживании; системы оценки и мотивации могут менять реакцию на награду. Направление изменений индивидуально.',[[22,23],[23,1],[1,31],[37,44]])
+],refs.emotion);
+addTask(5,'Тревога','Пример: ожидать неопределённого неблагоприятного исхода, в отличие от непосредственной угрозы.',[
+ step('Ожидание неопределённости','Префронтальные, гиппокампальные и миндалевидные сети оценивают возможные угрозы и контекст; BNST отдельно не показано.',[[26,1],[0,23],[23,27],[26,27]]),
+ step('Настороженность и тело','Норадренергическая система, гипоталамус и ствол влияют на бодрствование и физиологические реакции; островок участвует в оценке ощущений.',[[27,37],[42,0],[37,44],[44,36],[36,22],[22,23]])
+],refs.emotion);
+addTask(5,'Отвращение','Пример: почувствовать неприятный запах испорченной пищи. Отвращение может быть и социальным, но здесь показана пищевая реакция.',[
+ step('Распознавание и оценка','Обонятельная и вкусовая информация взаимодействует с островком и оценочными сетями.',[[28,2],[28,27],[36,22],[22,2]]),
+ step('Избегание и состояние тела','Островковые, поясные и гипоталамические сети участвуют в неприятном переживании и возможной вегетативной реакции.',[[22,23],[23,0],[27,37],[37,44]])
+],refs.emotion);
+addTask(5,'Удивление','Пример: услышать неожиданный звук. Сначала важна неожиданность; её значение может оказаться приятным или неприятным.',[
+ step('Ориентировочная реакция','Слуховые, таламические и стволовые сети участвуют в выделении нового события.',[[41,39],[39,17],[17,18],[42,0]]),
+ step('Обновление ожиданий','Поясная, островковая и префронтальная кора участвуют в переключении внимания и оценке нового контекста.',[[18,22],[22,23],[23,0],[0,10],[19,2]])
+],refs.emotion);
+Object.assign(tasks[5],{name:'Стресс · мобилизация',desc:'Пример: столкнуться с высокой нагрузкой. Стресс — реакция регуляторных систем, а не отдельная эмоция.',source:refs.emotion,steps:[
+ step('Оценка нагрузки','Миндалина, гиппокамп и префронтальная кора участвуют в оценке значимости и контекста.',[[26,27],[26,1],[1,27],[27,23]]),
+ step('Физиологическая мобилизация','Гипоталамус участвует в вегетативной и гормональной стрессовой реакции; голубое пятно влияет на настороженность. Гипофиз и надпочечники не показаны.',[[27,37],[27,42],[42,23]]),
+ step('Обратная связь','Оценочные, островковые и поясные сети учитывают телесное состояние и контекст; возвращение к исходному состоянию зависит от ситуации.',[[22,23],[23,1],[1,37]])
+]});
+let taskPhase=-1;
+function taskMechanism(){return deep&&level==='all'&&memory<0&&task>=0&&!!tasks[task].steps}
+function taskPairs(){
+ if(!taskMechanism())return [];
+ const steps=tasks[task].steps, pairs=taskPhase<0?steps.flatMap(s=>s.pairs):steps[taskPhase].pairs;
+ return [...new Map(pairs.map(p=>[p.join(','),p])).values()];
+}
+function taskActiveIds(){return memory>=0?memoryIds():taskMechanism()&&taskPhase>=0?[...new Set(taskPairs().flat())]:tasks[task].ids}
 let memory=-1,memoryStep=0,memoryTimer=null, memoryGliaBefore=false,memoryFilterBefore=-1;
 let deep=false,task=-1,category=0,displayIds=[],sceneSet=new Set(),routeLinks=[],detailed,viewLayout=[],currentPanel='',areaHighlight=-1;
 const simple={regions,nodes,edges};
@@ -453,12 +570,12 @@ function makeDetailed(){
  let nodes=[],edges=[];buildAreas(regions,nodes,true);
  // Each of the 20 permutations has exactly one source and one target per area.
  const permutations=Array.from({length:20},()=>new Map());
- for(let {ids} of tasks){
+ for(let {ids} of baseTasks){
   let m=permutations.find(m=>ids.every(i=>!m.has(i)));
   if(!m)throw Error('Missing matching');
   ids.forEach((v,i)=>m.set(v,ids[(i+1)%ids.length]));
  }
- let score=regions.map(r=>regions.map(s=>tasks.filter(t=>t.ids.includes(r.i)&&t.ids.includes(s.i)).length*5+(r.group===s.group?2:0)));
+ let score=regions.map(r=>regions.map(s=>baseTasks.filter(t=>t.ids.includes(r.i)&&t.ids.includes(s.i)).length*5+(r.group===s.group?2:0)));
  let counts=regions.map(()=>regions.map(()=>0));
  permutations.forEach((m,k)=>{
   let left=regions.map(r=>r.i).filter(i=>!m.has(i)),pool=left.slice();
@@ -485,7 +602,7 @@ function switchAtlas(on){
  if(on&&(w<1100||h<680)){$('screenNotice').showModal();return}
  if(on===deep)return;
  if(on&&!detailed)detailed=makeDetailed();
- if(!on&&memory>=0)closeMemory(false);deep=on;if(!deep){anatomy=false;applySpread(overviewSpread)}else applySpread(anatomy?anatomySpread:diagramSpread);$('spreadTitle').textContent=deep?'Раздвинуть области и отделы':'Раздвинуть отделы';$('spread').setAttribute('aria-label',$('spreadTitle').textContent);task=-1;category=0;currentPanel='';$('lookup').value='';
+ if(!on&&memory>=0)closeMemory(false);deep=on;if(!deep){anatomy=false;applySpread(overviewSpread)}else applySpread(anatomy?anatomySpread:diagramSpread);$('spreadTitle').textContent=deep?'Раздвинуть области и отделы':'Раздвинуть отделы';$('spread').setAttribute('aria-label',$('spreadTitle').textContent);task=-1;taskPhase=-1;category=0;currentPanel='';$('lookup').value='';
  ({regions,nodes,edges}=deep?detailed:simple);
  $('stage').classList.toggle('deep',deep);$('browse').hidden=!deep;$('hoverbox').hidden=true;
  $('stats').innerHTML=deep?'<span><b>48</b> областей</span><span><b>480</b> нейронов</span><span><b>48 000</b> синапсов</span>':basicStats;
@@ -505,20 +622,20 @@ $('overview').onclick=()=>switchAtlas(false);$('functional').onclick=()=>{discov
 $('functions').onclick=()=>catalog(0);$('structures').onclick=()=>catalog(1);
 $('allAreas').onclick=()=>catalog(category);
 $('lookup').oninput=()=>fillEntries();
-function catalog(c){if(memory>=0)closeMemory(false);category=c;task=-1;$('lookup').value='';currentPanel='';go('all')}
-function selectTask(i){if(memory>=0)closeMemory(false);task=i;go('all')}
+function catalog(c){if(memory>=0)closeMemory(false);category=c;task=-1;taskPhase=-1;$('lookup').value='';currentPanel='';go('all')}
+function selectTask(i){if(memory>=0)closeMemory(false);task=i;taskPhase=-1;go('all')}
 function sidebar(){
  let story=memory>=0&&level==='all';
  $('memoryPanel').hidden=!story;$('summary').hidden=$('entries').hidden=story;
  state('memoryMode',memory>=0);if(story){$('query').hidden=$('catalog').hidden=$('allAreas').hidden=true;currentPanel='memory';memoryUI();return}
  let menu=level==='all'&&task<0,current=tasks[task],r=regions[area];
- let key=[level,task,area,selected,category].join('/');
+ let key=[level,task,area,selected,category,taskPhase].join('/');
  if(currentPanel===key)return;
  currentPanel=key;
  $('query').hidden=$('catalog').hidden=!menu;$('allAreas').hidden=menu;
  state('functions',!category);state('structures',!!category);
  $('lookup').placeholder=category?'Название или сокращение':'Поиск по функциям';
- let title=menu?(category?'48 областей':'22 функции и задачи'):level==='all'?current.name:r.name;
+ let title=menu?(category?'48 областей':tasks.length+' функций и задач'):level==='all'?current.name:r.name;
  let desc=menu?(category?'Цвет обозначает группу. Выберите область, чтобы рассмотреть её нейроны.':'Выберите задачу. На общей карте подсветятся участвующие области и связи между ними.'):level==='all'?current.desc:(margins[area]?margins[area]+' ':'')+r.desc;
  $('summary').innerHTML='<h2>'+(r?'<i class="led" style="--c:'+r.col+'"></i>':'')+title+'</h2><p style="margin-top:9px">'+desc+'</p>';
  fillEntries()
@@ -541,8 +658,27 @@ function fillEntries(){
 
   head('Участие в задачах');tasks.filter(t=>t.ids.includes(area)).forEach(showT)
  }else if(task>=0){
-  let ids=tasks[task].ids;head('Области в примере · '+ids.length);ids.forEach(showR)
- }else if(!category)tasks.filter(t=>matches(t.name+' '+t.desc)).forEach(showT);
+  let t=tasks[task],ids=taskActiveIds();
+  if(t.steps){
+   head('Механизм · этапы взаимодействия');
+   function phaseButton(name,i){
+    let b=document.createElement('button');b.textContent=name;b.className='linebtn';b.setAttribute('aria-pressed',String(i===taskPhase));
+    b.onclick=()=>{taskPhase=i;areaHighlight=-1;hover='';$('hoverbox').hidden=true;fillEntries();dirty=true};wrap.append(b)
+   }
+   phaseButton('Вся схема',-1);
+   t.steps.forEach((v,i)=>{phaseButton((i+1)+'. '+v.name,i);if(taskPhase===i||taskPhase<0){let e=document.createElement('p');e.className='mechanismText';e.textContent=v.text;wrap.append(e)}});
+   let n=document.createElement('p');n.className='mechanismText mechanismNote';
+   n.textContent='Стрелки показывают условные функциональные взаимодействия, в том числе через промежуточные структуры, а не доказанные прямые тракты. Этапы могут протекать параллельно.';
+   if(t.source){let a=document.createElement('a');a.href=t.source;a.target='_blank';a.rel='noopener noreferrer';a.textContent=' Научный источник';n.append(a)}
+   wrap.append(n);
+  }
+  head('Области '+(taskPhase>=0?'этапа':'в примере')+' · '+ids.length);ids.forEach(showR)
+ }else if(!category){
+  for(let [label,indices] of taskGroups){
+   let set=indices.map(i=>tasks[i]).filter(t=>matches(label+' '+t.name+' '+t.desc+' '+(t.steps||[]).map(s=>s.name+' '+s.text).join(' ')));
+   if(set.length){head(label);set.forEach(showT)}
+  }
+ }
  else for(let j=0;j<groups.length;j++){
   let set=regions.filter(r=>r.group===j&&matches(r.name+' '+r.shortName+' '+groups[j][0]));
   if(set.length){head(groups[j][0]);set.forEach(r=>showR(r.i))}
@@ -734,7 +870,7 @@ function annotate4(labels){
  }
 }
 function anatomyMap(){
- const chosen=task>=0?new Set(memory>=0?memoryIds():tasks[task].ids):null;
+ const chosen=task>=0?new Set(taskActiveIds()):null;
  let hi=areaHighlight>=0?areaHighlight:hover.startsWith('r')?+hover.slice(1):-1;
  const faded=i=>hi!==i&&(chosen?!chosen.has(i):insideView&&isOuter(i));
  let labels=[],patches=[];anatomyHit=[];
@@ -773,7 +909,7 @@ function anatomyMap(){
   }
   anatomyHit.push(a)
  }
- if(filter!==1&&memory<0)for(let e of routeLinks){
+ if(filter!==1&&memory<0&&!taskMechanism())for(let e of routeLinks){
   let {a,b,rand}=e;
   if(cut4&&((a.r!==44&&a.j<5)||(b.r!==44&&b.j<5)))continue;
   if(chosen&&(!chosen.has(a.r)||!chosen.has(b.r)))continue;
@@ -833,7 +969,7 @@ function detailedSetup(){
 function drawMap(){
  const focus=level==='node',full=level==='all',dense=displayIds.length>14;
  const high=areaHighlight>=0?areaHighlight:hover.startsWith('r')?+hover.slice(1):-1;
- const chosen=full&&task>=0?new Set(memory>=0?memoryIds():tasks[task].ids):null;
+ const chosen=full&&task>=0?new Set(taskActiveIds()):null;
  const titles=full?envelopes(chosen):[];
  const order=displayIds.map(i=>regions[i]);
  for(let r of order)r.centerP=proj(point(r.center,r.i));
@@ -855,7 +991,7 @@ function drawMap(){
   }
   g.lineWidth=.6;g.strokeStyle=r.col+(hot?'64':'35');g.stroke()
  }
- const active=new Set(),links=focus?edges.filter(e=>(e.a.id===selected&&filter!==1)||(e.b.id===selected&&filter!==2)):filter===1||memory>=0?[]:routeLinks;
+ const active=new Set(),links=focus?edges.filter(e=>(e.a.id===selected&&filter!==1)||(e.b.id===selected&&filter!==2)):filter===1||memory>=0||taskMechanism()?[]:routeLinks;
  for(let e of links){
   let {a,b,rand,local}=e;
   if(chosen&&(!chosen.has(a.r)||!chosen.has(b.r)))continue;
@@ -1258,7 +1394,7 @@ function drawPatrol(c,time){
 }
 function contactOn(e,t){return {p:tissueSample(e.pts,t),dir:add(tissueSample(e.pts,Math.min(1,t+.025)),tissueSample(e.pts,Math.max(0,t-.025)),-1)}}
 function regionTissue(){
- let full=level==='all',chosen=deep&&full&&task>=0?new Set(memory>=0?memoryIds():tasks[task].ids):null;
+ let full=level==='all',chosen=deep&&full&&task>=0?new Set(taskActiveIds()):null;
  let ids=deep&&!local()?displayIds:local()?[area]:regions.map(r=>r.i);
  for(let id of ids){
   if(chosen&&!chosen.has(id)||anatomical()&&insideView&&isOuter(id))continue;
@@ -1351,12 +1487,12 @@ function beginMemory(i){
  if(!deep)switchAtlas(true);if(!deep)return;
  stopMemoryTimer();
  if(memory<0){memoryGliaBefore=gliaOn;memoryFilterBefore=gliaFilter;gliaOn=true;gliaFilter=-1}
- memory=i;memoryStep=0;task=memories[i].base;currentPanel='';
+ memory=i;memoryStep=0;taskPhase=-1;task=memories[i].base;currentPanel='';
  state('memoryMode',true);gliaUI();go('all');memoryUI();
 }
 function closeMemory(navigate=true){
  if(memory<0)return;
- stopMemoryTimer();memory=-1;task=-1;currentPanel='';gliaOn=memoryGliaBefore;gliaFilter=memoryFilterBefore;
+ stopMemoryTimer();memory=-1;task=-1;taskPhase=-1;currentPanel='';gliaOn=memoryGliaBefore;gliaFilter=memoryFilterBefore;
  state('memoryMode',false);gliaUI();
  $('memoryPanel').hidden=true;$('summary').hidden=$('entries').hidden=false;
  if(navigate)go('all');
@@ -1371,6 +1507,20 @@ $('memoryPlay').onclick=()=>{
  memoryTimer=setInterval(()=>{if(memory<0){stopMemoryTimer();return}if(memoryStep===memories[memory].steps.length-1){stopMemoryTimer();memoryUI();return}setMemoryStep(memoryStep+1)},6500);
  memoryUI();
 };
+// Functional arrows are separate from the statistical teaching network.
+function drawTaskRoutes(){
+ if(!taskMechanism()||filter===1)return;
+ taskPairs().forEach(([a,b],i)=>{
+  let na=nodes[a*10+7],nb=nodes[b*10+8],u=anatomical()?soma4(na):position(na),v=anatomical()?soma4(nb):position(nb);
+  let d=add(v,u,-1),off=mul([-d[1],d[0],0],.10+(i%3)*.035);off[2]=30+(i%3)*14;
+  let c1=add(mix(u,v,.29),off),c2=add(mix(u,v,.69),off),col='#78f9e3',alpha=areaHighlight<0||areaHighlight===a||areaHighlight===b?.86:.22;
+  line3(u,c1,c2,v,col,4.2,alpha*.12,0,0);
+  line3(u,c1,c2,v,col,1.55,alpha,.28,i*.17);
+  let p=proj(bezier(u,c1,c2,v,.72)),q=proj(bezier(u,c1,c2,v,.68));
+  g.save();g.translate(p[0],p[1]);g.rotate(Math.atan2(p[1]-q[1],p[0]-q[0]));path(g,[[6,0],[-5,4],[-3,0],[-5,-4]],true);g.globalAlpha=alpha;g.fillStyle=col;g.fill();g.restore();
+  saveTissueLink(na,nb,[u,c1,c2,v],alpha);
+ });
+}
 function drawMemoryRoutes(){
  if(memory<0||!deep||level!=='all'||filter===1)return;
  const s=memoryStage(),col='#78f9e3',gliaCol=gliaKinds[s.glia].col;
@@ -1396,7 +1546,7 @@ function render(){
  for(let r of list)surface(r);
  network();labelRegions(list)
  }
- drawMemoryRoutes();drawTissue();drawLabels()
+ drawMemoryRoutes();drawTaskRoutes();drawTissue();drawLabels()
 }
 function animate(t){
  let dt=Math.min(.05,(t-(motion||t))/1000);motion=t;
