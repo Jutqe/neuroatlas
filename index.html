@@ -304,6 +304,9 @@ header .stats{gap:16px}
 .meters{display:flex;flex-direction:column;gap:2px;margin-left:auto;min-width:42px}
 .meter{font-size:11px;line-height:1.15;color:#dbe9fc;white-space:nowrap}
 .meter b{font-weight:400;color:#70e1d1;letter-spacing:1px;margin-left:4px}
+.biasSummary{margin:8px 0;color:#e3fff8;font-size:13px;font-weight:600;line-height:1.5}
+#entries .laterality .biasSummary+button{border-color:#86d3cb80;color:#b9f4e8}
+.biasFlag{font-size:11px;color:#a6e9dc;white-space:nowrap;flex:none;border:1px solid #6df0dc44;padding:1px 4px;border-radius:5px}
 </style></head>
 <body><main id="stage">
 <canvas id="view" aria-label="Объёмная модель шести областей мозга. Поверните её или выберите отдел в меню."></canvas>
@@ -773,7 +776,36 @@ function sideLevel(id,side){
  const r=sideRulesForTask().find(v=>v.areas.includes(id));
  return r?(side===1?r.left:r.right):2
 }
-function sideLight(id,side){return [0,.28,.74,1][sideLevel(id,side)]}
+let highlightBias=false;
+function bias(id){
+ if(!splitView()||id===44)return 0;
+ return Math.sign(sideLevel(id,1)-sideLevel(id,-1))
+}
+function sideLight(id,side){
+ if(!splitView()||!side)return 1;
+ const lead=bias(id);
+ if(highlightBias)return lead===side?1:.13;
+ if(!lead)return .74;
+ return lead===side?1:sideLevel(id,side)===1?.18:.38
+}
+function accentHalf(id,side){
+ return splitView()&&side&&bias(id)===side
+}
+function pairedShell(r,theme){
+ const color=theme?.fill||r.col;
+ for(let side of [1,-1]){
+  const lead=accentHalf(r.i,side),light=sideLight(r.i,side);
+  const pts=[];
+  for(let k=0;k<20;k++){
+   let t=k*TAU/20;
+   for(let z of [-1,1])pts.push(proj(point([-side*27+24*cos(t),31*sin(t),z*12],r.i)))
+  }
+  g.save();path(g,hull(pts),true);
+  g.globalAlpha=light;g.fillStyle=color+(lead?'a8':'51');g.fill();
+  g.lineWidth=lead?2.5:1.3;g.strokeStyle=lead?'#f5fffa':r.col;g.stroke();
+  g.restore()
+ }
+}
 const sideNames=['','слабое','умеренное','выраженное'];
 function sideBadge(id){
  if(!splitView()||id===44)return '';
@@ -787,18 +819,35 @@ function sidePanel(wrap,ids){
   let b=document.createElement('button');b.textContent=title;b.setAttribute('aria-pressed',String(pressed));
   b.onclick=()=>{action();fillEntries();dirty=true};parent.append(b)
  }
- control(box,'Полушария · '+(showSides?'вкл':'выкл'),showSides,()=>showSides=!showSides);
+ control(box,'Полушария · '+(showSides?'вкл':'выкл'),showSides,()=>{showSides=!showSides;highlightBias=false});
  if(showSides){
   if(task===0){
    let row=document.createElement('div');row.className='handPicker';row.setAttribute('role','group');row.setAttribute('aria-label','Играющая рука');
-   for(let [k,label] of [['left','Левая'],['both','Обе руки'],['right','Правая']])control(row,label,k===pianoHand,()=>pianoHand=k);
+   for(let [k,label] of [['left','Левая'],['both','Обе руки'],['right','Правая']])control(row,label,k===pianoHand,()=>{pianoHand=k;if(k==='both')highlightBias=false});
    box.append(row)
   }
+  const biased=ids.filter(i=>bias(i));
+  if(!biased.length)highlightBias=false;
+  if(biased.length){
+   const info=document.createElement('div');info.className='biasSummary';
+   for(const side of [1,-1]){
+    const list=biased.filter(i=>bias(i)===side);
+    if(!list.length)continue;
+    const line=document.createElement('div');
+    line.textContent=(side===1?'Сильнее слева · ':'Сильнее справа · ')+list.map(i=>regions[i].shortName).join(', ');
+    info.append(line)
+   }
+   box.append(info);
+   if(!(anatomical()&&cut4))control(box,highlightBias?'Показать обе стороны':'Выделить различия',highlightBias,()=>highlightBias=!highlightBias)
+  }
+  if(anatomical()&&cut4)highlightBias=false;
   let notes=sideRulesForTask().filter(r=>r.areas.some(i=>ids.includes(i))).map(r=>r.why);
   let p=document.createElement('p');p.className='mechanismText';p.textContent=notes.join(' ')||'Показано двустороннее участие. Для этого примера преимущество одной стороны не задано.';box.append(p);
   let legend=document.createElement('div');legend.className='latKey';
   legend.innerHTML='Л / П · левое и правое полушария<br>▮ слабое　▮▮ умеренное　▮▮▮ выраженное<br>Условная шкала для правшей.'+
-   (anatomical()&&cut4?'<br>В разрезе видно только правую сторону.':filter!==1&&ids.some(isCallosal)?'<br><span>◆</span> Связи через мозолистое тело':'');box.append(legend);
+   (biased.length?'<br>Белый контур — более заметный вклад.':'')+
+   (highlightBias?'<br>Остальные области приглушены.':'')+
+   (anatomical()&&cut4?'<br>В разрезе видно только правую сторону.':!highlightBias&&filter!==1&&ids.some(isCallosal)?'<br><span>◆</span> Связи через мозолистое тело':'');box.append(legend);
  }
  wrap.append(box)
 }
@@ -833,7 +882,7 @@ function drawCallosum(ids){
 function drawSplitRoutes(){
  const ids=taskActiveIds(),set=new Set(ids),view=anatomical(),pos=view?soma4:position;
  if(filter===1)return;
- drawCallosum(ids);
+ if(!highlightBias)drawCallosum(ids);
  const pairs=task===0?[[17,18],[18,10],[10,5],[5,7],[6,7],[8,5],[7,43],[43,47],[30,6]]:taskMechanism()?taskPairs():routeLinks.filter(e=>set.has(e.a.r)&&set.has(e.b.r)).map(e=>[e.a.r,e.b.r]);
  pairs.forEach(([a,b],i)=>{
   for(let s of [1,-1]){
@@ -843,6 +892,7 @@ function drawSplitRoutes(){
    const d=add(v,u,-1),off=mul([-d[1],d[0],0],.09*s);off[2]=s*(20+i%3*9);
    const c1=add(mix(u,v,.29),off),c2=add(mix(u,v,.71),off);
    const light=Math.min(sideLight(a,s),sideLight(b,other)),hot=areaHighlight<0||areaHighlight===a||areaHighlight===b;
+   if(highlightBias&&light<1)continue;
    let col=emotionTheme()?.signal||(taskMechanism()?'#78f9e3':regions[a].col),alpha=light*(hot?.83:.24);
    line3(u,c1,c2,v,col,.55+light,alpha,light>.3?.26:0,i*.17);
    if(taskMechanism()||task===0){
@@ -961,7 +1011,7 @@ function functionCarouselUI(){
 }
 $('functionCarousel').onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();$('functionCarousel').children[e.key==='ArrowLeft'?0:2]?.onclick({detail:0})}};
 function catalog(c){leaveProfiles();if(memory>=0)closeMemory(false);category=c;task=-1;taskPhase=-1;$('lookup').value='';currentPanel='';go('all')}
-function selectTask(i){leaveProfiles();if(memory>=0)closeMemory(false);task=i;taskPhase=-1;go('all')}
+function selectTask(i){highlightBias=false;leaveProfiles();if(memory>=0)closeMemory(false);task=i;taskPhase=-1;go('all')}
 function sidebar(){
  emotionColorUI();
  let story=memory>=0&&level==='all';
@@ -975,7 +1025,7 @@ function sidebar(){
  state('functions',!category);state('structures',!!category);
  $('lookup').placeholder=category?'Название или сокращение':'Поиск по функциям';
  let title=menu?(category?'48 областей':tasks.length+' функции и задачи'):level==='all'?current.name:r.name;
- let desc=menu?(category?'Цвет обозначает группу. Выберите область, чтобы рассмотреть её нейроны.':'Выберите задачу. На общей карте подсветятся участвующие области и связи между ними.'):level==='all'?current.desc:(margins[area]?margins[area]+' ':'')+r.desc;
+ let desc=menu?(category?'Цвет обозначает группу. Выберите область, чтобы рассмотреть её нейроны.':'Выберите задачу. Метка Л ≠ П означает, что для некоторых областей показан разный вклад полушарий.'):level==='all'?current.desc:(margins[area]?margins[area]+' ':'')+r.desc;
  $('summary').innerHTML='<h2>'+(r?'<i class="led" style="--c:'+r.col+'"></i>':'')+title+'</h2><p style="margin-top:9px">'+desc+'</p>';
  fillEntries()
 }
@@ -986,6 +1036,11 @@ function fillEntries(){
  function row(label,i,isTask){
   let b=document.createElement('button'),r=regions[i];
   b.innerHTML=(isTask?'':'<i style="--c:'+r.col+'"></i>')+'<span>'+label+'</span>'+(isTask?'<em>'+tasks[i].ids.length+'</em>':'');
+  if(isTask&&(i===0||sideRules.has(tasks[i]))){
+   const marker=document.createElement('span');marker.className='biasFlag';marker.textContent='Л ≠ П';
+   marker.title=i===0?'Различия при игре одной рукой':'Для части областей задан разный вклад полушарий';
+   b.append(marker)
+  }
   if(isTask){b.setAttribute('aria-pressed',String(i===task));b.onclick=()=>selectTask(i)}
   else{if(splitView())b.innerHTML+=sideBadge(i);b.onclick=()=>go('region',i);b.onmouseenter=()=>{areaHighlight=i;dirty=true};b.onmouseleave=()=>{areaHighlight=-1;dirty=true}}
   wrap.append(b)
@@ -1002,7 +1057,7 @@ function fillEntries(){
    head('Механизм · этапы взаимодействия');
    function phaseButton(name,i){
     let b=document.createElement('button');b.textContent=name;b.className='linebtn';b.setAttribute('aria-pressed',String(i===taskPhase));
-    b.onclick=()=>{taskPhase=i;areaHighlight=-1;hover='';$('hoverbox').hidden=true;fillEntries();dirty=true};wrap.append(b)
+    b.onclick=()=>{highlightBias=false;taskPhase=i;areaHighlight=-1;hover='';$('hoverbox').hidden=true;fillEntries();dirty=true};wrap.append(b)
    }
    phaseButton('Вся схема',-1);
    t.steps.forEach((v,i)=>{phaseButton((i+1)+'. '+v.name,i);if(taskPhase===i||taskPhase<0){let e=document.createElement('p');e.className='mechanismText';e.textContent=v.text;wrap.append(e)}});
@@ -1237,7 +1292,9 @@ function anatomyMap(){
   let {i,r,p,mesh,path2,fade}=a,c=r.col,hot=i===hi,front=p[2]>0;
   let lit=!fade&&(hot||chosen||insideView);g.save();if(chosen?.has(i))g.globalAlpha=sideLight(i,a.side);
   path(g,path2,true);g.fillStyle=theme&&chosen.has(i)?theme.fill+(hot?'99':theme.fill==='#454c54'?'a0':'73'):c+(fade?'05':hot?'99':lit?'62':front?'33':'13');g.fill();
-  g.lineWidth=lit?1.9:1;g.strokeStyle=c+(fade?'23':lit?'ff':front?'c0':'60');g.stroke();
+  const lead=chosen?.has(i)&&accentHalf(i,a.side);
+  if(lead){g.fillStyle=c+'55';g.fill()}
+  g.lineWidth=lead?2.6:lit?1.9:1;g.strokeStyle=lead?'#f5fffa':c+(fade?'23':lit?'ff':front?'c0':'60');g.stroke();
   if(!fade){
    g.beginPath();
    for(let j=1;j<8;j+=2)for(let k=0;k<24;k++){
@@ -1267,12 +1324,14 @@ function anatomyMap(){
   pts.forEach((q,k)=>{
    if(!fade&&filter!==2&&cells.length>1){let next=(k+1)%pts.length;stroke(g,[q,pts[next]],signal,.9,lit?.75*sideLight(i,side):.33);let u=soma4(cells[k]),v=soma4(cells[next]);saveTissueLink(cells[k],cells[next],[u,mix(u,v,.33),mix(u,v,.67),v],lit?.75:.33)}
    let rad=clamp(scale*(lit?2.45:1.55),1,7),alpha=fade?.08:lit?sideLight(i,side):q[2]>0?.9:.48;
+   if(chosen?.has(i)&&accentHalf(i,side))rad*=1.35;
    if(!fade)glow(g,q,rad*3.5,signal,.55*alpha);
    circle(g,q,rad,signal,alpha);circle(g,q,rad*.53,'#ffffff',alpha);
    if(zoom>1.55&&!fade)hits.push({p:q,r:5,key:'n'+cells[k].id})
   });
-  if(opts.labels&&(cut4||!side||side*cyaw>=0)&&(chosen?chosen.has(i):insideView&&!isOuter(i))){
-   labels.push({p,col:r.col,name:(splitView()&&side?(side===1?'Л · ':'П · '):'')+r.shortName,key:'r'+i,side:p[0]<cx?-1:1})
+  const lead=bias(i);
+  if(opts.labels&&(cut4||!side||(lead?side===lead:side*cyaw>=0))&&(chosen?chosen.has(i):insideView&&!isOuter(i))){
+   labels.push({p,col:r.col,name:(splitView()&&side?(cut4?'П · ':lead===1?'Л ↑ · ':lead===-1?'П ↑ · ':'Л+П · '):'')+r.shortName,key:'r'+i,side:p[0]<cx?-1:1})
   }
  }
  if(opts.labels)annotate4(labels)
@@ -1319,6 +1378,7 @@ function drawMap(){
   let bound=r.bound=hull(mesh.flat());
   if(!opts.shell)continue;
   if(chosen&&!chosen.has(r.i)){path(g,bound,true);g.fillStyle=r.col+'06';g.fill();g.lineWidth=1;g.strokeStyle=r.col+(hot?'8a':'33');g.stroke();continue}
+  if(splitView()&&r.i!==44){pairedShell(r,theme);continue}
   path(g,bound,true);g.fillStyle=theme?theme.fill+(hot?'99':theme.fill==='#454c54'?'a0':'73'):r.col+(chosen?'4a':hot?'3e':'19');g.fill();
   g.lineWidth=hot||chosen?2.3:1.15;g.strokeStyle=r.col+(hot?'ff':'b6');g.stroke();
   g.beginPath();
@@ -1361,13 +1421,13 @@ function drawMap(){
    for(let n of cells)for(let k=1;k<=(dense?2:4);k++){
     let b=cells[splitView()&&r.i!==44?(n.j<5?0:5)+(n.j+k)%5:(n.j+k)%10];
     stroke(g,[n.scr,b.scr],signal,clamp(scale*.67,.5,1.3),dense?.39*sideLight(r.i,sideOf(n)):.35);if(k===1){let u=position(n),v=position(b);saveTissueLink(n,b,[u,mix(u,v,.33),mix(u,v,.67),v],.39)}
-    if(memory<0&&k===1&&(!dense||hot)&&n.j%3===0)curves.push({points:[n.scr,n.scr,b.scr,b.scr],col:signal,speed:.42,phase:n.j*.15,wide:1})
+    if(memory<0&&sideLight(r.i,sideOf(n))>.4&&k===1&&(!dense||hot)&&n.j%3===0)curves.push({points:[n.scr,n.scr,b.scr,b.scr],col:signal,speed:.42,phase:n.j*.15,wide:1})
    }
   }
   for(let n of cells){
    let p=n.scr,sel=n.id===selected,bright=active.has(n.id),rad=clamp(scale*2.65,1.5,12)*(sel?1.55:1);
    let col=focus&&bright&&!sel?(links.some(e=>e.b===n)?HOT:COLD):signal;
-   let a=inactive?.15:focus&&!bright?.25:sideLight(r.i,sideOf(n));
+   let a=inactive?.15:focus&&!bright?.25:sideLight(r.i,sideOf(n));if(!inactive&&accentHalf(r.i,sideOf(n)))rad*=1.4;
    if(!dense||hot||zoom>1.55||full)glow(g,p,rad*3.3,col,.62*a);
    circle(g,p,rad,col,a);circle(g,p,rad*.58,'#fff',a);
    if(sel){g.beginPath();g.arc(p[0],p[1],rad+4,0,TAU);g.lineWidth=1.6;g.strokeStyle='white';g.stroke()}
@@ -1376,8 +1436,9 @@ function drawMap(){
   if(splitView()&&!inactive&&r.i!==44&&opts.labels){
    for(let side of [1,-1]){
     let p=proj(point([-24*side,-25,0],r.i));
-    g.font='bold 11px Arial';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#061522';g.fillRect(p[0]-6,p[1]-6,12,12);
-    g.fillStyle='#f0ffff';g.fillText(side===1?'Л':'П',p[0],p[1])
+    g.font='bold 11px Arial';g.textAlign='center';g.textBaseline='middle';const lead=accentHalf(r.i,side);
+    g.fillStyle=lead?'#f5fffa':'#061522';g.fillRect(p[0]-7,p[1]-7,14,14);
+    g.fillStyle=lead?'#091b24':sideLight(r.i,side)<.4?'#83949f':'#f0ffff';g.fillText(side===1?'Л':'П',p[0],p[1])
    }
   }
   if(!opts.labels&&high!==r.i)continue;
