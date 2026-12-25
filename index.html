@@ -24,10 +24,9 @@
 <meta name="twitter:image" content="https://jutqe.github.io/neuroatlas/preview.png">
 
 <style>
-*{box-sizing:border-box} :root{color-scheme:dark;--ink:#f2f6ff;--muted:#a2b3cb;--rim:#ffffff21;--a:#6df0dc;--bg:#060b16}
+*{box-sizing:border-box} :root{color-scheme:dark;--ink:#f2f6ff;--muted:#a2b3cb;--rim:#ffffff21;--a:#6df0dc;--bg:#0e1a19}
 body{margin:0;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:var(--bg);overflow:hidden;user-select:none;-webkit-tap-highlight-color:transparent}
-main{width:100%;height:100vh;height:100dvh;position:relative;background:radial-gradient(ellipse at 48% 47%,#122240 0,#091427 45%,#060b16 81%);isolation:isolate;overflow:hidden}
-main:before{content:"";position:absolute;inset:0;background:radial-gradient(#91baff26 .7px,transparent 1px) 50% 50% / 24px 24px;mask-image:radial-gradient(ellipse,#0008,#000,#0004);pointer-events:none}
+main{width:100%;height:100vh;height:100dvh;position:relative;background:radial-gradient(ellipse at 48% 47%,#253c37 0,#182c29 48%,#101e1d 86%);isolation:isolate;overflow:hidden}
 canvas{position:absolute;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
 header,.flex,button,.bar,.pill,.brand,.stats,.tool,.tabs,.listitem{display:flex;align-items:center}
 header{height:74px;padding:0 3%;position:relative;border-bottom:1px solid #ffffff15;background:#060c18b3;justify-content:space-between}
@@ -89,6 +88,10 @@ header .stats{gap:16px}
 #entries .mechanismNote{color:#92a6bf;border-left:2px solid #426078;padding-left:9px}
 #entries .mechanismNote a{color:#79e6d4}
 #entries .linebtn[aria-pressed=true]{background:#63ebd72b;border-color:#63ebd7}
+#emotionColor{width:100%;justify-content:flex-start;gap:8px;min-height:34px;padding:5px 8px;border:1px solid #ffffff20;background:#ffffff06;font-size:13px;color:#b8c6da}
+#emotionColor[aria-pressed=true]{border-color:var(--emotion);color:var(--emotion);background:#ffffff0b}
+#emotionColor i{background:var(--emotion);box-shadow:0 0 7px var(--emotion);flex:none}
+#emotionColorStatus{margin-left:auto;font-size:12px;color:#aab8ca}
 #browse .sidefoot{padding-top:10px;border-top:1px solid var(--rim);font-size:13px;color:#a6bad3}
 #browse #allAreas{color:var(--a);justify-content:flex-start;padding:0;min-height:26px}
 #browse .led{margin-right:8px;vertical-align:2px}
@@ -179,7 +182,7 @@ header .stats{gap:16px}
 #dynExplanation h3{margin:0;color:#eaf3ff;font-size:17px}
 #dynExplanation small,#dynSidebar small{color:#9eafc6;font-size:12px;line-height:1.45}
 #dynExplanation a{color:#92e8db;font-size:12px}
-#dynScene{position:relative;min-width:0;background:radial-gradient(ellipse at 50% 43%,#132544,#060c18 78%)}
+#dynScene{position:relative;min-width:0;background:radial-gradient(ellipse at 50% 43%,#253c37,#101e1d 82%)}
 #dynCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #dynTop{position:absolute;left:18px;right:18px;top:15px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
 #dynTop .glass{padding:9px 13px;border-radius:12px}
@@ -255,6 +258,7 @@ header .stats{gap:16px}
 <div id="layout4" class="options"><button id="diagram4">Схема</button><button id="brain4">Анатомия</button></div><div id="layers4" class="flex" hidden><button hidden id="inner4" title="Приглушить поверхностные области">Глубокие структуры</button><button id="cut4" title="Скрыть левую половину парных структур">Разрез</button></div>
 <button id="allAreas" hidden>Все функции и области</button>
 <div id="summary"></div>
+<button id="emotionColor" hidden aria-pressed="true" title="Условная цветовая индикация эмоций, не физиологическая характеристика"><i aria-hidden="true"></i><span>Цвет эмоций</span><span id="emotionColorStatus">Вкл</span></button>
 <div class="options" id="catalog"><button id="functions">Функции</button><button id="structures">Области</button></div>
 <div class="query" id="query"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="lookup" autocomplete="off" type="search" aria-label="Поиск по функциям и областям" placeholder="Поиск по функциям"></div>
 <div id="entries"></div>
@@ -543,6 +547,28 @@ Object.assign(tasks[5],{name:'Стресс · мобилизация',desc:'Пр
  step('Физиологическая мобилизация','Гипоталамус участвует в вегетативной и гормональной стрессовой реакции; голубое пятно влияет на настороженность. Гипофиз и надпочечники не показаны.',[[27,37],[27,42],[42,23]]),
  step('Обратная связь','Оценочные, островковые и поясные сети учитывают телесное состояние и контекст; возвращение к исходному состоянию зависит от ситуации.',[[22,23],[23,1],[1,37]])
 ]});
+// Educational color convention, separate from anatomical region colors.
+const emotionPalettes={
+ 'Любовь': {fill:'#ff5478',signal:'#ff789d',pulse:'#ffb2c7'},
+ 'Страх': {fill:'#454c54',signal:'#9aa9b8',pulse:'#e1e8ef'},
+ 'Радость': {fill:'#ffd54f',signal:'#ffd54f',pulse:'#fff1ac'},
+ 'Гнев': {fill:'#f44336',signal:'#ff6658',pulse:'#ffb19b'},
+ 'Печаль': {fill:'#5086db',signal:'#79adff',pulse:'#c6ddff'},
+ 'Тревога': {fill:'#a78bfa',signal:'#bc9bff',pulse:'#e2ccff'},
+ 'Отвращение': {fill:'#85a845',signal:'#b5d46b',pulse:'#e3f5ad'},
+ 'Удивление': {fill:'#42d9e8',signal:'#42d9e8',pulse:'#b1f8ff'},
+ 'Стресс': {fill:'#ff963d',signal:'#ffad57',pulse:'#ffdf9a'}
+};
+let emotionColors=true;
+function selectedEmotion(){return deep&&level==='all'&&memory<0&&task>=0?emotionPalettes[tasks[task].name.split(' · ')[0]]||null:null}
+function emotionTheme(){return emotionColors?selectedEmotion():null}
+function emotionColorUI(){
+ let theme=selectedEmotion(),b=$('emotionColor');
+ b.hidden=!theme;state('emotionColor',emotionColors);
+ if(theme)b.style.setProperty('--emotion',theme.signal);
+ $('emotionColorStatus').textContent=emotionColors?'Вкл':'Выкл';
+}
+$('emotionColor').onclick=()=>{emotionColors=!emotionColors;emotionColorUI();dirty=true};
 let taskPhase=-1;
 function taskMechanism(){return deep&&level==='all'&&memory<0&&task>=0&&!!tasks[task].steps}
 function taskPairs(){
@@ -625,6 +651,7 @@ $('lookup').oninput=()=>fillEntries();
 function catalog(c){if(memory>=0)closeMemory(false);category=c;task=-1;taskPhase=-1;$('lookup').value='';currentPanel='';go('all')}
 function selectTask(i){if(memory>=0)closeMemory(false);task=i;taskPhase=-1;go('all')}
 function sidebar(){
+ emotionColorUI();
  let story=memory>=0&&level==='all';
  $('memoryPanel').hidden=!story;$('summary').hidden=$('entries').hidden=story;
  state('memoryMode',memory>=0);if(story){$('query').hidden=$('catalog').hidden=$('allAreas').hidden=true;currentPanel='memory';memoryUI();return}
@@ -668,7 +695,7 @@ function fillEntries(){
    phaseButton('Вся схема',-1);
    t.steps.forEach((v,i)=>{phaseButton((i+1)+'. '+v.name,i);if(taskPhase===i||taskPhase<0){let e=document.createElement('p');e.className='mechanismText';e.textContent=v.text;wrap.append(e)}});
    let n=document.createElement('p');n.className='mechanismText mechanismNote';
-   n.textContent='Стрелки показывают условные функциональные взаимодействия, в том числе через промежуточные структуры, а не доказанные прямые тракты. Этапы могут протекать параллельно.';
+   n.textContent='Стрелки показывают условные функциональные взаимодействия, в том числе через промежуточные структуры, а не доказанные прямые тракты. Этапы могут протекать параллельно.'+(selectedEmotion()?' Цвет эмоции — условная визуальная маркировка.':'');
    if(t.source){let a=document.createElement('a');a.href=t.source;a.target='_blank';a.rel='noopener noreferrer';a.textContent=' Научный источник';n.append(a)}
    wrap.append(n);
   }
@@ -706,7 +733,7 @@ function familyLayout(){
  }))
 }
 function envelopes(chosen){
- let labels=[];
+ let labels=[],theme=emotionTheme();
  for(let f of families){
   let cloud=[];
   for(let id of f.ids){
@@ -720,7 +747,7 @@ function envelopes(chosen){
   let x=(Math.min(...xs)+Math.max(...xs))/2,y=Math.min(...ys)-6;
   let on=!chosen||f.ids.some(id=>chosen.has(id));
   if(opts.shell){
-   path(g,edge,true);g.fillStyle=f.col+(on?'0c':'05');g.fill();
+   path(g,edge,true);g.fillStyle=theme&&on?theme.fill+'14':f.col+(on?'0c':'05');g.fill();
    g.strokeStyle=f.col+(on?'84':'42');g.lineWidth=1.3;
    if(f.i>=6)g.setLineDash([5,4]);g.stroke();g.setLineDash([]);
   }
@@ -836,11 +863,11 @@ function shell4(r,side){
  }
  return grid
 }
-function drawShell4(r,grids,fade){
+function drawShell4(r,grids,fade,theme=null){
  let col=r.col;
  for(let grid of grids){
   let outline=grid[0],bound=hull(grid.flat());
-  path(g,bound,true);g.fillStyle=col+(fade?'03':'0b');g.fill();
+  path(g,bound,true);g.fillStyle=theme&&!fade?theme.fill+'12':col+(fade?'03':'0b');g.fill();
   g.lineWidth=1.35;g.strokeStyle=col+(fade?'37':'a8');g.stroke();
   g.beginPath();
   grid.forEach((row,j)=>row.forEach((p,k)=>{
@@ -870,13 +897,13 @@ function annotate4(labels){
  }
 }
 function anatomyMap(){
- const chosen=task>=0?new Set(taskActiveIds()):null;
+ const chosen=task>=0?new Set(taskActiveIds()):null,theme=emotionTheme();
  let hi=areaHighlight>=0?areaHighlight:hover.startsWith('r')?+hover.slice(1):-1;
  const faded=i=>hi!==i&&(chosen?!chosen.has(i):insideView&&isOuter(i));
  let labels=[],patches=[];anatomyHit=[];
  for(let r of simple.regions){
   let grids=cut4&&r.i!==5?[shell4(r,-1)]:[shell4(r,-1),shell4(r,1)];
-  if(opts.shell)drawShell4(r,grids,chosen?!families[r.i].ids.some(i=>chosen.has(i)):insideView&&r.i<5);
+  if(opts.shell)drawShell4(r,grids,chosen?!families[r.i].ids.some(i=>chosen.has(i)):insideView&&r.i<5,theme);
   if(opts.labels&&!chosen&&!insideView){
    let side=([0,3,5].includes(r.i)?-1:1)*(cyaw>=0?1:-1);
    let p=grids.flat(2).reduce((a,b)=>side*a[0]>side*b[0]?a:b);
@@ -897,7 +924,7 @@ function anatomyMap(){
  for(let a of patches){
   let {i,r,p,mesh,path2,fade}=a,c=r.col,hot=i===hi,front=p[2]>0;
   let lit=!fade&&(hot||chosen||insideView);
-  path(g,path2,true);g.fillStyle=c+(fade?'05':hot?'99':lit?'62':front?'33':'13');g.fill();
+  path(g,path2,true);g.fillStyle=theme&&chosen.has(i)?theme.fill+(hot?'99':theme.fill==='#454c54'?'a0':'73'):c+(fade?'05':hot?'99':lit?'62':front?'33':'13');g.fill();
   g.lineWidth=lit?1.9:1;g.strokeStyle=c+(fade?'23':lit?'ff':front?'c0':'60');g.stroke();
   if(!fade){
    g.beginPath();
@@ -905,7 +932,7 @@ function anatomyMap(){
     let u=mesh[j][k],v=mesh[j][(k+1)%24];g.moveTo(u[0],u[1]);g.lineTo(v[0],v[1]);
     if(k%3===0)g.lineTo(mesh[j+1][k][0],mesh[j+1][k][1])
    }
-   g.lineWidth=.55;g.strokeStyle=c+(lit?'58':'32');g.stroke()
+   g.lineWidth=.55;g.strokeStyle=theme&&chosen.has(i)?theme.signal+'55':c+(lit?'58':'32');g.stroke()
   }
   anatomyHit.push(a)
  }
@@ -922,14 +949,14 @@ function anatomyMap(){
   line3(u,mix(u,mid,.85),mix(v,mid,.85),v,regions[a.r].col,intense?1.45:.9,intense?.68:.16,intense||rand<.09?.21:0,rand);saveTissueLink(a,b,[u,mix(u,mid,.85),mix(v,mid,.85),v],intense?.68:.16)
  }
  for(let a of patches){
-  let {i,r,p,side,fade}=a,lit=!fade&&(chosen||hi===i||insideView),c=r.col;
+  let {i,r,p,side,fade}=a,lit=!fade&&(chosen||hi===i||insideView),c=r.col,signal=theme&&chosen.has(i)?theme.signal:c;
   let cells=nodes.slice(i*10,i*10+10).filter(n=>!side||(n.j<5?1:-1)===side);
   let pts=cells.map(n=>proj(soma4(n)));
   pts.forEach((q,k)=>{
-   if(!fade&&filter!==2&&cells.length>1){let next=(k+1)%pts.length;stroke(g,[q,pts[next]],c,.9,lit?.75:.33);let u=soma4(cells[k]),v=soma4(cells[next]);saveTissueLink(cells[k],cells[next],[u,mix(u,v,.33),mix(u,v,.67),v],lit?.75:.33)}
+   if(!fade&&filter!==2&&cells.length>1){let next=(k+1)%pts.length;stroke(g,[q,pts[next]],signal,.9,lit?.75:.33);let u=soma4(cells[k]),v=soma4(cells[next]);saveTissueLink(cells[k],cells[next],[u,mix(u,v,.33),mix(u,v,.67),v],lit?.75:.33)}
    let rad=clamp(scale*(lit?2.45:1.55),1,7),alpha=fade?.08:lit?1:q[2]>0?.9:.48;
-   if(!fade)glow(g,q,rad*3.5,c,.55*alpha);
-   circle(g,q,rad,c,alpha);circle(g,q,rad*.53,'#ffffff',alpha);
+   if(!fade)glow(g,q,rad*3.5,signal,.55*alpha);
+   circle(g,q,rad,signal,alpha);circle(g,q,rad*.53,'#ffffff',alpha);
    if(zoom>1.55&&!fade)hits.push({p:q,r:5,key:'n'+cells[k].id})
   });
   if(opts.labels&&(cut4||!side||side*cyaw>=0)&&(chosen?chosen.has(i):insideView&&!isOuter(i))){
@@ -969,7 +996,7 @@ function detailedSetup(){
 function drawMap(){
  const focus=level==='node',full=level==='all',dense=displayIds.length>14;
  const high=areaHighlight>=0?areaHighlight:hover.startsWith('r')?+hover.slice(1):-1;
- const chosen=full&&task>=0?new Set(taskActiveIds()):null;
+ const chosen=full&&task>=0?new Set(taskActiveIds()):null,theme=emotionTheme();
  const titles=full?envelopes(chosen):[];
  const order=displayIds.map(i=>regions[i]);
  for(let r of order)r.centerP=proj(point(r.center,r.i));
@@ -980,7 +1007,7 @@ function drawMap(){
   let bound=r.bound=hull(mesh.flat());
   if(!opts.shell)continue;
   if(chosen&&!chosen.has(r.i)){path(g,bound,true);g.fillStyle=r.col+'06';g.fill();g.lineWidth=1;g.strokeStyle=r.col+(hot?'8a':'33');g.stroke();continue}
-  path(g,bound,true);g.fillStyle=r.col+(chosen?'4a':hot?'3e':'19');g.fill();
+  path(g,bound,true);g.fillStyle=theme?theme.fill+(hot?'99':theme.fill==='#454c54'?'a0':'73'):r.col+(chosen?'4a':hot?'3e':'19');g.fill();
   g.lineWidth=hot||chosen?2.3:1.15;g.strokeStyle=r.col+(hot?'ff':'b6');g.stroke();
   g.beginPath();
   for(let j=0;j<mesh.length;j++)for(let k=0;k<mesh[j].length;k++){
@@ -989,7 +1016,7 @@ function drawMap(){
    g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);
    if(j+1<mesh.length){let c=mesh[j+1][k];g.lineTo(c[0],c[1]);g.lineTo(a[0],a[1])}
   }
-  g.lineWidth=.6;g.strokeStyle=r.col+(hot?'64':'35');g.stroke()
+  g.lineWidth=.6;g.strokeStyle=theme?theme.signal+(hot?'64':'42'):r.col+(hot?'64':'35');g.stroke()
  }
  const active=new Set(),links=focus?edges.filter(e=>(e.a.id===selected&&filter!==1)||(e.b.id===selected&&filter!==2)):filter===1||memory>=0||taskMechanism()?[]:routeLinks;
  for(let e of links){
@@ -1017,17 +1044,17 @@ function drawMap(){
   let center=r.centerP,hot=high===r.i||r.i===area;
   let cells=nodes.slice(10*r.i,10*r.i+10);
   for(let n of cells)n.scr=proj(position(n));
-  let inactive=chosen&&!chosen.has(r.i);
+  let inactive=chosen&&!chosen.has(r.i),signal=theme&&!inactive?theme.signal:r.col;
   if(!inactive&&!focus&&filter!==2&&level!=='external'){
    for(let n of cells)for(let k=1;k<=(dense?2:4);k++){
     let b=cells[(n.j+k)%10];
-    stroke(g,[n.scr,b.scr],r.col,clamp(scale*.67,.5,1.3),dense?.39:.35);if(k===1){let u=position(n),v=position(b);saveTissueLink(n,b,[u,mix(u,v,.33),mix(u,v,.67),v],.39)}
-    if(memory<0&&k===1&&(!dense||hot)&&n.j%3===0)curves.push({points:[n.scr,n.scr,b.scr,b.scr],col:r.col,speed:.42,phase:n.j*.15,wide:1})
+    stroke(g,[n.scr,b.scr],signal,clamp(scale*.67,.5,1.3),dense?.39:.35);if(k===1){let u=position(n),v=position(b);saveTissueLink(n,b,[u,mix(u,v,.33),mix(u,v,.67),v],.39)}
+    if(memory<0&&k===1&&(!dense||hot)&&n.j%3===0)curves.push({points:[n.scr,n.scr,b.scr,b.scr],col:signal,speed:.42,phase:n.j*.15,wide:1})
    }
   }
   for(let n of cells){
    let p=n.scr,sel=n.id===selected,bright=active.has(n.id),rad=clamp(scale*2.65,1.5,12)*(sel?1.55:1);
-   let col=focus&&bright&&!sel?(links.some(e=>e.b===n)?HOT:COLD):r.col;
+   let col=focus&&bright&&!sel?(links.some(e=>e.b===n)?HOT:COLD):signal;
    let a=inactive?.15:focus&&!bright?.25:1;
    if(!dense||hot||zoom>1.55||full)glow(g,p,rad*3.3,col,.62*a);
    circle(g,p,rad,col,a);circle(g,p,rad*.58,'#fff',a);
@@ -1513,7 +1540,7 @@ function drawTaskRoutes(){
  taskPairs().forEach(([a,b],i)=>{
   let na=nodes[a*10+7],nb=nodes[b*10+8],u=anatomical()?soma4(na):position(na),v=anatomical()?soma4(nb):position(nb);
   let d=add(v,u,-1),off=mul([-d[1],d[0],0],.10+(i%3)*.035);off[2]=30+(i%3)*14;
-  let c1=add(mix(u,v,.29),off),c2=add(mix(u,v,.69),off),col='#78f9e3',alpha=areaHighlight<0||areaHighlight===a||areaHighlight===b?.86:.22;
+  let c1=add(mix(u,v,.29),off),c2=add(mix(u,v,.69),off),col=emotionTheme()?.signal||'#78f9e3',alpha=areaHighlight<0||areaHighlight===a||areaHighlight===b?.86:.22;
   line3(u,c1,c2,v,col,4.2,alpha*.12,0,0);
   line3(u,c1,c2,v,col,1.55,alpha,.28,i*.17);
   let p=proj(bezier(u,c1,c2,v,.72)),q=proj(bezier(u,c1,c2,v,.68));
@@ -1557,10 +1584,11 @@ function animate(t){
  ctx.clearRect(0,0,w,h);ctx.drawImage(layer,0,0,w,h);
  if(opts.pulse){tick+=dt;
  ctx.globalCompositeOperation='lighter';
+ const theme=emotionTheme();
  for(let {points,col,speed,phase,wide} of curves){
  let t=(tick*speed+phase)%1,p=bezier(...points,t),rad=clamp(wide*.73,1.2,2.8);
  let q=bezier(...points,Math.max(0,t-.049));
- stroke(ctx,[q,p],col,rad*1.6,.65);circle(ctx,p,rad*2.6,col,.13);circle(ctx,p,rad,'#e0faff',.96)
+ stroke(ctx,[q,p],col,rad*1.6,.65);circle(ctx,p,rad*2.6,col,.13);circle(ctx,p,rad,theme&&col===theme.signal?theme.pulse:'#e0faff',.96)
  }
  ctx.globalCompositeOperation='source-over'
  }
