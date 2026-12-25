@@ -249,10 +249,54 @@ header .stats{gap:16px}
 #functionCarousel small{font-size:10px;line-height:1.15;color:#a6c2bf;font-weight:500;letter-spacing:.1px}
 #functionCarousel .carousel-arrow{font-size:22px;line-height:1;color:#83d9cd;flex:none}
 @media(max-width:1270px){#functionCarousel{right:33px;left:calc(var(--side) + 138px)}#functionCarousel button{padding:6px 5px;gap:3px}#functionCarousel .carousel-name{font-size:12px}#functionCarousel .carousel-current .carousel-name{font-size:13px}}
+/* Profiles share the atlas' ordinary functional networks. */
+#versions #profilesOpen{color:#d7c6ff}
+#versions #profilesOpen[aria-pressed=true]{background:#393056;color:#f0e7ff}
+#stage.profiling #browse{display:flex;gap:10px}
+#stage.profiling #browse>:not(#profilesPanel):not(#layout4):not(#layers4){display:none}
+#profilesPanel{min-height:0;flex:1;overflow:auto;scrollbar-width:thin;scrollbar-color:#3e5069 transparent;padding:2px 6px 6px 1px;user-select:text;overscroll-behavior:contain}
+#profilesPanel h3{margin:16px 0 7px;font-size:13px;font-weight:600;color:#a8bed6}
+#browse #profilesPanel p{font-size:14px;line-height:1.45;margin:8px 0;overflow-wrap:anywhere}
+#browse #profilesPanel .profileIntro{font-size:13px;margin:4px 0 13px;color:#b7c8de}
+#profileChoices,#profileTasks{display:grid;gap:5px}
+#profilesPanel button{display:flex;white-space:normal;text-align:left;justify-content:flex-start;padding:8px 10px;line-height:1.28;min-height:36px;border:1px solid #ffffff15;background:#ffffff05;color:#d4dfef;font-size:14px}
+#profilesPanel button:hover{background:#ffffff13}
+#profileChoices button::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1px #98a7be}
+#profileChoices button[aria-pressed=true]::before{background:#d7bdff;box-shadow:0 0 7px #c099ff88}
+#profileChoices button[aria-pressed=true]{background:#392f52;border-color:#ac8adc99;color:#f1e7ff}
+#profileTasks button[aria-pressed=true]{background:#183c3c;border-color:#70e8cf85;color:#9cf4df}
+#profileTasks button[aria-pressed=true]::after{content:"✓";margin-left:auto}
+.profileExample{padding:10px 12px;background:#17263a;border-left:2px solid #ba9de8;border-radius:3px 10px 10px 3px}
+#profilesPanel .profileExample h3{margin:0;color:#d7c6ff}
+#browse #profilesPanel .profileExample p{margin:4px 0 0}
+#browse #profilesPanel .profileNote{font-size:13px;color:#adc0d6;padding-top:10px;border-top:1px solid var(--rim)}
+.profileLinks{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px}
+.profileLinks a{color:#92e5d7}
+#profilesPanel #profilesClose{margin-top:12px;width:100%;justify-content:center}
+#profileMap{position:absolute;top:88px;left:calc(var(--side) + 60px);right:85px;width:fit-content;max-width:calc(100% - var(--side) - 154px);margin:auto;text-align:center;padding:8px 18px;font-size:13px;color:#bacce0;line-height:1.34;pointer-events:none}
+#profileMap strong{display:block;color:#9af7df;font-size:16px;margin-bottom:2px}
+#stage.profiling #back{display:none}
+@media(max-width:1640px){#stage.deep header .stats{display:none}}
+@media(max-width:1480px){header .stats{display:none}#stage.deep #versions button{padding:0 10px}#stage.deep .brandSubtitle{display:none}}
+@media(max-width:1240px){#stage.deep #versions button{padding:0 7px;font-size:13px}#stage.deep #headerFilter span{display:none}#stage.deep #headerConnection{max-width:180px}}
+@media(max-width:1099px){#versions button{padding:0 9px}#versions{margin-left:10px}.brandSubtitle{display:none}}
+@media(max-width:900px){#versions button{padding:0 7px;font-size:13px}.brandCopy{display:none}#versions svg{display:none}}
+@media(max-width:650px){header .brand{display:none}#versions{margin:0;gap:1px;padding:3px}#versions button{font-size:12px;padding:0 5px}header{padding:0 5px}header .square{width:28px}}
+@media(max-width:475px){#siteHeader>div:first-child{min-width:0;flex:1}#versions{width:100%;display:grid;grid-template-columns:repeat(6,1fr);gap:1px;padding:1px 3px}#versions button{grid-column:span 2;min-height:25px;padding:1px 2px;font-size:12px}#versions #dynamicsOpen,#versions #profilesOpen{grid-column:span 3}#siteHeader>div:last-child{margin-left:4px}header .square{width:27px}}
+@media(max-width:475px) and (max-height:630px){#versions button{min-height:21px;font-size:11px}}
+@media(max-width:1099px),(max-height:679px){
+ #stage.profiling #browse{inset:74px 0 26px;width:auto;z-index:15;border-radius:0;padding:16px;background:#0d1829}
+ #stage.profiling #browse>:not(#profilesPanel){display:none}
+ #stage.profiling #profilesPanel{margin:0 auto;width:min(100%,650px);flex:1}
+ #stage.profiling>:not(header):not(#browse):not(#credit):not(dialog):not(#dynLab){visibility:hidden}
+ #profilesPanel button{min-height:42px}
+}
+@media(max-width:800px){#stage.profiling #browse{top:59px}}
+@media(max-height:630px){#stage.profiling #browse{top:48px}}
 </style></head>
 <body><main id="stage">
 <canvas id="view" aria-label="Объёмная модель шести областей мозга. Поверните её или выберите отдел в меню."></canvas>
-<header id="siteHeader"><div class="flex"><div class="brand"><svg width="40" height="40" viewBox="0 0 44 44" fill="none" stroke="#74edda" stroke-width="1.55"><path d="M21 7Q16 1 11 8Q5 8 6 15Q0 21 6 27Q4 34 12 35Q16 43 21 37ZM24 7Q30 1 34 9Q41 10 38 17Q45 23 38 29Q39 36 32 36Q27 43 24 37Z"/><path d="M6 15L13 18 21 12M6 27L13 25 13 18M12 35L16 30 21 31M26 16L32 12 38 17M24 24L33 24 38 29M33 24L30 33"/><g fill="#a5fff0"><circle cx="13" cy="18" r="2"/><circle cx="13" cy="25" r="1.6"/><circle cx="32" cy="12" r="1.6"/><circle cx="33" cy="24" r="2"/><circle cx="16" cy="30" r="1.5"/></g></svg><span class="brandCopy" aria-label="Нейроатлас - интерактивная учебная модель мозга"><span class="brandName">Нейроатлас</span><span class="brandSubtitle">Интерактивная учебная модель мозга</span></span></div><div id="versions"><button id="overview" aria-pressed="true">Обзор</button><button id="functional" data-discover="true" aria-pressed="false" title="Подробная карта для компьютера"><svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10"/></svg>Функции</button><button id="memoryMode" data-discover="true" aria-pressed="false" title="Интерактивные сценарии памяти">Память</button><button id="dynamicsOpen" aria-pressed="false" title="Экспериментальная лаборатория">Динамика</button></div></div>
+<header id="siteHeader"><div class="flex"><div class="brand"><svg width="40" height="40" viewBox="0 0 44 44" fill="none" stroke="#74edda" stroke-width="1.55"><path d="M21 7Q16 1 11 8Q5 8 6 15Q0 21 6 27Q4 34 12 35Q16 43 21 37ZM24 7Q30 1 34 9Q41 10 38 17Q45 23 38 29Q39 36 32 36Q27 43 24 37Z"/><path d="M6 15L13 18 21 12M6 27L13 25 13 18M12 35L16 30 21 31M26 16L32 12 38 17M24 24L33 24 38 29M33 24L30 33"/><g fill="#a5fff0"><circle cx="13" cy="18" r="2"/><circle cx="13" cy="25" r="1.6"/><circle cx="32" cy="12" r="1.6"/><circle cx="33" cy="24" r="2"/><circle cx="16" cy="30" r="1.5"/></g></svg><span class="brandCopy" aria-label="Нейроатлас - интерактивная учебная модель мозга"><span class="brandName">Нейроатлас</span><span class="brandSubtitle">Интерактивная учебная модель мозга</span></span></div><div id="versions"><button id="overview" aria-pressed="true">Обзор</button><button id="functional" data-discover="true" aria-pressed="false" title="Подробная карта для компьютера"><svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10"/></svg>Функции</button><button id="memoryMode" data-discover="true" aria-pressed="false" title="Интерактивные сценарии памяти">Память</button><button id="dynamicsOpen" aria-pressed="false" title="Экспериментальная лаборатория">Динамика</button><button id="profilesOpen" aria-pressed="false" title="Особенности и расстройства · СДВГ" aria-controls="profilesPanel">Особенности</button></div></div>
 <label id="headerFilter" hidden><span>Связи на карте:</span><select id="headerConnection" aria-label="Какие связи показывать"></select></label>
 <div class="flex"><div class="stats" id="stats"><span><b>6</b> отделов</span><span><b>60</b> нейронов</span><span><b>6 000</b> синапсов</span></div>
 <button class="square" id="save" data-icon="save" title="Скачать автономную модель"></button><button class="square" id="help" data-icon="help" title="Как устроена модель"></button></div></header>
@@ -260,6 +304,7 @@ header .stats{gap:16px}
 <button hidden class="glass" id="back" data-icon="back" title="Назад"><span>Назад</span></button>
 <div class="glass" id="choose" hidden></div>
 <div class="tabs" id="modes"></div>
+<div class="glass" id="profileMap" hidden><strong id="profileMapLabel"></strong><span>Подсвечена функция из примера. Карта не показывает изменения мозга при СДВГ.</span></div>
 <nav class="glass" id="functionCarousel" hidden aria-label="Переключение между функциями"></nav>
 <div class="tool" id="viewTools">
 <button class="square" id="plus" data-icon="plus" title="Приблизить"></button><button class="square" id="minus" data-icon="minus" title="Отдалить"></button><hr>
@@ -280,6 +325,22 @@ header .stats{gap:16px}
 <div class="hint" id="hint"></div>
 <aside id="browse" class="glass" hidden>
 <div id="layout4" class="options"><button id="diagram4">Схема</button><button id="brain4">Анатомия</button></div><div id="layers4" class="flex" hidden><button hidden id="inner4" title="Приглушить поверхностные области">Глубокие структуры</button><button id="cut4" title="Скрыть левую половину парных структур">Разрез</button></div>
+<section id="profilesPanel" hidden aria-labelledby="adhdTitle">
+ <h2 id="adhdTitle">СДВГ</h2>
+ <p class="profileIntro">Синдром дефицита внимания и гиперактивности</p>
+ <h3>Варианты проявления</h3>
+ <div id="profileChoices" role="group" aria-label="Варианты проявления СДВГ"></div>
+ <div id="profileDetail" aria-live="polite">
+  <p id="profileDescription"></p>
+  <div class="profileExample"><h3>На рабочей встрече</h3><p id="profileExampleText"></p></div>
+ </div>
+ <h3 id="profileTaskHeading">Функции в этом примере</h3>
+ <div id="profileTasks" role="group" aria-labelledby="profileTaskHeading"></div>
+ <p id="profileExplanation" aria-live="polite"></p>
+ <p class="profileNote">Проявления могут меняться со временем. По одному примеру или изображению мозга определить СДВГ нельзя.</p>
+ <div class="profileLinks"><a href="https://www.cdc.gov/adhd/signs-symptoms/index.html" target="_blank" rel="noopener">Описание CDC</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8328933/" target="_blank" rel="noopener">Научный консенсус</a></div>
+ <button id="profilesClose">Вернуться к атласу</button>
+</section>
 <button id="allAreas" hidden>Все функции и области</button>
 <div id="summary"></div>
 <button id="emotionColor" hidden aria-pressed="true" title="Условная цветовая индикация эмоций, не физиологическая характеристика"><i aria-hidden="true"></i><span>Цвет эмоций</span><span id="emotionColorStatus">Вкл</span></button>
@@ -593,6 +654,69 @@ function emotionColorUI(){
  $('emotionColorStatus').textContent=emotionColors?'Вкл':'Выкл';
 }
 $('emotionColor').onclick=()=>{emotionColors=!emotionColors;emotionColorUI();dirty=true};
+// Each example reuses general functions. No diagnostic maps or altered weights.
+const adhdExamples=[
+ {name:'С преобладанием невнимательности',
+  text:'Чаще возникают трудности с удержанием внимания, организацией дел и выполнением инструкций. Выраженная гиперактивность может быть незаметна.',
+  example:'Пока коллега перечисляет три задачи, приходит уведомление. После встречи человек помнит первую задачу, но упускает срок и один из следующих шагов.',
+  examples:[[3,'Удерживать внимание на голосе коллеги и возвращаться к разговору после уведомления.'],[1,'Удерживать в уме несколько поручений, пока записываешь их.'],[6,'Связывать услышанные слова со смыслом поручения.']]},
+ {name:'С преобладанием гиперактивности и импульсивности',
+  text:'На первый план могут выходить двигательное беспокойство и трудности с ожиданием своей очереди. Иногда человек начинает действовать раньше, чем успевает обдумать ответ.',
+  example:'Человек понял поручение и уже придумал решение. Ему трудно дождаться паузы, он перебивает коллегу и несколько раз встаёт со стула.',
+  examples:[[17,'Приостановить уже начатый ответ, чтобы дать коллеге закончить фразу.'],[15,'Спланировать движение, например встать или поменять позу. Само движение не указывает на СДВГ.'],[3,'Следить за ходом разговора и выбирать момент для ответа.']]},
+ {name:'Комбинированный вариант',
+  text:'Заметно выражены обе группы проявлений — невнимательность и гиперактивность с импульсивностью. Их сочетание у разных людей может выглядеть по-разному.',
+  example:'Человек теряет нить обсуждения, затем торопится озвучить идею, прежде чем коллега закончит. Позже приходится уточнять, что решили и кто за что отвечает.',
+  examples:[[1,'Удерживать собственную мысль и последние договорённости в уме.'],[17,'Отложить ответ, пока другой участник встречи говорит.'],[3,'Вернуть внимание к текущему вопросу после отвлечения.']]}
+];
+let profilesActive=false,profileIndex=0,profilePart=0;
+function profileView(){return profilesActive&&(!deep||level==='all')}
+function profilesUI(){
+ const active=profileView(),item=adhdExamples[profileIndex],id=item.examples[profilePart][0];
+ $('stage').classList.toggle('profiling',active);
+ $('profilesPanel').hidden=!active;$('profileMap').hidden=!active||!deep;
+ $('browse').hidden=!deep&&!active;
+ state('profilesOpen',profilesActive);state('overview',!profilesActive&&!deep);state('functional',!profilesActive&&deep&&memory<0);
+ if(!active)return;
+ $('profileMapLabel').textContent='На карте · '+tasks[id].name;
+ $('profileDescription').textContent=item.text;
+ $('profileExampleText').textContent=item.example;
+ $('profileExplanation').textContent=item.examples[profilePart][1];
+ for(let [i,b] of Array.from($('profileChoices').children).entries())b.setAttribute('aria-pressed',String(i===profileIndex));
+ for(let [i,b] of Array.from($('profileTasks').children).entries()){
+  b.textContent=tasks[item.examples[i][0]].name;
+  b.setAttribute('aria-pressed',String(i===profilePart))
+ }
+}
+function chooseProfile(i,part=0){
+ profileIndex=i;profilePart=part;
+ if(deep){
+  task=adhdExamples[i].examples[part][0];taskPhase=-1;areaHighlight=-1;hover='';currentPanel='';
+  if(level!=='all')go('all');else showUI()
+ }else profilesUI()
+}
+adhdExamples.forEach((v,i)=>{
+ let b=document.createElement('button');b.textContent=v.name;b.onclick=()=>chooseProfile(i);$('profileChoices').append(b);
+ let f=document.createElement('button');f.onclick=()=>chooseProfile(profileIndex,i);$('profileTasks').append(f)
+});
+function setProfileLink(){
+ try{history.replaceState(null,'',profilesActive?'#adhd':deep?(anatomy?'#anatomy':'#functions'):'#overview')}catch{}
+}
+function leaveProfiles(){
+ if(!profilesActive)return;
+ profilesActive=false;task=-1;taskPhase=-1;currentPanel='';category=0;areaHighlight=-1;hover='';
+ profilesUI();setProfileLink();go('all')
+}
+function openProfiles(){
+ if(memory>=0)closeMemory(false);
+ if(!deep&&w>=1100&&h>=680)switchAtlas(true);
+ if(!deep&&level!=='all')go('all');
+ profilesActive=true;filter=0;insideView=false;$('choose').hidden=true;$('hoverbox').hidden=true;
+ chooseProfile(profileIndex,profilePart);setProfileLink();
+ $('profilesPanel').scrollTop=0
+}
+$('profilesOpen').onclick=()=>profilesActive&&profileView()?leaveProfiles():openProfiles();
+$('profilesClose').onclick=leaveProfiles;
 let taskPhase=-1;
 function taskMechanism(){return deep&&level==='all'&&memory<0&&task>=0&&!!tasks[task].steps}
 function taskPairs(){
@@ -668,14 +792,14 @@ const basicStats=$('stats').innerHTML,basicGuide=$('helpStats').textContent;
 function initDiscovery(id){try{if(localStorage.getItem('neuroatlas-discovered-'+id)==='1')$(id).removeAttribute('data-discover')}catch{}}
 function discover(id){$(id).removeAttribute('data-discover');try{localStorage.setItem('neuroatlas-discovered-'+id,'1')}catch{}}
 initDiscovery('functional');initDiscovery('memoryMode');
-$('overview').onclick=()=>switchAtlas(false);$('functional').onclick=()=>{discover('functional');if(memory>=0)closeMemory();else switchAtlas(true)};
+$('overview').onclick=()=>{leaveProfiles();switchAtlas(false)};$('functional').onclick=()=>{leaveProfiles();discover('functional');if(memory>=0)closeMemory();else switchAtlas(true)};
 $('functions').onclick=()=>catalog(0);$('structures').onclick=()=>catalog(1);
 $('allAreas').onclick=()=>catalog(category);
 $('lookup').oninput=()=>fillEntries();
 // Use the same order as the categorized catalogue; no changes to scenario IDs.
 let carouselDirection=0,carouselKey='';
 function functionCarouselUI(){
- const el=$('functionCarousel'),visible=deep&&level==='all'&&memory<0&&(category===0||task>=0);
+ const el=$('functionCarousel'),visible=deep&&!profilesActive&&level==='all'&&memory<0&&(category===0||task>=0);
  el.hidden=!visible;
  if(!visible){carouselKey='';return}
  const order=taskGroups.flatMap(g=>g[1]),n=order.length;
@@ -699,8 +823,8 @@ function functionCarouselUI(){
  }
 }
 $('functionCarousel').onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();$('functionCarousel').children[e.key==='ArrowLeft'?0:2]?.onclick({detail:0})}};
-function catalog(c){if(memory>=0)closeMemory(false);category=c;task=-1;taskPhase=-1;$('lookup').value='';currentPanel='';go('all')}
-function selectTask(i){if(memory>=0)closeMemory(false);task=i;taskPhase=-1;go('all')}
+function catalog(c){leaveProfiles();if(memory>=0)closeMemory(false);category=c;task=-1;taskPhase=-1;$('lookup').value='';currentPanel='';go('all')}
+function selectTask(i){leaveProfiles();if(memory>=0)closeMemory(false);task=i;taskPhase=-1;go('all')}
 function sidebar(){
  emotionColorUI();
  let story=memory>=0&&level==='all';
@@ -1020,7 +1144,7 @@ function changeLayout(on){
  if(!deep&&(w<1100||h<680)){$('screenNotice').showModal();return}
  anatomy=on;cut4=false;insideView=false;applySpread(on?anatomySpread:diagramSpread);
  if(!deep)switchAtlas(true);
- if(deep){go('all');home();try{history.replaceState(null,'',on?'#anatomy':'#functions')}catch{}}
+ if(deep){go('all');home();setProfileLink()}
 }
 function applySpread(value){
  spread=value;$('spread').value=Math.round(value*100);$('spread').style.setProperty('--progress',value*100+'%');dirty=true
@@ -1134,7 +1258,8 @@ function hoverDetail(key,x,y){
  el.hidden=false;el.style.left=(x+326>w?x-315:x+18)+'px';el.style.top=clamp(y+15,80,h-el.offsetHeight-12)+'px'
 }
 
-function resize(){w=canvas.clientWidth;h=canvas.clientHeight;dpr=Math.min(devicePixelRatio,2,Math.sqrt(4e6/w/h));small=w<=800;short=h<=630;if(deep&&(w<1100||h<680)){switchAtlas(false);if(!$("screenNotice").open)$("screenNotice").showModal()}for(let c of [canvas,layer]){c.width=w*dpr;c.height=h*dpr;c.getContext('2d').setTransform(dpr,0,0,dpr,0,0)}dirty=true}
+function resize(){w=canvas.clientWidth;h=canvas.clientHeight;dpr=Math.min(devicePixelRatio,2,Math.sqrt(4e6/w/h));small=w<=800;short=h<=630;if(deep&&(w<1100||h<680)){switchAtlas(false);if(!profilesActive&&!$('screenNotice').open)$('screenNotice').showModal();if(profilesActive)setProfileLink()}
+ else if(profilesActive&&!deep&&w>=1100&&h>=680)openProfiles();for(let c of [canvas,layer]){c.width=w*dpr;c.height=h*dpr;c.getContext('2d').setTransform(dpr,0,0,dpr,0,0)}dirty=true}
 function tr(p){let x=p[0]*cyaw-p[2]*sy,z=p[0]*sy+p[2]*cyaw;return [x,p[1]*cp-z*sp,p[1]*sp+z*cp]}
 function proj(p){let [x,y,z]=tr(p),s=scale*camDist/Math.max(120,camDist-z);return [cx+x*s,cy+y*s,z,s]}
 function local(){return level==='region'}
@@ -1153,6 +1278,7 @@ function measureScene(){
  let top=short?97:small?118:140,bottom=h-(short?87:small?175:141),left=deep?$('browse').offsetWidth+42:9,right=w-(small||short?59:90);
  let tabs=controlRect('modes'),carousel=controlRect('functionCarousel'),bar=controlRect('viewBar'),info=controlRect('info'),notice=controlRect('overviewNotice'),tools=controlRect('viewTools');
  if(tabs&&tabs.bottom<h*.6)top=Math.max(top,tabs.bottom+8);
+ let mapNote=controlRect('profileMap');if(mapNote&&mapNote.bottom<h*.6)top=Math.max(top,mapNote.bottom+10);
  if(carousel&&carousel.bottom<h*.6)top=Math.max(top,carousel.bottom+12);
  for(let box of [bar,info,notice])if(box&&box.top>top+35&&box.top<h)bottom=Math.min(bottom,box.top-7);
  if(tools&&tools.left>w*.5)right=Math.min(right,tools.left-8);
@@ -1563,6 +1689,7 @@ function memoryUI(){
 }
 function setMemoryStep(i){memoryStep=clamp(i,0,memories[memory].steps.length-1);areaHighlight=-1;hover='';$('hoverbox').hidden=true;memoryUI();dirty=true}
 function beginMemory(i){
+ leaveProfiles();
  if(!deep)switchAtlas(true);if(!deep)return;
  stopMemoryTimer();
  if(memory<0){memoryGliaBefore=gliaOn;memoryFilterBefore=gliaFilter;gliaOn=true;gliaFilter=-1}
@@ -1669,7 +1796,7 @@ function showUI(){
  if(deep){let opt=document.createElement('option');opt.value=String(i);opt.textContent=clearTabs[i];selector.append(opt)}
  });
  selector.value=String(filter);selector.onchange=()=>changeFilter(Number(selector.value));
- functionCarouselUI();
+ functionCarouselUI();profilesUI();
  $('info').hidden=all;$('overviewNotice').hidden=deep||!all;
  if(!all){
  let title=deep?r.shortName:r.name,extra=deep?'10 нейронов · 1 000 исходящих контактов':r.desc,btn='Нейрон 01';
@@ -1692,7 +1819,7 @@ function go(l,r=-1,n=-1){
  let stay=deep&&level==='all'&&l==='all';if(stay&&task>=0)areaHighlight=-1;
  level=l;area=r;selected=n;filter=0;if(!stay)home();else hover='';showUI()
 }
-function back(){if(memory>=0){closeMemory();return}if(deep&&level==="all"&&task>=0)return catalog(category);if(level==='micro')go('node',area,selected);else if(level==='node'||level==='external')go('region',area);else go('all')}
+function back(){if(profileView()){leaveProfiles();return}if(memory>=0){closeMemory();return}if(deep&&level==="all"&&task>=0)return catalog(category);if(level==='micro')go('node',area,selected);else if(level==='node'||level==='external')go('region',area);else go('all')}
 function activate(key){
  if(!key)return;
  let i=Number(key.slice(1));
@@ -1748,10 +1875,10 @@ canvas.onpointermove=e=>{
 };
 canvas.onpointerup=e=>{fingers.delete(e.pointerId);if(!moved&&e.button===0)activate(pick(e.clientX,e.clientY))};
 canvas.onpointercancel=e=>{fingers.delete(e.pointerId);moved=true};
-window.onkeydown=e=>{if(e.target.tagName==='INPUT'&&e.target.type==='search'){if(e.key==='Escape')e.target.blur();return}if($('screenNotice').open)return;if($('guide').open||$('gliaGuide').open)return;if(e.key==='Escape'){if(!$('choose').hidden)$('choose').hidden=true;else back()}if(e.code==='Home')home();if(/^Key[WASDQE]$/.test(e.code))keys.add(e.code.slice(3).toLowerCase())};
+window.onkeydown=e=>{if(profilesActive&&!deep){if(e.key==='Escape')leaveProfiles();return}if(e.target.tagName==='INPUT'&&e.target.type==='search'){if(e.key==='Escape')e.target.blur();return}if($('screenNotice').open)return;if($('guide').open||$('gliaGuide').open)return;if(e.key==='Escape'){if(!$('choose').hidden)$('choose').hidden=true;else back()}if(e.code==='Home')home();if(/^Key[WASDQE]$/.test(e.code))keys.add(e.code.slice(3).toLowerCase())};
 window.onkeyup=e=>keys.delete(e.code.slice(3).toLowerCase());window.onblur=()=>keys.clear();window.onresize=resize;
 resize();applySpread(overviewSpread);home();showUI();
-function openLink(){if(location.hash==='#anatomy')changeLayout(true);else if(location.hash==='#functions'){if(deep&&anatomy)changeLayout(false);else switchAtlas(true)}else if(location.hash==='#overview')switchAtlas(false)}
+function openLink(){const route=location.hash;if(route==='#adhd'){openProfiles();return}if(profilesActive)leaveProfiles();if(route==='#anatomy')changeLayout(true);else if(route==='#functions'){if(deep&&anatomy)changeLayout(false);else switchAtlas(true)}else if(route==='#overview')switchAtlas(false)}
 window.addEventListener('hashchange',openLink);
 openLink();if(!matchMedia('(prefers-reduced-motion: reduce)').matches){opts.spin=true;state('spin',true);dirty=true}requestAnimationFrame(animate)
 ;
@@ -1834,8 +1961,8 @@ openLink();if(!matchMedia('(prefers-reduced-motion: reduce)').matches){opts.spin
  function open(){if(opened)return;opened=true;prior={spin:opts.spin,pulse:opts.pulse};opts.spin=false;opts.pulse=false;state('spin',false);state('pulse',false);stopMemoryTimer();dirty=true;lab.hidden=false;$('dynamicsOpen').setAttribute('aria-pressed','true');choose(lesson);size()}
  function close(){if(!opened)return;opened=false;playing=false;lab.hidden=true;$('dynamicsOpen').setAttribute('aria-pressed','false');if(prior){opts.spin=prior.spin;opts.pulse=prior.pulse;state('spin',opts.spin);state('pulse',opts.pulse);dirty=true}}
  lessons.forEach((l,i)=>{let b=document.createElement('button');b.style.setProperty('--case',l.color);b.innerHTML='<i style="--c:'+l.color+'"></i>'+l.title;b.onclick=()=>choose(i);$('dynCases').append(b)});
- $('dynamicsOpen').onclick=()=>opened?close():open();$('dynClose').onclick=close;
- for(let id of ['overview','functional','memoryMode']){let priorClick=$(id).onclick;$(id).onclick=e=>{close();priorClick?.(e)}}
+ $('dynamicsOpen').onclick=()=>{if(opened)close();else{leaveProfiles();open()}};$('dynClose').onclick=close;
+ for(let id of ['overview','functional','memoryMode','profilesOpen']){let priorClick=$(id).onclick;$(id).onclick=e=>{close();priorClick?.(e)}}
  $('dynPlay').onclick=()=>{if(progress>=1)progress=0;playing=!playing;refresh()};
  $('dynReset').onclick=()=>choose(lesson);
  $('dynStep').onclick=()=>{playing=false;let a=lesson===0?.34:.28,b=lesson===0?.46:.7;progress=progress<a?a:progress<b?b:progress<1?1:0;refresh()};
