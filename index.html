@@ -2,6 +2,27 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Нейроатлас - интерактивная учебная модель мозга</title>
+<meta name="description" content="Интерактивная 3D-модель мозга на русском языке: 48 областей, нейроны и синапсы, функции, память, глия и клеточная динамика.">
+<meta name="author" content="Jutqe">
+<meta name="theme-color" content="#060b16">
+<link rel="canonical" href="https://jutqe.github.io/neuroatlas/">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%230c182b%22%2F%3E%3Cg%20transform%3D%22translate%289%209%29%20scale%281.05%29%22%20fill%3D%22none%22%20stroke%3D%22%2373efdb%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M21%207Q16%201%2011%208Q5%208%206%2015Q0%2021%206%2027Q4%2034%2012%2035Q16%2043%2021%2037ZM24%207Q30%201%2034%209Q41%2010%2038%2017Q45%2023%2038%2029Q39%2036%2032%2036Q27%2043%2024%2037Z%22%2F%3E%3Cpath%20d%3D%22M6%2015L13%2018%2021%2012M6%2027L13%2025%2013%2018M12%2035L16%2030%2021%2031M26%2016L32%2012%2038%2017M24%2024L33%2024%2038%2029M33%2024L30%2033%22%2F%3E%3Cg%20fill%3D%22%23a5fff0%22%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2218%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2225%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2212%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2233%22%20cy%3D%2224%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2230%22%20r%3D%221.5%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Нейроатлас">
+<meta property="og:title" content="Нейроатлас — интерактивная учебная модель мозга">
+<meta property="og:description" content="Интерактивная 3D-модель мозга на русском языке: 48 областей, нейроны и синапсы, функции, память, глия и клеточная динамика.">
+<meta property="og:url" content="https://jutqe.github.io/neuroatlas/">
+<meta property="og:image" content="https://jutqe.github.io/neuroatlas/preview.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Нейроатлас — цветная учебная схема областей мозга и нейронных связей">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Нейроатлас — интерактивная учебная модель мозга">
+<meta name="twitter:description" content="Интерактивная 3D-модель мозга на русском языке: 48 областей, нейроны и синапсы, функции, память, глия и клеточная динамика.">
+<meta name="twitter:image" content="https://jutqe.github.io/neuroatlas/preview.png">
+
 <style>
 *{box-sizing:border-box} :root{color-scheme:dark;--ink:#f2f6ff;--muted:#a2b3cb;--rim:#ffffff21;--a:#6df0dc;--bg:#060b16}
 body{margin:0;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:var(--bg);overflow:hidden;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -174,24 +195,49 @@ header .stats{gap:16px}
 @media(max-width:800px){#dynLab{inset:59px 0 0;grid-template-columns:1fr;grid-template-rows:minmax(145px,36%) minmax(0,1fr)}#dynSidebar{border-right:none;border-bottom:1px solid #ffffff20}#dynCases{grid-template-columns:1fr 1fr}#dynCases button{font-size:12px;min-height:28px;padding:5px}#dynSidebar h2{font-size:15px}#dynTop{top:6px;left:6px;right:6px}#dynTop .glass{padding:6px 9px}#dynStageLabel{font-size:12px}#dynMetric{font-size:11px}#dynControls{bottom:6px;padding:6px}#dynControls small{display:none}#dynControls button{font-size:12px;min-height:28px}#versions button{padding:0 4px}#versions{gap:1px}}
 @media(max-height:630px){#dynLab{top:48px}}
 
+
+/* Responsive unobstructed scene and persistent attribution. */
+#credit{position:absolute;bottom:0;left:0;right:0;height:26px;z-index:25;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px 6px;background:#070e19e8;border-top:1px solid #ffffff12;font-size:12px;color:#9eb0c8;line-height:1.15;user-select:text}
+#credit a{color:#8edfcf;text-decoration:none}#credit a:hover{text-decoration:underline}
+#stage .bar{bottom:68px}#stage .hint{bottom:38px}#stage .info{bottom:141px}
+#overviewNotice{bottom:140px}
+#stage.deep .bar{bottom:64px}#stage.deep .hint{bottom:35px}
+#browse{bottom:48px}
+#gliaPanel{right:calc(2.6% + 68px);max-height:calc(100% - 230px);overflow:auto}
+#stage.deep #gliaPanel{right:86px}
+#dynLab{bottom:26px}
+@media(max-width:800px){
+ #stage .bar{bottom:62px}#stage .hint{bottom:36px;font-size:11px;max-width:95%;white-space:normal;text-align:center}
+ #stage .info{bottom:167px;max-width:calc(100% - 72px)}
+ #stage .tool{right:8px;top:50%;bottom:auto;transform:translateY(-50%)}
+ #gliaPanel{right:58px;top:120px;width:min(192px,calc(100% - 75px));max-height:calc(100% - 250px)}
+ #credit{font-size:10px}
+}
+@media(max-height:630px){
+ #stage .bar{bottom:32px}#stage .hint{display:none}#stage .info{bottom:85px}
+ #stage .tool{right:8px}
+ #gliaPanel{right:74px;top:99px;max-height:calc(100% - 160px)}
+ #credit{height:26px;font-size:10px}
+}
+@media(max-width:365px){#versions button{font-size:11px;padding:0 3px}#versions{margin-left:3px}header{padding:0 4px}header .square{width:26px}.brand svg{width:24px}}
 </style></head>
 <body><main id="stage">
 <canvas id="view" aria-label="Объёмная модель шести областей мозга. Поверните её или выберите отдел в меню."></canvas>
-<header><div class="flex"><div class="brand"><svg width="40" height="40" viewBox="0 0 44 44" fill="none" stroke="#74edda" stroke-width="1.55"><path d="M21 7Q16 1 11 8Q5 8 6 15Q0 21 6 27Q4 34 12 35Q16 43 21 37ZM24 7Q30 1 34 9Q41 10 38 17Q45 23 38 29Q39 36 32 36Q27 43 24 37Z"/><path d="M6 15L13 18 21 12M6 27L13 25 13 18M12 35L16 30 21 31M26 16L32 12 38 17M24 24L33 24 38 29M33 24L30 33"/><g fill="#a5fff0"><circle cx="13" cy="18" r="2"/><circle cx="13" cy="25" r="1.6"/><circle cx="32" cy="12" r="1.6"/><circle cx="33" cy="24" r="2"/><circle cx="16" cy="30" r="1.5"/></g></svg><span class="brandCopy" aria-label="Нейроатлас - интерактивная учебная модель мозга"><span class="brandName">Нейроатлас</span><span class="brandSubtitle">Интерактивная учебная модель мозга</span></span></div><div id="versions"><button id="overview" aria-pressed="true">Обзор</button><button id="functional" data-discover="true" aria-pressed="false" title="Подробная карта для компьютера"><svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10"/></svg>Функции</button><button id="memoryMode" data-discover="true" aria-pressed="false" title="Интерактивные сценарии памяти">Память</button><button id="dynamicsOpen" aria-pressed="false" title="Экспериментальная лаборатория">Динамика</button></div></div>
+<header id="siteHeader"><div class="flex"><div class="brand"><svg width="40" height="40" viewBox="0 0 44 44" fill="none" stroke="#74edda" stroke-width="1.55"><path d="M21 7Q16 1 11 8Q5 8 6 15Q0 21 6 27Q4 34 12 35Q16 43 21 37ZM24 7Q30 1 34 9Q41 10 38 17Q45 23 38 29Q39 36 32 36Q27 43 24 37Z"/><path d="M6 15L13 18 21 12M6 27L13 25 13 18M12 35L16 30 21 31M26 16L32 12 38 17M24 24L33 24 38 29M33 24L30 33"/><g fill="#a5fff0"><circle cx="13" cy="18" r="2"/><circle cx="13" cy="25" r="1.6"/><circle cx="32" cy="12" r="1.6"/><circle cx="33" cy="24" r="2"/><circle cx="16" cy="30" r="1.5"/></g></svg><span class="brandCopy" aria-label="Нейроатлас - интерактивная учебная модель мозга"><span class="brandName">Нейроатлас</span><span class="brandSubtitle">Интерактивная учебная модель мозга</span></span></div><div id="versions"><button id="overview" aria-pressed="true">Обзор</button><button id="functional" data-discover="true" aria-pressed="false" title="Подробная карта для компьютера"><svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10"/></svg>Функции</button><button id="memoryMode" data-discover="true" aria-pressed="false" title="Интерактивные сценарии памяти">Память</button><button id="dynamicsOpen" aria-pressed="false" title="Экспериментальная лаборатория">Динамика</button></div></div>
 <div class="flex"><div class="stats" id="stats"><span><b>6</b> отделов</span><span><b>60</b> нейронов</span><span><b>6 000</b> синапсов</span></div>
 <button class="square" id="save" data-icon="save" title="Скачать автономную модель"></button><button class="square" id="help" data-icon="help" title="Как устроена модель"></button></div></header>
 <button class="glass" id="areas" data-icon="layers" title="Выбор отдела"><span>Отделы</span></button>
 <button hidden class="glass" id="back" data-icon="back" title="Назад"><span>Назад</span></button>
 <div class="glass" id="choose" hidden></div>
 <div class="tabs" id="modes"></div>
-<div class="tool">
+<div class="tool" id="viewTools">
 <button class="square" id="plus" data-icon="plus" title="Приблизить"></button><button class="square" id="minus" data-icon="minus" title="Отдалить"></button><hr>
 <button id="vesselsToggle" aria-pressed="false" title="Капилляры внутри области или на уровне строения нейрона" aria-label="Капилляры"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 3v6q0 3 4 3h8q4 0 4 4v5M4 21v-4q0-5 5-5M20 3v4q0 5-5 5M8 5l4 4m4 10-4-4"/></svg><span>Сосуды</span></button><button class="square" id="reset" data-icon="reset" title="Вернуть исходный ракурс"></button>
 <button class="square" id="fullscreen" data-icon="full" title="Во весь экран"></button>
 </div>
 <div class="info" id="info" hidden></div>
 <p id="overviewNotice" hidden>Количество нейронов и синапсов, направления сигналов, сила связей и скорости процессов условны, а не воспроизводят реальную нейрофизиологическую симуляцию.</p>
-<div class="bar">
+<div class="bar" id="viewBar">
 <label class="slider" id="spreadLabel" data-icon="expand"><span id="spreadTitle">Раздвинуть отделы</span> <input aria-label="Расстояние между отделами" id="spread" type="range" min="0" max="100" value="0"></label>
 <div class="sep" id="div1"></div>
 <button id="shell" data-icon="box" title="Показать или скрыть границы"><span>Границы</span></button>
@@ -250,6 +296,7 @@ header .stats{gap:16px}
  </div>
 </section>
 
+<footer id="credit"><span>© 2026 <a href="https://github.com/Jutqe/neuroatlas" target="_blank" rel="noopener">Jutqe</a> · Копирование только с указанием <a href="https://github.com/Jutqe/neuroatlas" target="_blank" rel="noopener">источника</a></span></footer>
 </main>
 <script>
 'use strict';
@@ -769,8 +816,8 @@ $('cut4').onclick=()=>{cut4=!cut4;showUI()};
 $('inner4').onclick=()=>{insideView=!insideView;state('inner4',insideView);dirty=true};
 
 function detailedSetup(){
- let left=$('browse').offsetWidth+42,top=146,bottom=level==='all'?109:166;
- let aw=w-left-78,ah=h-top-bottom,full=level==='all',localArea=local(),micro=level==='micro';
+ let f=sceneFrame,left=f.left,top=f.top;
+ let aw=Math.max(100,f.right-left),ah=Math.max(70,f.bottom-top),full=level==='all',localArea=local(),micro=level==='micro';
  let [bx,by]=viewLayout;
  bx=bx*(1+.8*spread)+60;by=by*(1+.8*spread)+60;
  if(full){bx=1480+spread*951;by=850+spread*565}
@@ -879,15 +926,34 @@ function proj(p){let [x,y,z]=tr(p),s=scale*camDist/Math.max(120,camDist-z);retur
 function local(){return level==='region'}
 function point(p,r){if(deep&&!local())return add(add(p,regions[r].loc),regions[r].dir,spread);const v=local()?regions[area].center:regions[r].dir,k=local()?-1:spread;return [p[0]+k*v[0],p[1]+k*v[1],p[2]+k*v[2]]}
 function position(n){return point(n.pos,n.r)}
-function setup(){if(deep)return detailedSetup();
- let top=short?90:small?118:140,bot=short?58:small?148:115;
- if(level!=='all')bot+=short?0:small?80:60;
- let width=w*(short?.80:small?.92:.81),height=Math.max(130,h-top-bot);
+// Reserve the actual screen area not occupied by the tabs, controls and notes.
+let sceneFrame=null;
+function controlRect(id){
+ let el=$(id);
+ if(!el||el.hidden||!el.getBoundingClientRect)return null;
+ if(el.getClientRects&&!el.getClientRects().length)return null;
+ let r=el.getBoundingClientRect();
+ return r.width>0&&r.height>0?r:null
+}
+function measureScene(){
+ let top=short?97:small?118:140,bottom=h-(short?87:small?175:141),left=deep?$('browse').offsetWidth+42:9,right=w-(small||short?59:90);
+ let tabs=controlRect('modes'),bar=controlRect('viewBar'),info=controlRect('info'),notice=controlRect('overviewNotice'),tools=controlRect('viewTools');
+ if(tabs&&tabs.bottom<h*.6)top=Math.max(top,tabs.bottom+8);
+ for(let box of [bar,info,notice])if(box&&box.top>top+35&&box.top<h)bottom=Math.min(bottom,box.top-7);
+ if(tools&&tools.left>w*.5)right=Math.min(right,tools.left-8);
+ if(bottom-top<70){top=Math.min(top,h-110);bottom=Math.max(bottom,top+70)}
+ if(right-left<100){left=deep?$('browse').offsetWidth+20:5;right=Math.max(left+100,right)}
+ sceneFrame={left,right,top,bottom}
+ return sceneFrame
+}
+function setup(){
+ let f=measureScene();if(deep)return detailedSetup();
+ let width=Math.max(80,(f.right-f.left)*(small||short?.95:.91)),height=Math.max(70,f.bottom-f.top);
  let bx=735+spread*300,by=550+spread*262;
- if(local()){let r=regions[area];bx=[408,410,315,440,355,210][area];by=[345,295,280,260,235,255][area]}
+ if(local()){bx=[408,410,315,440,355,210][area];by=[345,295,280,260,235,255][area]}
  if(level==='micro'){bx=795;by=500}
  scale=Math.min(width/bx,height/by)*zoom;
- cx=w*.5+panX;cy=top+height/2+panY-(local()||level==='micro'?0:(26+spread*12)*scale);
+ cx=(f.left+f.right)/2+panX;cy=(f.top+f.bottom)/2+panY-(local()||level==='micro'?0:(26+spread*12)*scale);
  camDist=local()?860:1850+spread*400;
  sy=sin(yaw);cyaw=cos(yaw);sp=sin(pitch);cp=cos(pitch)
 }
@@ -1041,7 +1107,7 @@ function labelRegions(list){
  if(small&&!short&&isDefault&&r.i===0)y=Math.min(...r.bound.map(v=>v[1]))-23;
  sides[side].push({r,p,edge,x,y})
  }
- let top=short?97:small?139:163,bot=h-(short?67:small?165:138);
+ let top=sceneFrame.top+15,bot=sceneFrame.bottom-15;
  for(let side of sides){
  side.sort((a,b)=>a.y-b.y);let spacing=Math.max(22,Math.min(small?36:46,(bot-top)/Math.max(1,side.length-1)));
  let last=top-spacing;
@@ -1059,11 +1125,20 @@ function drawLabels(){
  g.font='500 '+fs+'px "Segoe UI",Arial,sans-serif';
  let ww=g.measureText(text).width+(start?(compact?27:34):13),hh=start?(compact?27:33):22;
  if(!start&&(p[0]<0||p[0]>w||p[1]<0||p[1]>h))continue;
- let x=clamp(p[0],ww/2+6,w-ww/2-(short?56:small&&p[1]>h-315?56:small?6:90)),y=p[1];
+ let f=sceneFrame,minX=f.left+ww/2+3,maxX=Math.max(minX,f.right-ww/2-3),minY=f.top+hh/2+2,maxY=Math.max(minY,f.bottom-hh/2-2);
+ let x=clamp(p[0],minX,maxX),y=clamp(p[1],minY,maxY);
+ let best=[x,y],score=Infinity,step=hh+4;
+ // Search bounded alternatives on both axes. Never place a label underneath the toolbar or tabs.
+ let obstacles=[],gp=controlRect('gliaPanel');
+ if(gp&&gp.left<f.right&&gp.right>f.left)obstacles.push({x:(gp.left+gp.right)/2,y:(gp.top+gp.bottom)/2,w:gp.width,h:gp.height});
+ for(let dx of [0,-ww*.65,ww*.65,-ww,ww])for(let dy of [0,-step,step,-2*step,2*step,-3*step,3*step,-4*step,4*step]){
+   let xx=clamp(x+dx,minX,maxX),yy=clamp(y+dy,minY,maxY);
+   let overlap=used.concat(obstacles).reduce((sum,a)=>sum+Math.max(0,(ww+a.w)/2+3-Math.abs(xx-a.x))*Math.max(0,(hh+a.h)/2+3-Math.abs(yy-a.y)),0);
+   let value=Math.hypot(xx-x,yy-y)+overlap*24;
+   if(value<score){score=value;best=[xx,yy]}
+ }
+ [x,y]=best;used.push({x,y,w:ww,h:hh});
  if(start){
- y=clamp(y,short?97:small?138:158,h-(short?65:small?162:135));
- for(let step=0;step<12&&used.some(a=>Math.abs(x-a[0])<(ww+a[2])/2+4&&Math.abs(y-a[1])<hh+4);step++)y+=y<h/2?hh+5:-hh-5;
- used.push([x,y,ww]);
  let side=x>start[0]?-1:1;
  let t=clamp(start[0],x-ww/2+6,x+ww/2-6);
  stroke(g,Math.abs(start[0]-x)>ww/2+13?[start,[t+side*13,y],[t,y]]:[start,[t,y]],col,1,.8);circle(g,start,2.7,col);
