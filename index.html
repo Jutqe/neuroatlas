@@ -137,10 +137,47 @@ header .stats{gap:16px}
 #versions button[data-discover="true"]:not([aria-pressed="true"]){color:var(--discover);background:var(--discover-bg);box-shadow:inset 0 0 0 1px var(--discover),0 0 9px color-mix(in srgb,var(--discover) 26%,transparent);font-weight:650;animation:discoverGlow 2.8s ease-in-out infinite}
 @keyframes discoverGlow{0%,100%{box-shadow:inset 0 0 0 1px var(--discover),0 0 4px color-mix(in srgb,var(--discover) 20%,transparent)}50%{box-shadow:inset 0 0 0 1px var(--discover),0 0 13px color-mix(in srgb,var(--discover) 46%,transparent)}}
 @media(prefers-reduced-motion:reduce){#versions button[data-discover="true"]{animation:none!important}}
+/* DYNAMICS LAB — isolated experimental module */
+#versions #dynamicsOpen{color:#f5d6a5}
+#versions #dynamicsOpen[aria-pressed=true]{color:#fff3d4;background:#473522}
+@media(max-width:1550px){header .stats{display:none}}
+#dynLab{position:absolute;inset:74px 0 0;z-index:20;background:#081222;display:grid;grid-template-columns:clamp(280px,23vw,370px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);overflow:hidden}
+#dynLab[hidden]{display:none}
+#dynSidebar{display:flex;flex-direction:column;gap:12px;padding:20px 16px;overflow:auto;background:#0d192b;border-right:1px solid #ffffff20;user-select:text}
+#dynSidebar h2{font-size:21px;margin:0;line-height:1.2}
+#dynSidebar p{font-size:14px;color:#c5d5e8;margin:0;line-height:1.5}
+#dynCases{display:grid;gap:5px}
+#dynCases button{white-space:normal;justify-content:flex-start;text-align:left;min-height:39px;border:1px solid #ffffff18;padding:8px 10px;line-height:1.25}
+#dynCases button[aria-pressed=true]{background:#263b50;border-color:var(--case);color:var(--case)}
+#dynCases button i{flex:none}
+#dynExplanation{border-top:1px solid #ffffff20;padding-top:12px;display:grid;gap:8px}
+#dynExplanation h3{margin:0;color:#eaf3ff;font-size:17px}
+#dynExplanation small,#dynSidebar small{color:#9eafc6;font-size:12px;line-height:1.45}
+#dynExplanation a{color:#92e8db;font-size:12px}
+#dynScene{position:relative;min-width:0;background:radial-gradient(ellipse at 50% 43%,#132544,#060c18 78%)}
+#dynCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#dynTop{position:absolute;left:18px;right:18px;top:15px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
+#dynTop .glass{padding:9px 13px;border-radius:12px}
+#dynStageLabel{font-size:15px;color:#e1eeff;font-weight:600}
+#dynMetric{font-size:13px;color:#a8bed6;margin-top:3px}
+#dynTop button{pointer-events:auto;background:#14253c;border:1px solid #ffffff22}
+#dynControls{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(720px,94%);padding:10px 12px;border-radius:14px;display:grid;gap:8px}
+#dynControls .timeline{display:flex;gap:10px;align-items:center}
+#dynScrub{flex:1;min-width:60px;width:auto}
+#dynProgress{font:12px monospace;min-width:38px;text-align:right;color:#c3d6e8}
+#dynControls .buttons{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+#dynControls button{min-height:34px;background:#1a2a3e;border:1px solid #ffffff20;font-size:13px;flex:1;padding:3px 8px}
+#dynPlay{color:#79f1d7}
+#dynControls select{background:#15233a;color:#dce7f8;border:1px solid #ffffff20;border-radius:8px;padding:6px;cursor:pointer}
+#dynControls small{color:#aabed2;font-size:12px;text-align:center}
+@media(max-width:970px){#dynLab{grid-template-columns:240px minmax(0,1fr)}#dynSidebar{padding:12px 9px;gap:8px}#dynSidebar h2{font-size:17px}#dynSidebar p{font-size:13px}#versions button{padding:0 7px}}
+@media(max-width:800px){#dynLab{inset:59px 0 0;grid-template-columns:1fr;grid-template-rows:minmax(145px,36%) minmax(0,1fr)}#dynSidebar{border-right:none;border-bottom:1px solid #ffffff20}#dynCases{grid-template-columns:1fr 1fr}#dynCases button{font-size:12px;min-height:28px;padding:5px}#dynSidebar h2{font-size:15px}#dynTop{top:6px;left:6px;right:6px}#dynTop .glass{padding:6px 9px}#dynStageLabel{font-size:12px}#dynMetric{font-size:11px}#dynControls{bottom:6px;padding:6px}#dynControls small{display:none}#dynControls button{font-size:12px;min-height:28px}#versions button{padding:0 4px}#versions{gap:1px}}
+@media(max-height:630px){#dynLab{top:48px}}
+
 </style></head>
 <body><main id="stage">
 <canvas id="view" aria-label="Объёмная модель шести областей мозга. Поверните её или выберите отдел в меню."></canvas>
-<header><div class="flex"><div class="brand"><svg width="40" height="40" viewBox="0 0 44 44" fill="none" stroke="#74edda" stroke-width="1.55"><path d="M21 7Q16 1 11 8Q5 8 6 15Q0 21 6 27Q4 34 12 35Q16 43 21 37ZM24 7Q30 1 34 9Q41 10 38 17Q45 23 38 29Q39 36 32 36Q27 43 24 37Z"/><path d="M6 15L13 18 21 12M6 27L13 25 13 18M12 35L16 30 21 31M26 16L32 12 38 17M24 24L33 24 38 29M33 24L30 33"/><g fill="#a5fff0"><circle cx="13" cy="18" r="2"/><circle cx="13" cy="25" r="1.6"/><circle cx="32" cy="12" r="1.6"/><circle cx="33" cy="24" r="2"/><circle cx="16" cy="30" r="1.5"/></g></svg><span class="brandCopy" aria-label="Нейроатлас - интерактивная учебная модель мозга"><span class="brandName">Нейроатлас</span><span class="brandSubtitle">Интерактивная учебная модель мозга</span></span></div><div id="versions"><button id="overview" aria-pressed="true">Обзор</button><button id="functional" data-discover="true" aria-pressed="false" title="Подробная карта для компьютера"><svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10"/></svg>Функции</button><button id="memoryMode" data-discover="true" aria-pressed="false" title="Интерактивные сценарии памяти">Память</button></div></div>
+<header><div class="flex"><div class="brand"><svg width="40" height="40" viewBox="0 0 44 44" fill="none" stroke="#74edda" stroke-width="1.55"><path d="M21 7Q16 1 11 8Q5 8 6 15Q0 21 6 27Q4 34 12 35Q16 43 21 37ZM24 7Q30 1 34 9Q41 10 38 17Q45 23 38 29Q39 36 32 36Q27 43 24 37Z"/><path d="M6 15L13 18 21 12M6 27L13 25 13 18M12 35L16 30 21 31M26 16L32 12 38 17M24 24L33 24 38 29M33 24L30 33"/><g fill="#a5fff0"><circle cx="13" cy="18" r="2"/><circle cx="13" cy="25" r="1.6"/><circle cx="32" cy="12" r="1.6"/><circle cx="33" cy="24" r="2"/><circle cx="16" cy="30" r="1.5"/></g></svg><span class="brandCopy" aria-label="Нейроатлас - интерактивная учебная модель мозга"><span class="brandName">Нейроатлас</span><span class="brandSubtitle">Интерактивная учебная модель мозга</span></span></div><div id="versions"><button id="overview" aria-pressed="true">Обзор</button><button id="functional" data-discover="true" aria-pressed="false" title="Подробная карта для компьютера"><svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10"/></svg>Функции</button><button id="memoryMode" data-discover="true" aria-pressed="false" title="Интерактивные сценарии памяти">Память</button><button id="dynamicsOpen" aria-pressed="false" title="Экспериментальная лаборатория">Динамика</button></div></div>
 <div class="flex"><div class="stats" id="stats"><span><b>6</b> отделов</span><span><b>60</b> нейронов</span><span><b>6 000</b> синапсов</span></div>
 <button class="square" id="save" data-icon="save" title="Скачать автономную модель"></button><button class="square" id="help" data-icon="help" title="Как устроена модель"></button></div></header>
 <button class="glass" id="areas" data-icon="layers" title="Выбор отдела"><span>Отделы</span></button>
@@ -194,6 +231,25 @@ header .stats{gap:16px}
 <p><b>Камера.</b> Вращайте одним пальцем или мышью. Сдвигайте сцену двумя пальцами или правой кнопкой мыши. Масштаб меняется щипком и колёсиком. Клавиши W и S двигают камеру вперёд и назад, A и D — в стороны, Q и E — по вертикали. Esc возвращает на уровень выше.</p>
 <p><small>Это учебная схема. В анатомическом виде парные области показаны симметрично, по пять условных клеток с каждой стороны. Функциональную асимметрию полушарий модель не передаёт. Цвета, границы, форма, пути, частота импульсов и доля локальных связей условны. Масштаб 1 к 100 относится к примеру с 10 000 входами на клетку. Реальные нейроны сильно различаются.</small></p>
 <small>Справка NINDS · <a href="https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain" target="_blank" rel="noopener">Отделы мозга</a> · <a href="https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-life-and-death-neuron" target="_blank" rel="noopener">Строение нейрона</a></small></dialog>
+<!-- DYNAMICS LAB TEST MODULE -->
+<section id="dynLab" hidden aria-label="Лаборатория клеточных процессов">
+ <aside id="dynSidebar">
+  <h2>Динамика клеток</h2><p>Один фрагмент сети, шесть независимых экспериментов.</p>
+  <div id="dynCases"></div>
+  <div id="dynExplanation"><h3 id="dynCaseTitle"></h3><p id="dynDescription"></p><small id="dynCaution"></small><a id="dynSource" href="#" target="_blank" rel="noopener">Научный источник</a></div>
+  <small>Все скорости, размеры, значения силы связи и длительности условны. Это демонстрация механизмов, а не расчёт активности мозга.</small>
+ </aside>
+ <div id="dynScene">
+  <canvas id="dynCanvas" aria-label="Вращаемая трёхмерная схема трёх нейронов и глиальных клеток"></canvas>
+  <div id="dynTop"><div class="glass"><div id="dynStageLabel"></div><div id="dynMetric"></div></div><button id="dynClose" title="Вернуться к атласу">Закрыть ×</button></div>
+  <div class="glass" id="dynControls">
+   <div class="timeline"><input id="dynScrub" type="range" min="0" max="1000" value="0" aria-label="Прогресс эксперимента"><span id="dynProgress">0%</span></div>
+   <div class="buttons"><button id="dynPlay">▶ Пуск</button><button id="dynStep">+ этап</button><button id="dynReset">↺ Сброс</button><button id="dynCamera">Ракурс</button><select id="dynSpeed" aria-label="Скорость демонстрации"><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>
+   <small>Тяните для вращения · колесо для масштаба · ползунок для перемотки</small>
+  </div>
+ </div>
+</section>
+
 </main>
 <script>
 'use strict';
@@ -1386,6 +1442,104 @@ resize();applySpread(overviewSpread);home();showUI();
 function openLink(){if(location.hash==='#anatomy')changeLayout(true);else if(location.hash==='#functions'){if(deep&&anatomy)changeLayout(false);else switchAtlas(true)}else if(location.hash==='#overview')switchAtlas(false)}
 window.addEventListener('hashchange',openLink);
 openLink();if(!matchMedia('(prefers-reduced-motion: reduce)').matches){opts.spin=true;state('spin',true);dirty=true}requestAnimationFrame(animate)
+;
+/* DYNAMICS LAB — independent state and renderer, no edits to the atlas network. */
+(()=>{
+ const lab=$('dynLab'),cv=$('dynCanvas'),dc=cv.getContext('2d'),colors={neuron:'#68cbf5',pulse:'#e8ffff',astro:'#72f5b0',oligo:'#f7c66c',micro:'#d6a0ff'};
+ const lessons=[
+ {title:'Нервный импульс',color:colors.neuron,desc:'Импульс идёт по аксону A. В химическом синапсе он запускает высвобождение медиатора; после паузы возможна активация B, затем C.',caution:'Электрический потенциал не перескакивает через химическую щель. Время условно замедлено.',source:'https://www.ncbi.nlm.nih.gov/books/NBK11009/',phases:['Импульс в аксоне','Передача через синапс','Ответ следующего нейрона']},
+ {title:'Кальциевая сигнализация',color:colors.astro,desc:'У контакта астроцита с синапсом появляется зелёное свечение Ca²⁺. Оно распространяется по части его отростков медленнее условного нервного сигнала.',caution:'Кальциевые события разнообразны: локальные и распространяющиеся, быстрые и медленные. Это пример, не универсальная реакция на каждый импульс.',source:'https://doi.org/10.1038/s41583-020-0361-8',phases:['Активность синапса','Локальный сигнал Ca²⁺','Распространение и затухание']},
+ {title:'Формирование памяти',color:'#94edb5',desc:'Повторная согласованная активность A и B условно усиливает их синапс. Размер зоны контакта, число символических рецепторов и яркость ответа B растут.',caution:'Один из механизмов пластичности (аналог долговременного усиления). Память не равна одному синапсу и не записывается только в глии.',source:'https://www.nature.com/articles/s41386-024-01979-z',phases:['Исходный контакт','Повторная активность','Усиленная передача']},
+ {title:'Обучение · миелин',color:colors.oligo,desc:'На том же аксоне постепенно увеличиваются золотые миелиновые сегменты, сформированные отростками олигодендроцита. Условный сигнал проходит путь за меньшее время.',caution:'Адаптивная миелинизация — медленный процесс, сжатый здесь до секунд. Не любой аксон миелинизируется при обучении.',source:'https://pubmed.ncbi.nlm.nih.gov/25324381/',phases:['Начальные оболочки','Перестройка миелина','Изменённое проведение']},
+ {title:'Забывание · ослабление',color:'#85b2d8',desc:'Связь A → B постепенно становится менее эффективной. Импульс по аксону сохраняется, сам синапс тоже, но ответ B становится слабее.',caution:'Ослабление контактов — один из возможных механизмов забывания. Забывание бывает связано также с интерференцией и извлечением информации.',source:'https://pubmed.ncbi.nlm.nih.gov/28772119/',phases:['Сильный контакт','Ослабление передачи','Контакт остаётся']},
+ {title:'Синаптический прунинг',color:colors.micro,desc:'Фиолетовый отросток микроглии приближается к отмеченному контакту B → C. Условный фрагмент контакта поглощается, терминаль отступает; передача к C прекращается.',caution:'Это пример микроглиального удаления контакта, хорошо изученного при развитии мозга. Не всякое забывание вызывает прунинг; не удаляется весь нейрон.',source:'https://pmc.ncbi.nlm.nih.gov/articles/PMC3528177/',phases:['Маркировка контакта','Контакт с микроглией','Удаление избранного контакта']}
+ ];
+ let lesson=0,progress=0,playing=false,opened=false,last=0,angle=-.16,pitch=.12,zoom=1, W=0,H=0,S=1,pointer=null,prior=null;
+ const A=[-218,-24,0],B=[47,-24,8],C=[220,112,-25],ast=[-38,-125,30],oli=[-140,75,-14],mic=[102,132,35];
+ const ax1=[[-194,-24,0],[-132,-55,-16],[-65,-28,6],[-20,-23,10]];
+ const ax2=[[69,-14,8],[110,7,-14],[137,76,15],[166,94,-12]];
+ const syn1=[-20,-23,10],post1=[-7,-23,10],syn2=[166,94,-12],post2=[178,100,-16];
+ const lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t), plus=(a,b)=>a.map((v,i)=>v+b[i]),cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+ const cb=(p,t)=>bezier(...p,t);
+ function project(p){let c=Math.cos(angle),s=Math.sin(angle),cp=Math.cos(pitch),sp=Math.sin(pitch),x=c*p[0]-s*p[2],z=s*p[0]+c*p[2],y=cp*p[1]-sp*z,zz=sp*p[1]+cp*z,k=S*820/(820-zz);return [W*.5+x*k,H*.45+y*k,k]}
+ function path3(points,color,width=1,alpha=1){dc.save();dc.globalAlpha=alpha;dc.strokeStyle=color;dc.lineWidth=width;dc.lineCap='round';dc.lineJoin='round';dc.beginPath();points.forEach((v,i)=>{let p=project(v);if(i)dc.lineTo(p[0],p[1]);else dc.moveTo(p[0],p[1])});dc.stroke();dc.restore()}
+ function curve3(pts,color,width=1,alpha=1,start=0,end=1){path3(Array.from({length:35},(_,i)=>cb(pts,start+(end-start)*i/34)),color,width,alpha)}
+ function dot(p,r,color,alpha=1,halo=false){let q=project(p);dc.save();dc.globalAlpha=alpha;dc.fillStyle=color;if(halo){dc.shadowColor=color;dc.shadowBlur=r*2.7}dc.beginPath();dc.arc(q[0],q[1],Math.max(.7,r*q[2]),0,TAU);dc.fill();dc.restore()}
+ function label(p,t,color,dy){let q=project(p);dc.save();dc.font='600 '+cl(W/64,11,15)+'px Segoe UI, sans-serif';dc.textAlign='center';dc.fillStyle=color;dc.shadowColor='#030812';dc.shadowBlur=6;dc.fillText(t,q[0],q[1]+dy);dc.restore()}
+ function neuron(pos,activity,color=colors.neuron){
+  for(let i=0;i<5;i++){let a=Math.PI*.62+i*Math.PI*.21,point=plus(pos,[Math.cos(a)*47,Math.sin(a)*44,(i-2)*9]),mid=lerp(pos,point,.6);path3([pos,mid,point],color,cl(S*2.1,1,3),.65);for(let z of [-1,1])path3([point,plus(point,[Math.cos(a+z*.55)*20,Math.sin(a+z*.55)*21,z*12])],color,cl(S,1,2),.55)}
+  dot(pos,23,color,.9,true);dot(pos,16,'#194464',1);dot(pos,8,'#b3edff',.8+activity*.2);if(activity>.02)dot(pos,23,'#ddffff',activity*.5,true)
+ }
+ function branch(from,to,col,alpha=.75,width=1.5){let m=plus(lerp(from,to,.5),[0,-6,9]);path3([from,m,to],col,width,alpha)}
+ function gliaCell(pos,col,phase,active){
+  let alpha=active?1:.42;for(let i=0;i<6;i++){let a=i*TAU/6+phase,mid=plus(pos,[Math.cos(a)*26,Math.sin(a)*26,Math.sin(a*2)*8]),end=plus(mid,[Math.cos(a)*14,Math.sin(a)*14,6]);path3([pos,mid,end],col,cl(S*1.5,.9,2.4),alpha);for(let z of [-1,1])path3([end,plus(end,[Math.cos(a+z*.8)*11,Math.sin(a+z*.8)*11,z*5])],col,1,alpha*.8)}
+  dot(pos,10,col,alpha,true);dot(pos,4,'#eafff4',alpha)
+ }
+ let oldStage='';
+ function phaseData(){let p=progress,stage=lesson===0?(p<.34?0:p<.46?1:2):(p<.28?0:p<.7?1:2);let w=lesson===2?.28+.67*p:lesson===4?.94-.72*p:.68,m=lesson===3?.18+.8*p:.25,pruned=lesson===5?cl((p-.64)/.36,0,1):0;return {p,stage,w,m,pruned}}
+ function paint(){
+  if(!opened||!W||!H)return;dc.clearRect(0,0,W,H);S=Math.min(W/610,Math.max(90,H-185)/390)*zoom;
+  let {p,stage,w,m,pruned}=phaseData(),cycle=lesson===0?p:(p*(lesson===2||lesson===4?4:3))%1,run=lesson===3?.46-.23*m:.34;
+  let signal=cl(cycle/run,0,1),release=cycle>=run&&cycle<run+.12,bAct=cycle>=run+.12&&cycle<run+.3?w:0,cAct=cycle>=run+.42&&cycle<run+.58?(1-pruned)*w*.9:0;
+  let end2=1-pruned*.16,bEnd=cb(ax2,end2);let width=cl(S*2,1.3,3.8);
+  neuron(A,cycle<.09?1:0);neuron(B,bAct);neuron(C,cAct);
+  curve3(ax1,'#5097c1',width,.9);curve3(ax2,'#5097c1',width,.78,0,end2);
+  path3([post1,[-5,-20,11],B],'#6badd6',width,.8);path3([post2,[195,106,-19],C],'#6badd6',width,.7);
+  // Individual pre/postsynaptic dots, with a visible gap. Strength via size and number of illustrative receptors.
+  dot(syn1,2.4+3.2*w,'#78bbf0',.95);dot(post1,2.2+3*w,'#a8defa',.9);
+  for(let i=0;i<Math.round(2+5*w);i++)dot(plus(post1,[3, (i-3)*2.6,2]),1.25,'#efffff',.9);
+  if(pruned<.99){dot(lerp(syn2,bEnd,pruned),6*(1-pruned),'#78bbf0',1-pruned);dot(post2,4*(1-pruned)+1,'#a8defa',1-pruned)}
+  if(cycle<run)dot(cb(ax1,signal),3.7,colors.pulse,1,true);
+  if(release){for(let i=0;i<4;i++){let t=cl((cycle-run)*8.3+i*.10,0,1);dot(plus(lerp(syn1,post1,t),[0,Math.sin(i*2.1)*2.5,0]),1.4,'#f9d79c',.95)}}
+  if(cycle>run+.18&&cycle<run+.42)dot(cb(ax2,cl((cycle-run-.18)/.24,0,end2)),3.2,colors.pulse,.4+.5*w,true);
+  // Astrocytic branch terminates near the contact, not within the synaptic cleft.
+  let ac=[ast,[-32,-84,26],[-23,-48,19],[-21,-28,14]];
+  gliaCell(ast,colors.astro,1,lesson===1||lesson===2);curve3(ac,colors.astro,cl(S*1.5,1,2.2),.75);
+  branch(ast,[-75,-40,26],colors.astro,.38);
+  if(lesson===1){let ca=(p*2.1-.22)%1;if(ca>=0&&p>.1){let t=1-cl(ca,0,1);dot(cb(ac,t),7,colors.astro,.8,true);if(ca>.65)dot(ast,13,colors.astro,cl((1-ca)*2,0,.8),true)}}
+  // Myelin: short sleeves on the existing axon, not independent gold bars.
+  let spans=[.16,.39,.62];
+  for(let t of spans){let end=t+.042+.077*m;curve3(ax1,'#835a33',cl(S*9,3,11),.88,t,end);curve3(ax1,colors.oligo,cl(S*6,2,8),.9,t,end);curve3(ax1,'#fff0bd',cl(S*1.6,1,2.7),.76,t,end);branch(oli,cb(ax1,(t+end)*.5),colors.oligo,lesson===3?.9:.38,cl(S,1,2))}
+  dot(oli,9,colors.oligo,lesson===3?1:.65,true);dot(oli,3.5,'#fff7dd',.8);
+  // Repaint impulse on myelin for readability.
+  if(cycle<run)dot(cb(ax1,signal),3.7,colors.pulse,1,true);
+  gliaCell(mic,colors.micro,2.4,lesson===5);
+  if(lesson===5){let extend=cl((p-.22)/.42,0,1),tip=lerp(plus(mic,[25,-19,-4]),syn2,extend);
+   branch(mic,tip,colors.micro,.95,cl(S*2,1.5,3));dot(tip,4,colors.micro,1,true);
+   if(p<.65){let q=project(syn2);dc.save();dc.strokeStyle=colors.micro;dc.setLineDash([3,3]);dc.lineWidth=2;dc.beginPath();dc.arc(q[0],q[1],12*q[2],0,TAU);dc.stroke();dc.restore()}
+   else if(pruned<.99){let fragment=lerp(syn2,mic,pruned);dot(fragment,4*(1-pruned)+1,colors.micro,.9,true)}
+  }else{let t=plus(mic,[28+5*Math.sin(p*15),-24,9]);branch(mic,t,colors.micro,.45)}
+  label(A,'Нейрон A',colors.neuron,36);label(B,'Нейрон B',colors.neuron,37);label(C,'Нейрон C',colors.neuron,36);
+  label(ast,'Астроцит',colors.astro,-33);label(oli,'Олигодендроцит',colors.oligo,43);label(mic,'Микроглия',colors.micro,42);
+  label(syn1,'A → B','#e2f1ff',-22);label(syn2,pruned>.98?'Контакт удалён':'B → C',pruned>.98?colors.micro:'#e2f1ff',-20);
+  let metric=lesson===2||lesson===4?'Условная эффективность A → B: '+Math.round(w*100)+'%':lesson===3?'Миелин: '+(p<.28?'начальные сегменты':p<.7?'перестройка':'увеличенные сегменты'):lesson===5?'Контакт B → C: '+(pruned>.98?'удалён':p>.64?'удаляется':'сохраняется'):lesson===1?'Голубой — импульс · зелёный — Ca²⁺':'Голубой — импульс · жёлтый — медиатор';
+  let text=lessons[lesson].phases[stage]+'|'+metric;
+  if(text!==oldStage){$('dynStageLabel').textContent=lessons[lesson].phases[stage];$('dynMetric').textContent=metric;oldStage=text}
+ }
+ function size(){let r=cv.getBoundingClientRect();W=r.width;H=r.height;let d=Math.min(devicePixelRatio||1,2);cv.width=Math.max(1,W*d);cv.height=Math.max(1,H*d);dc.setTransform(d,0,0,d,0,0);paint()}
+ function refresh(){let l=lessons[lesson];$('dynCaseTitle').textContent=l.title;$('dynDescription').textContent=l.desc;$('dynCaution').textContent=l.caution;$('dynSource').href=l.source;for(let [i,b] of [...$('dynCases').children].entries())b.setAttribute('aria-pressed',String(i===lesson));$('dynScrub').value=String(Math.round(progress*1000));$('dynProgress').textContent=Math.round(progress*100)+'%';$('dynPlay').textContent=playing?'Ⅱ Пауза':progress>=1?'↻ Сначала':'▶ Пуск';paint()}
+ function choose(i){lesson=i;progress=0;playing=false;oldStage='';refresh()}
+ function open(){if(opened)return;opened=true;prior={spin:opts.spin,pulse:opts.pulse};opts.spin=false;opts.pulse=false;state('spin',false);state('pulse',false);stopMemoryTimer();dirty=true;lab.hidden=false;$('dynamicsOpen').setAttribute('aria-pressed','true');choose(lesson);size()}
+ function close(){if(!opened)return;opened=false;playing=false;lab.hidden=true;$('dynamicsOpen').setAttribute('aria-pressed','false');if(prior){opts.spin=prior.spin;opts.pulse=prior.pulse;state('spin',opts.spin);state('pulse',opts.pulse);dirty=true}}
+ lessons.forEach((l,i)=>{let b=document.createElement('button');b.style.setProperty('--case',l.color);b.innerHTML='<i style="--c:'+l.color+'"></i>'+l.title;b.onclick=()=>choose(i);$('dynCases').append(b)});
+ $('dynamicsOpen').onclick=()=>opened?close():open();$('dynClose').onclick=close;
+ for(let id of ['overview','functional','memoryMode']){let priorClick=$(id).onclick;$(id).onclick=e=>{close();priorClick?.(e)}}
+ $('dynPlay').onclick=()=>{if(progress>=1)progress=0;playing=!playing;refresh()};
+ $('dynReset').onclick=()=>choose(lesson);
+ $('dynStep').onclick=()=>{playing=false;let a=lesson===0?.34:.28,b=lesson===0?.46:.7;progress=progress<a?a:progress<b?b:progress<1?1:0;refresh()};
+ $('dynScrub').oninput=e=>{playing=false;progress=Number(e.target.value)/1000;refresh()};
+ $('dynCamera').onclick=()=>{angle=-.16;pitch=.12;zoom=1;paint()};
+ cv.onpointerdown=e=>{pointer={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)};
+ cv.onpointermove=e=>{if(!pointer)return;angle+=(e.clientX-pointer.x)*.008;pitch=cl(pitch+(e.clientY-pointer.y)*.007,-1.25,1.25);pointer={x:e.clientX,y:e.clientY};paint()};
+ cv.onpointerup=cv.onpointercancel=()=>{pointer=null};
+ cv.onwheel=e=>{e.preventDefault();zoom=cl(zoom*Math.exp(-e.deltaY*.001),.55,3);paint()};
+ window.addEventListener('resize',()=>{if(opened)size()});
+ window.addEventListener('keydown',e=>{if(opened&&e.key==='Escape'){e.stopImmediatePropagation();close()}},true);
+ function frame(t){let dt=Math.min(.05,(t-(last||t))/1000);last=t;if(opened&&playing){progress=Math.min(1,progress+dt*Number($('dynSpeed').value)/12);if(progress>=1)playing=false;refresh()}requestAnimationFrame(frame)}
+ requestAnimationFrame(frame)
+})();
+
 </script></body></html>
+
 
 
