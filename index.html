@@ -396,6 +396,7 @@ header .stats{gap:16px}
 <div id="entries"></div>
 <div id="memoryPanel" hidden>
 <h2>Как работает память</h2>
+<button id="learnOpen">Переобучение эмоциональной реакции ↗</button>
 <div class="memoryChoices" id="memoryChoices"></div>
 <div class="memoryStep"><div id="memoryCounter"></div><h3 id="memoryTitle"></h3><p id="memoryText"></p></div>
 <div id="memoryDots" class="memoryDots" aria-label="Этапы сценария"></div>
@@ -436,6 +437,65 @@ header .stats{gap:16px}
  </div>
 </section>
 
+<style>
+#memoryPanel #learnOpen{background:#75edd715;border-color:#75edd754;color:#91f6df;flex:none}
+#learn{width:100%;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;padding:0;background:radial-gradient(ellipse at 34% 43%,#18383b,#0b1922 62%,#09131d);color:#eaf6ff;overflow:auto}
+#learn[open]{display:flex;flex-direction:column}
+#learn .lr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#learn .lh,#learn .lf{padding:14px 2vw;background:#09131ed9;justify-content:space-between;border-block:1px solid #ffffff17}
+#learn .lh strong{font-size:clamp(16px,1.4vw,24px)}
+#learn button{border:1px solid #bedaff29;background:#172534;white-space:normal;line-height:1.2;padding:7px 12px}
+#learn button:hover{border-color:#9df4df}
+#learn button[aria-pressed=true],#learnPlay{background:#214644;color:#99ffe9;border-color:#75edd780}
+#learn #learnStress[aria-pressed=true]{background:#57362c;color:#ffd299;border-color:#ffb561}
+#learn .lb{flex:1;display:grid;grid-template-columns:1fr clamp(330px,28vw,460px);min-height:410px}
+#learn .ls{display:flex;flex-direction:column;min-width:0;padding:14px 1vw}
+#learn .ls .lr{justify-content:center;gap:16px;font-size:14px}
+#learn .lv{flex:1;position:relative}
+#learn svg{position:absolute;width:100%;height:100%;inset:0;overflow:visible}
+#learn svg text{font:500 18px system-ui;paint-order:stroke;stroke:#0e2029;stroke-width:6px;stroke-linejoin:round;text-anchor:middle}
+#learn .lc{padding:20px;overflow:auto;background:#0d1926c9;border-left:1px solid #ffffff1a;scrollbar-width:thin}
+#learn .lc button{flex:1;padding-inline:5px;font-size:13px}
+#learn h2{font-size:22px;margin:6px 0}
+#learn p{font-size:15px;line-height:1.48;color:#cadae9;margin:6px 0 15px}
+#learn small,#learn details{display:block;color:#a6bdcf;line-height:1.45;font-size:13px}
+#learn summary{cursor:pointer;margin-top:8px}
+#learn a,#learn b{color:#86efdb}
+#learn .ln{padding:12px;border-left:3px solid #74ebd7;background:#74ebd70c;border-radius:0 10px 10px 0;margin:14px 0;font-size:15px;line-height:1.45}
+#learn .lf{display:grid;grid-template-columns:auto 1fr;gap:18px}
+#learn input{width:100%;margin:0;height:22px;accent-color:#77efd9}
+#learnTicks{display:flex;justify-content:space-between}
+#learn #learnTicks button{padding:0;border:0;background:none;font-size:13px;min-height:23px}
+#learn #learnTicks button[aria-pressed=true]{font-weight:bold;text-decoration:underline;text-underline-offset:4px}
+#learn .lflash{animation:lflash 1.4s ease-out forwards}
+@keyframes lflash{from{opacity:1;stroke-width:10}to{opacity:.15;stroke-width:2}}
+@media(max-width:900px){#learn .lb{display:block;flex:none}#learn .lv{height:56vw}#learn .lf{display:block}#learn .lh strong{order:-1;width:100%}#learn .ls .lr{gap:7px;font-size:12px}#learn #learnTicks button{font-size:10px}#learn button{font-size:12px;padding:5px 8px}}
+@media(prefers-reduced-motion:reduce){#learn .lflash{animation:none}}
+</style>
+<dialog id="learn" aria-label="Переобучение эмоциональной реакции">
+<div class="lh lr"><button id="learnBack">← Память</button><strong>Переобучение эмоциональной реакции</strong>
+<div class="lr" id="learnLevels"><button>Мозг</button><button>Нейронная сеть</button><button>Внутри нейрона</button></div></div>
+<div class="lb">
+<div class="ls"><div class="lr" id="learnLegend"></div>
+<div class="lv"><svg id="learnScene" viewBox="0 0 900 500" role="img"></svg></div>
+<div class="lr"><button id="learnAgain">＋ Повторить безопасный опыт</button><button id="learnStress">Стресс</button><span id="learnCount"></span></div></div>
+<div class="lc">
+<div class="lr" id="learnModes"><button>Угасание</button><button>Реконсолидация</button></div>
+<p id="learnModeText" style="font-size:13px;margin:10px 0 18px"></p>
+<div aria-live="polite"><b id="learnTime"></b><h2 id="learnTitle"></h2><p id="learnStory"></p></div>
+<div class="ln" id="learnFocus"></div>
+<p id="learnOutcome"></p>
+<small>Учебная аналогия. Время нелинейно, процессы перекрываются. Яркость условна. По этой схеме нельзя предсказать результат терапии.</small>
+<details><summary>Что изучали в экспериментах</summary>
+Клеточные механизмы изучали преимущественно у животных. Для примера с критикой показана гипотетическая последовательность.
+<br><a target="_blank" rel="noopener" href="https://www.nature.com/articles/s41593-019-0361-z">Ансамбли страха и угасания у мышей</a>
+<br><a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2844762/">Рост шипиков при моторном обучении</a>
+<br><a target="_blank" rel="noopener" href="https://www.sciencedirect.com/science/article/pii/S1074742714000239">Стресс и угасание у людей</a>
+<br><a target="_blank" rel="noopener" href="https://www.nature.com/articles/s41598-022-06119-5">Ограничения реконсолидации</a></details>
+</div></div>
+<div class="lf"><div class="lr"><button id="learnPlay">▶ Пуск</button><button id="learnReset">↺ Сброс</button></div>
+<div><input aria-label="Время после замечания" id="learnRange" type="range" min="0" max="7" step="1"><div id="learnTicks"></div></div></div>
+</dialog>
 <dialog id="ultra" aria-label="Внутри нейрона">
 <div class="uHead"><button id="uBack">← Строение</button><strong>Внутри нейрона</strong><div id="uTabs"></div></div>
 <div class="uScene"><canvas id="uCanvas" aria-label="Модель в разрезе. Потяните для поворота"></canvas>
@@ -2097,7 +2157,7 @@ function render(){
  }
  drawMemoryRoutes();if(splitView())drawSplitRoutes();else drawTaskRoutes();drawTissue();drawLabels()
 }
-function animate(t){if($('ultra').open){requestAnimationFrame(animate);return}
+function animate(t){if($('ultra').open||$('learn').open){requestAnimationFrame(animate);return}
  let dt=Math.min(.05,(t-(motion||t))/1000);motion=t;
  if(opts.spin){$('hoverbox').hidden=true;yaw+=dt*.23;dirty=true}
  if(keys.size){for(let k of keys){let step=dt*240;if(k==='w'||k==='s')zoomBy(Math.exp(dt*(k==='w'?1:-1)));else if(k==='a'||k==='d')panX+=k==='a'?step:-step;else panY+=k==='e'?step:-step}dirty=true}
@@ -2219,7 +2279,7 @@ canvas.onpointermove=e=>{
 };
 canvas.onpointerup=e=>{fingers.delete(e.pointerId);if(!moved&&e.button===0)activate(pick(e.clientX,e.clientY))};
 canvas.onpointercancel=e=>{fingers.delete(e.pointerId);moved=true};
-window.onkeydown=e=>{if($('ultra').open)return;if(profilesActive&&!deep){if(e.key==='Escape')leaveProfiles();return}if(e.target.tagName==='INPUT'&&e.target.type==='search'){if(e.key==='Escape')e.target.blur();return}if($('screenNotice').open)return;if($('guide').open||$('gliaGuide').open)return;if(e.key==='Escape'){if(!$('choose').hidden)$('choose').hidden=true;else back()}if(e.code==='Home')home();if(/^Key[WASDQE]$/.test(e.code))keys.add(e.code.slice(3).toLowerCase())};
+window.onkeydown=e=>{if($('ultra').open||$('learn').open)return;if(profilesActive&&!deep){if(e.key==='Escape')leaveProfiles();return}if(e.target.tagName==='INPUT'&&e.target.type==='search'){if(e.key==='Escape')e.target.blur();return}if($('screenNotice').open)return;if($('guide').open||$('gliaGuide').open)return;if(e.key==='Escape'){if(!$('choose').hidden)$('choose').hidden=true;else back()}if(e.code==='Home')home();if(/^Key[WASDQE]$/.test(e.code))keys.add(e.code.slice(3).toLowerCase())};
 window.onkeyup=e=>keys.delete(e.code.slice(3).toLowerCase());window.onblur=()=>keys.clear();window.onresize=resize;
 resize();applySpread(overviewSpread);home();showUI();
 function openLink(){const route=location.hash;if(route==='#adhd'){openProfiles();return}if(profilesActive)leaveProfiles();if(route==='#anatomy')changeLayout(true);else if(route==='#functions'){if(deep&&anatomy)changeLayout(false);else switchAtlas(true)}else if(route==='#overview')switchAtlas(false)}
@@ -2571,6 +2631,117 @@ cv.onpointerup=e=>{if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<5){
 }drag=null};cv.onpointercancel=()=>drag=null;
 window.addEventListener('resize',()=>{if(dlg.open)draw()});
 dlg.openCell=()=>{keys.clear();dlg.showModal();scene(3)}
+})();
+;(()=>{
+const el=k=>$('learn'+k),dlg=el(''),svg=el('Scene'),amber='#ffba65',mint='#65efd2',violet='#c6a3ff',white='#eaf6ff';
+const steps=[
+['мс','Знакомая интонация','«В отчёте ошибка». По знакомому тону человек ожидает, что сейчас его унизят.','Миндалина участвует в оценке угрозы, гиппокамп помогает распознать контекст.','Знакомый сигнал легче запускает привычный ансамбль. Двухцветные клетки могут участвовать в обеих реакциях.','В выбранном контакте глутамат активирует рецепторы. Показан один возбуждающий синапс.'],
+['секунды','Ошибка предсказания','«Давай вместе исправим». Вместо ожидаемого унижения человек получает помощь. Вспышка отмечает расхождение с прогнозом.','Для обучения важны и значение события, и обстановка, в которой оно произошло.','Часть клеток активна при обоих исходах. Неожиданный ответ может изменить связи между ними.','При достаточной деполяризации через активные NMDA-рецепторы входит Ca²⁺. Он запускает внутриклеточные сигналы.'],
+['минуты','Меняется ответ синапса','Человек остаётся в разговоре и уточняет, что исправить. Появляется другой способ реагировать.','Префронтальные области участвуют в оценке нового исхода, гиппокамп связывает его с контекстом.','Некоторые контакты начинают эффективнее передавать сигнал. Толщина линии обозначает силу связи.','Ca²⁺ может активировать CaMKII. При потенциации в синапсе может стать больше AMPA-рецепторов.'],
+['часы','Закрепление опыта','Разговор закончился. Клеточные процессы, запущенные во время обучения, могут продолжаться.','Сети, участвовавшие в событии, могут повторно активироваться.','Изменения силы контактов могут стабилизироваться или ослабнуть.','Сигналы достигают ядра, меняется активность генов. Транскрипция может начаться уже в первые минуты.'],
+['сутки','Что сохранится?','На следующий день человек вспоминает, что замечание закончилось совместной работой.','Извлечение зависит от ситуации. В другом месте привычное ожидание может вернуться.','Сохранение изменений в части синапсов помогает снова вызвать выученную реакцию.','Синтез белков помогает стабилизировать изменения. Он может начаться намного раньше, в том числе прямо в дендрите.'],
+['недели','Практика','При следующем замечании можно снова проверить ожидание. Добавь повторы и сравни реакцию со стрессом и без него.','Похожий опыт в разных условиях может помочь перенести обучение за пределы одной ситуации.','Повторная совместная активность может укрепить часть контактов.','При обучении могут появляться шипики. Часть исчезает, часть сохраняется. Рост возможен уже в первые часы.'],
+['месяцы','Другой контекст','Замечание делает новый коллега. Будет ли доступен опыт безопасного разговора?','Гиппокамп помогает различить обстоятельства. Значение сигнала зависит от того, кто и где его подал.','Доступность реакции и сохранность связей могут меняться независимо.','На дендрите остаётся часть новых шипиков. По их числу нельзя прочитать содержание воспоминания.'],
+['годы','Повторная встреча','Знакомая интонация звучит спустя годы. Включи стресс и посмотри, как может измениться ответ при тех же связях.','При стрессе может быть труднее извлечь память о безопасности.','Даже после долгого перерыва старая реакция может проявиться снова.','Повторная активация может вновь изменить контакт. Состав белков обновляется и в устойчивом синапсе.']
+];
+let t=0,level=1,recon=0,stress=false,reps=0,timer=null,scene,old,safe,strength;
+const label=(x,y,s,c=white)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'">'+s+'</text>';
+const dot=(x,y,r,c,a=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" opacity="'+a+'"/>';
+const path=(d,c,w=2,f='none',a=1)=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="'+f+'" opacity="'+a+'" stroke-linecap="round" stroke-linejoin="round"/>';
+function wire(d,c,v,w=3){
+ scene+=path(d,c,w,'none',.13+.84*v);
+ if(v>.25&&!matchMedia('(prefers-reduced-motion: reduce)').matches)scene+='<circle r="4" fill="'+white+'" opacity="'+v+'"><animateMotion dur="'+(3-v*1.8)+'s" repeatCount="indefinite" path="'+d+'"/></circle>'
+}
+function node(x,y,c,v,r=15){
+ scene+=dot(x,y,r*3,c,.07*v)+dot(x,y,r*1.6,c,.16*v)+dot(x,y,r,c,.28+.72*v)+dot(x-2,y-2,r*.46,white,.24+.76*v)
+}
+function network(){
+ const pts=[[90,250],[250,250],[398,112],[562,90],[705,142],[398,382],[562,410],[705,358],[560,250]];
+ function link(i,j,col,v,w,bend=0){
+ let [x,y]=pts[i],[u,z]=pts[j];wire('M'+x+' '+y+' Q'+(x+u)/2+' '+((y+z)/2+bend)+' '+u+' '+z,col,v,w)}
+ link(0,1,white,1,3);
+ for(let k=0;k<2;k++){
+ let i=2+3*k,c=k?mint:amber,v=k?safe:old,w=k?1+5*strength:6;
+ link(1,i,c,v,w);link(i,i+1,c,v,w);link(i+1,i+2,c,v,w);link(i,i+2,c,v,w*.7,k?-95:95);link(1,i+1,c,v,w*.6,k?116:-116)
+ }
+ if(!recon){link(5,8,violet,safe,3);link(8,4,violet,safe,3);scene+=path('M675 144 l24 30',violet,5)+label(606,289,'Торможение',violet)}
+ pts.forEach(([x,y],i)=>{
+ if(i===8&&recon)return;
+ let v=i<2?1:i<5?old:safe,c=i===8?violet:i<2?'url(#both)':i<5?amber:mint;
+ for(let j=0;j<7;j++){
+ let a=j*.898+i,u=Math.cos(a),z=Math.sin(a);
+ scene+=path('M'+x+' '+y+' l'+u*34+' '+z*34+' l'+(u*15-z*9)+' '+(z*15+u*9)+' M'+(x+27*u)+' '+(y+27*z)+' l'+(u*13+z*13)+' '+(z*13-u*13),c,2.4,'none',.26+.65*v)}
+ node(x,y,c,v);
+ });
+ scene+=label(90,327,'Замечание')+label(250,181,'Общие клетки')+label(767,69,recon&&strength?'Обновление':'Ожидание угрозы',amber)+label(772,433,recon?'Новый исход':'Безопасность',mint);
+ if(recon&&strength)wire('M398 382 Q464 245 562 90',mint,safe,2+5*strength)
+}
+function brain(){
+ scene+=path('M134 286 C55 217 169 79 277 72 C362 5 565 28 629 87 C802 116 851 320 728 341 Q752 415 609 423 L542 401 L571 468 L511 468 L452 384 Q332 422 253 330 Q182 345 134 286Z','#71b9bc',2,'#20434a');
+ for(let i=0;i<8;i++)scene+=path('M'+(173+i*72)+' '+(180+Math.pow(i-3.5,2)*5)+' q-35 45 4 77 t-5 55 M'+(181+i*72)+' '+(159+Math.pow(i-3.5,2)*5)+' q34 -26 0 -62','#619497',7,'none',.35);
+ scene+=path('M314 211 C345 110 548 129 587 213 Q616 278 537 286','#87c5c6',20,'none',.49)+path('M475 324 Q574 332 594 269',mint,26,'none',.6);
+ wire('M216 227 Q306 188 397 320',violet,safe,5);wire('M545 303 Q477 249 397 320',amber,old,4);wire('M545 303 Q387 55 216 227',mint,safe,4);
+ node(216,227,mint,safe,24);node(397,320,amber,old,23);node(545,303,mint,.8,17);
+ scene+=label(204,157,'Префронтальная кора',mint)+label(204,184,'Оценка исхода')+label(369,393,'Миндалина',amber)+label(369,420,'Угроза')+label(657,345,'Гиппокамп',mint)+label(657,372,'Контекст')
+}
+function cell(){
+ const col=recon?amber:mint;
+ scene+=path('M170 8 L170 45 C77 92 86 158 145 158 H369 C432 158 413 85 334 45 L334 8',amber,3,'#513836')+label(252,33,'Аксон');
+ for(let i=0;i<10;i++){
+ let x=155+i%5*46,y=95+Math.floor(i/5)*39;
+ scene+=dot(x,y,17,amber,.42)+dot(x-5,y,4,amber)+dot(x+4,y-6,4,amber)+dot(x+4,y+5,4,amber)
+ }
+ scene+=path('M45 380 H194 Q228 378 218 307 C77 297 75 213 135 213 H377 C438 213 430 301 294 307 Q279 378 324 380 H563 Q653 211 793 322 L886 357 V457 L810 444 Q679 534 570 430 H45',col,3,'#184346');
+ for(let i=0;i<11;i++)scene+=dot(142+i*22,173+i%3*12,4,amber);
+ for(let i=0;i<2+Math.round(strength*5);i++)scene+=path('M'+(138+i*24)+' 202 l7 10 v15 m0 -15 l7 -10',mint,6);
+ scene+=path('M334 202 l7 10 v15 m0 -15 l7 -10',violet,7)+label(506,133,'Глутамат',amber)+path('M425 137 L357 184',amber,1)+label(505,201,'NMDA',violet)+path('M464 201 L354 213',violet,1)+label(61,248,'AMPA',mint)+path('M94 242 L144 221',mint,1);
+ if(t>0||reps){
+ wire('M341 227 Q330 267 255 269',violet,t<=2?1:.32);scene+=label(362,263,'Ca²⁺',violet)+label(232,270,'CaMKII',mint);
+ wire('M255 284 Q243 409 308 406 L622 406',mint,t<5?.89:.3);
+ }
+ scene+=dot(696,389,73,violet,.34)+dot(696,389,58,violet,.42)+label(696,395,'Ядро')+label(136,415,'Дендрит');
+ if(t>=3)scene+=label(709,266,'Транскрипция',violet)+path('M701 279 V319',violet,2);
+ if(t>=4){scene+=label(450,472,'Синтез белков',mint);for(let i=0;i<12;i++)scene+=dot(403+i*9,420+Math.sin(i)*6,4,amber)}
+ if(t>=5||reps){let n=(t===5?2:1)+Math.min(reps,2);for(let i=0;i<n;i++){let x=393+i*45;scene+=path('M'+x+' 380 v-38',col,11)+dot(x,336,17,col)}scene+=label(475,305,'Шипики',col)}
+}
+function draw(){
+ strength=Math.min(1,[0,.1,.25,.32,.38,.38,.34,.31][t]+.82*(1-Math.exp(-reps*.22)));
+ safe=strength*(stress?.43:1);
+ old=Math.max(.16,Math.min(1,1-(recon?.82:.94)*safe+(stress?.16:0)));
+ scene='<defs><linearGradient id="both"><stop offset="50%" stop-color="'+amber+'"/><stop offset="50%" stop-color="'+mint+'"/></linearGradient></defs>';
+ [brain,network,cell][level]();
+ if(t===1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)scene+='<circle class="lflash" cx="'+[397,250,255][level]+'" cy="'+[320,250,185][level]+'" r="60" fill="none" stroke="white"/>';
+ svg.innerHTML=scene;
+ const s=steps[t];
+ svg.setAttribute('aria-label',el('Levels').children[level].textContent+'. '+s[3+level]);
+ el('Legend').innerHTML=level===2?'<span style="color:'+mint+'">AMPA · рецепторы</span><span style="color:'+violet+'">NMDA · вход Ca²⁺</span>': '<span style="color:'+amber+'">● Угроза</span><span style="color:'+mint+'">● Безопасность</span><span style="color:'+violet+'">'+(recon?'Обновление следа':'⊣ Торможение')+'</span>';
+ el('Time').textContent=(t+1)+' / 8   ·   '+(t===0?'Миллисекунды':s[0]);
+ el('Title').textContent=s[1];el('Story').textContent=s[2];
+ el('Focus').textContent=(level===2?(recon?'Контакт исходной сети. ':'Контакт сети безопасности. '):'')+(level===1&&recon&&t>0?'Бирюзовая связь показывает возможное включение нового исхода в старую сеть. Это гипотеза.':s[3+level]);
+ el('ModeText').textContent=recon?'Гипотеза. Если воспоминание стало изменяемым, новый исход может обновить исходную ассоциацию.':'Новая ассоциация конкурирует со старой. Тормозный интернейрон может ограничить ответ угрозы.';
+ el('Outcome').textContent=(stress?'Стресс затрудняет доступ к опыту безопасности. ':'')+(safe>old?'Сейчас легче вспомнить спокойный ответ.':safe>.35?'Обе реакции доступны.':'Сейчас сильнее ожидание угрозы.')+(level===2?' Стресс здесь меняет извлечение на уровне сети.':'');
+ el('Count').textContent='Повторов: '+reps;el('Stress').textContent=stress?'Стресс включён':'Добавить стресс';
+ el('Stress').setAttribute('aria-pressed',stress);el('Range').value=t;el('Range').setAttribute('aria-valuetext',s[0]);
+ for(const [group,value] of [['Levels',level],['Modes',recon],['Ticks',t]])Array.from(el(group).children).forEach((b,i)=>b.setAttribute('aria-pressed',i===value));
+ el('Play').textContent=timer?'Ⅱ Пауза':t===7?'↻ Сначала':'▶ Пуск'
+}
+function stop(){clearInterval(timer);timer=null}
+function seek(i){stop();t=i;draw()}
+function reset(){stress=false;reps=0;seek(0)}
+steps.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>seek(i);el('Ticks').append(b)});
+Array.from(el('Levels').children).forEach((b,i)=>b.onclick=()=>{level=i;draw()});
+Array.from(el('Modes').children).forEach((b,i)=>b.onclick=()=>{recon=i;draw()});
+el('Range').oninput=e=>seek(+e.target.value);
+el('Play').onclick=()=>{if(timer)stop();else{if(t===7)t=0;timer=setInterval(()=>{if(++t===7)stop();draw()},5500)}draw()};
+el('Again').onclick=()=>{reps++;draw()};
+el('Stress').onclick=()=>{stress=!stress;draw()};
+el('Reset').onclick=reset;
+el('Back').onclick=()=>dlg.close();
+dlg.onclose=stop;
+function open(){if(dlg.open)return;keys.clear();stopMemoryTimer();memoryUI();dlg.showModal();draw()}
+el('Open').onclick=open;
+function viaLink(){if(location.hash==='#relearning'){if(memory<0&&w>=1100&&h>=680)beginMemory(0);open()}}
+window.addEventListener('hashchange',viaLink);viaLink()
 })();
 </script></body></html>
 
