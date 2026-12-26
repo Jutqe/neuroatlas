@@ -2664,7 +2664,7 @@ function network(){
  let i=2+3*k,c=k?mint:amber,v=k?safe:old,w=k?1+5*strength:6;
  link(1,i,c,v,w);link(i,i+1,c,v,w);link(i+1,i+2,c,v,w);link(i,i+2,c,v,w*.7,k?-95:95);link(1,i+1,c,v,w*.6,k?116:-116)
  }
- if(!recon){link(5,8,violet,safe,3);link(8,4,violet,safe,3);scene+=path('M675 144 l24 30',violet,5)+label(606,289,'Торможение',violet)}
+ if(!recon){link(5,8,violet,safe,3);link(8,4,violet,safe,3);scene+=path('M675 144 l24 30',violet,5)+label(676,277,'Торможение',violet)}
  pts.forEach(([x,y],i)=>{
  if(i===8&&recon)return;
  let v=i<2?1:i<5?old:safe,c=i===8?violet:i<2?'url(#both)':i<5?amber:mint;
@@ -2721,7 +2721,7 @@ function draw(){
  el('ModeText').textContent=recon?'Гипотеза. Если воспоминание стало изменяемым, новый исход может обновить исходную ассоциацию.':'Новая ассоциация конкурирует со старой. Тормозный интернейрон может ограничить ответ угрозы.';
  el('Outcome').textContent=(stress?'Стресс затрудняет доступ к опыту безопасности. ':'')+(safe>old?'Сейчас легче вспомнить спокойный ответ.':safe>.35?'Обе реакции доступны.':'Сейчас сильнее ожидание угрозы.')+(level===2?' Стресс здесь меняет извлечение на уровне сети.':'');
  el('Count').textContent='Повторов: '+reps;el('Stress').textContent=stress?'Стресс включён':'Добавить стресс';
- el('Stress').setAttribute('aria-pressed',stress);el('Range').value=t;el('Range').setAttribute('aria-valuetext',s[0]);
+ el('Stress').setAttribute('aria-pressed',stress);el('Range').value=t;el('Range').style.setProperty('--progress',t*100/7+'%');el('Range').setAttribute('aria-valuetext',s[0]);
  for(const [group,value] of [['Levels',level],['Modes',recon],['Ticks',t]])Array.from(el(group).children).forEach((b,i)=>b.setAttribute('aria-pressed',i===value));
  el('Play').textContent=timer?'Ⅱ Пауза':t===7?'↻ Сначала':'▶ Пуск'
 }
@@ -2737,8 +2737,8 @@ el('Again').onclick=()=>{reps++;draw()};
 el('Stress').onclick=()=>{stress=!stress;draw()};
 el('Reset').onclick=reset;
 el('Back').onclick=()=>dlg.close();
-dlg.onclose=stop;
-function open(){if(dlg.open)return;keys.clear();stopMemoryTimer();memoryUI();dlg.showModal();draw()}
+dlg.onclose=()=>{stop();if(location.hash==='#relearning')try{history.replaceState(null,'',deep?'#functions':'#overview')}catch{}};
+function open(){if(dlg.open)return;keys.clear();stopMemoryTimer();memoryUI();dlg.showModal();try{history.replaceState(null,'','#relearning')}catch{}draw()}
 el('Open').onclick=open;
 function viaLink(){if(location.hash==='#relearning'){if(memory<0&&w>=1100&&h>=680)beginMemory(0);open()}}
 window.addEventListener('hashchange',viaLink);viaLink()
