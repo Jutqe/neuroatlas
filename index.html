@@ -547,6 +547,12 @@ header .stats{gap:16px}
 #ml #mlTip{position:absolute;pointer-events:none;background:#07141eee;border:1px solid #ffffff35;border-radius:8px;padding:6px 10px;font-size:13px}
 #ml #mlResult{border-left:2px solid #73e5cd;padding-left:9px;color:#dbf7ee}
 @media(max-width:1000px){#ml[open]{display:flex;flex-direction:column}#ml .mb{display:contents}#ml .ms{height:65dvh;min-height:390px;flex:none}#ml .mp{order:3;overflow:visible}#ml .mh,#ml .mf{padding:8px;gap:6px}#ml .mf{display:flex;flex-direction:column-reverse;align-items:stretch}#ml .mh strong{font-size:16px;margin:0}#ml button,#ml .ml button{font-size:11px;padding:5px 6px}#ml .mt{inset:6px 6px auto}#ml .mc{font-size:12px;padding:4px 7px}#ml #mlMarks button{font-size:10px;padding:1px}#ml .ml{left:4px;right:4px}#ml .ml button{min-height:25px}#ml .mz{right:4px}}
+#ml #mlModel{border:1px solid #ffffff24;background:#071821df;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13px;color:#c6d9e3}
+#ml #mlModel b{display:block;color:#ffce81;font-size:15px;margin-bottom:4px}
+#ml #mlModel em{display:block;font-style:normal;color:#82f6c0;margin-top:5px}
+#ml #mlModes button:last-child[aria-pressed=true]{color:#a7ffcf;border-color:#65f0ae;background:#134534}
+#ml .mp{padding-top:12px}
+#ml #mlTests button[aria-pressed=true]{color:#ffcb98;border-color:#ffbd66;background:#453122}
 </style>
 <dialog id="ml" aria-label="Лаборатория памяти">
 <div class="mh mr"><div class="mr"><button id="mlBack">← Память</button><strong>Лаборатория памяти</strong></div>
@@ -558,17 +564,17 @@ header .stats{gap:16px}
 <div class="mz"><button id="mlPlus" aria-label="Приблизить ткань">+</button><button id="mlMinus" aria-label="Отдалить ткань">−</button><button id="mlHome" aria-label="Общий вид">↺</button></div>
 <div id="mlTip" hidden></div><div class="mr ml" id="mlLayers"></div>
 </div>
-<div class="mp">
+<div class="mp"><div id="mlModel" aria-live="polite"></div>
 <div class="mk" id="mlStep"></div><h2 id="mlTitle"></h2>
 <p id="mlText"></p><p id="mlResult" aria-live="polite"></p>
 <div class="mr"><button id="mlAgain">＋ Повторить</button><button id="mlRecall">Только звук</button><button id="mlSleep">Сон</button></div>
 <div class="mi"><div class="mk">Под микроскопом</div><strong id="mlName"></strong><p id="mlDesc"></p>
 <div class="mr"><button id="mlPrev" aria-label="Предыдущая клетка">‹</button><button id="mlPick">Астроцит</button><button id="mlContact">Синапс</button><button id="mlFocus">В фокус</button><button id="mlNext" aria-label="Следующая клетка">›</button></div></div>
-<div class="mk">Вмешательства</div><div id="mlTests" class="mr" style="margin:8px 0"></div>
+<div class="mk">Вмешательства · отдельно от модели</div><div id="mlTests" class="mr" style="margin:8px 0"></div>
 <small id="mlNote"></small>
 <details><summary>Как читать модель и исследования</summary>
 Потяни ткань для поворота, колесо меняет масштаб. Выбери клетку или светлую точку контакта. Кнопки цветов скрывают слои без изменения опыта. Яркие точки бегут по аксонам, зелёные волны обозначают локальные сигналы Ca²⁺. Янтарные утолщения показывают миелин. Пурпурные отростки микроглии обследуют контакты.
-<p>Учебная модель разрежена. Время, число повторов и результат заданы для сравнения сценариев. Звуковой сигнал и треугольник служат примером. Опыты с клетками проводились преимущественно на мышах, в том числе при обучении страху. Здесь совмещены разные эксперименты. Хранение всего содержания памяти исключительно в глии не доказано.</p>
+<p>Учебная модель разрежена. Время, число повторов и результат заданы для сравнения сценариев. Звуковой сигнал и треугольник служат примером. Опыты с клетками проводились преимущественно на мышах, в том числе при обучении страху. Здесь совмещены разные эксперименты. В астроцитарной гипотезе зелёные кольца и обратная волна показывают придуманное для сравнения правило. Стойкий след не означает непрерывную кальциевую активность. Хранение всего содержания памяти исключительно в глии не доказано.</p>
 <a href="https://www.nature.com/articles/s41586-024-08170-w" target="_blank" rel="noopener">Астроциты и извлечение</a> ·
 <a href="https://www.nature.com/articles/s41586-025-09619-2" target="_blank" rel="noopener">След опыта</a> ·
 <a href="https://www.nature.com/articles/s41467-026-75009-5" target="_blank" rel="noopener">Устойчивость памяти</a> ·
@@ -2877,20 +2883,33 @@ for(let i=0;i<3;i++){
 }
 let stage=0,mode=1,reps=0,probe='',sleep=false,playing=false,paused=false,spin=false,audioOn=false,ac;
 let angle=-.23,tilt=.23,zoom=1,center=[0,0,0],selected=null,hover=null,drag=null,items=[],W,H,S,ca,sa,ct,st,clock=0,elapsed=0,last=0;
-const gl=()=>mode!==0,quiet=()=>mode===2&&flags[0],block=()=>mode===2&&flags[1],stress=()=>mode===2&&flags[2];
+const gl=()=>mode!==0,quiet=()=>gl()&&flags[0],block=()=>flags[1],stress=()=>flags[2];
 const removed=e=>e.prune&&stage>=6&&gl();
-function strength(){
- if(!stage)return 0;
- let v=[0,.18,.34,.55,.63,.77,.71,.64][stage]+Math.min(.24,reps*.08)+(sleep&&stage>=5?.08:0);
- if(stage>=4&&block())v*=stage>=6?.19:.54;
- if(stage>=4&&quiet())v*=.6;
- return Math.min(1,v)
+// Illustrative contributions, not measured probabilities. The timeline is scrubbable.
+function traces(){
+ if(!stage)return [0,0];
+ let practice=Math.min(.24,reps*.08)+(sleep&&stage>=5?.08:0);
+ let factor=stage>=4&&block()?(stage>=6?.19:.54):1;
+ let syn=Math.min(1,[0,.18,.34,.55,.63,.77,.71,.64][stage]+practice)*factor;
+ let astroTrace=Math.min(1,[0,0,.2,.44,.67,.81,.82,.79][stage]+practice)*factor;
+ if(!gl())return [syn,0];
+ if(mode===1)return [syn*(quiet()&&stage>=4?.62:1),quiet()?0:astroTrace];
+ return [syn*[1,1,1,.85,.48,.28,.09,.04][stage],quiet()?0:astroTrace]
 }
-function response(){return strength()*(stress()?.48:1)*(quiet()?.74:1)}
+function response(){
+ const [n,g]=traces();
+ const value=mode===0?n:mode===1?n*(quiet()?.74:.87+.22*g):Math.max(n,g);
+ return Math.min(1,value)*(stress()?.48:1)
+}
+let recallStart=0;
+const recalling=()=>!!probe||stage===7;
+const reverse=()=>gl()&&!quiet()&&(probe==='astro'||mode===2&&recalling()&&stage>=2);
+const phase=()=>Math.min(1,Math.max(0,(clock-recallStart)/2.4));
 function active(o){
  if(!stage||!o.group)return .08;
- if(probe==='astro')return o.group===3?.95:response();
+ if(reverse())return Math.max(.045,response()*clamp((phase()-.52)*2.1,0,1));
  if(probe==='tone'||stage===7)return o.group===1?1:response();
+ if(mode===2&&stage>=4)return .035;
  if(stage===5)return .22+.73*Math.pow(.5+.5*Math.cos(clock*3-o.p[0]*.006),2);
  return [0,1,.95,.76,.35,.5,.21,.33][stage]
 }
@@ -2917,10 +2936,11 @@ function render(){
  c.clearRect(0,0,W,H);c.lineCap='round';items=[];
  const nodes=new Set(),lines=new Set();
  if(focus){nodes.add(focus);for(let e of edges)if(tied(e,focus)&&!removed(e)){lines.add(e);[e.a,e.b,e.gl,e.ol,e.mic].forEach(a=>nodes.add(a))}}
- let pow=strength(),ev=edges.filter(e=>!removed(e));
+ let [pow,trace]=traces(),back=reverse(),stored=mode===2&&stage>=4,ev=edges.filter(e=>!removed(e));
  for(let e of ev){
  let hit=lines.has(e),a=active(e.a),lit=e.tag?Math.min(a,active(e.b)):stage&&e.a.k&&e.b.group?.44:.06;
  // Keep the resting scaffold visible without suggesting a stimulus.
+ if(stored&&!recalling())lit=.035;
  let alpha=focus?(hit?1:.055):!stage?.17:Math.min(1,.17+.86*lit+(stage>=6&&(e.ol||e.mic)?.48:0));
  let path=e.line.map(pt),p=path[3],foot=pt(e.foot),cl=color[e.a.k],eff=e.tag?pow:0;
  if(visible[e.a.k]){
@@ -2929,9 +2949,17 @@ function render(){
  }
  if(visible[e.b.k]){stroke(pt(e.b.p),foot,color[e.b.k],1.65,alpha*.65);stroke(foot,p,color[e.b.k],1+eff*1.7,alpha*.8)}
  if(gl()&&visible[2]){
- let g=pt(e.gl.p),twig=pt(e.twig),v=quiet()?0:stage>=2&&e.tag?.52+.43*Math.sin(clock*1.7+e.gl.id):0;
+ let g=pt(e.gl.p),twig=pt(e.twig),v=quiet()||stored?0:stage>=2&&e.tag?.52+.43*Math.sin(clock*1.7+e.gl.id):0;
  stroke(g,twig,color[2],1.45,alpha*(hit?.77:.26+v*.45));stroke(twig,p,color[2],.97,alpha*(hit?.9:.29+v*.6));
- if(v&&alpha>.1)pulse([p,twig,g],(clock*.24+e.id*.15)%1,color[2],alpha*.85,2.4)
+ if(mode===2&&e.tag&&e.gl.group&&!quiet()&&(!focus||hit)){
+ let glow=stage?trace:.13;
+ stroke(g,twig,color[2],2.6,.12+.66*glow);stroke(twig,p,color[2],2,.12+.72*glow);
+ }
+ if(back&&e.tag&&e.gl.group&&(!focus||hit)){
+ let t=phase();
+ if(t<.68)pulse([g,twig,p],t/.68,color[2],1,4);
+ else if(t<1&&visible[e.b.k])pulse([p,foot,pt(e.b.p)],(t-.68)/.32,color[0],1,3.8)
+ }else if(v&&alpha>.1&&!stored)pulse([p,twig,g],(clock*.24+e.id*.15)%1,color[2],alpha*.85,2.4)
  }
  if(e.ol&&gl()&&visible[3]){
  let x=mix(path[0],path[1],.38),y=mix(path[1],path[2],.8),b=path[1],col=color[3];
@@ -2945,22 +2973,30 @@ function render(){
  }
  if(visible[5]){
  let r=(hit?3:1.75)+eff*2.35;
- if(e.tag&&stage>=3){let base=mix(foot,p,.79);stroke(base,p,color[e.b.k],2.6+eff*1.6,alpha);disc(base[0],base[1],base[2]*(2+eff*2.7),color[e.b.k],alpha*.85)}
- spark(p,r,hit?'#fff5b0':e.tag&&stage?'#ffcd72':color[5],alpha*(hit?1:.48+lit*.46));
+ if(e.tag&&stage>=3&&eff>.12){let base=mix(foot,p,.79);stroke(base,p,color[e.b.k],2.6+eff*1.6,alpha);disc(base[0],base[1],base[2]*(2+eff*2.7),color[e.b.k],alpha*.85)}
+ spark(p,r,hit?'#fff5b0':e.tag&&stage&&(!stored||recalling())?'#ffcd72':color[5],hit?1:Math.max(alpha*(.48+lit*.46),!focus&&e.tag&&stage>=3?pow*.9:0));
  items.push([e,p,Math.max(5,p[2]*r+2)])
  }
  }
  let bodies=cells.filter(o=>visible[o.k]&&(gl()||o.k<2)).map(o=>[o,pt(o.p)]).sort((a,b)=>a[1][3]-b[1][3]);
  for(let [o,p] of bodies){
- const [x,y,k,z]=p, col=color[o.k],v=o.k===2?(quiet()?0:stage>=2&&o.group?.63+.3*Math.sin(clock*1.7+o.id):.04):active(o);
+ const [x,y,k,z]=p, col=color[o.k],v=o.k===2?(quiet()?0:mode===2&&o.group?(back?1:stage?trace:.18):stage>=2&&o.group?.63+.3*Math.sin(clock*1.7+o.id):.04):active(o);
  let signal=o.k===1&&o.links.some(e=>e.a===o&&e.b.group)?.52:o.k>=3&&stage>=6?.8:v;
+ if(stored&&o.k<2)signal=v;
  let alpha=focus?(o===focus?1:nodes.has(o)?.79:.11):!stage?.31:Math.min(1,.26+z*.00033+.85*signal);
+ if(mode===2&&o.k===2&&o.group&&!quiet()&&(!focus||nodes.has(o))){
+ alpha=stage?Math.min(1,.52+trace):.49;
+ let rr=k*23;
+ for(let ring=0;ring<2;ring++){
+ c.globalAlpha=stage?.48+.48*trace:.46;c.beginPath();c.arc(x,y,rr+ring*5,0,tau);c.strokeStyle=color[2];c.lineWidth=ring?1:2;c.stroke()
+ }
+ }
  for(let [a,b,r] of o.arms)stroke(pt(a),pt(b),col,r,alpha*(.54+.4*v));
  let r=k*[10,9,13,8,7][o.k];
  disc(x,y,r*(2.5+v),col,alpha*(.05+v*.09));disc(x,y,r*1.5,col,alpha*.18);
  let fill=c.createRadialGradient(x-r*.32,y-r*.36,0,x,y,r);fill.addColorStop(0,'#ffffff');fill.addColorStop(.43,col);fill.addColorStop(1,'#153643');
  disc(x,y,r,fill,alpha);disc(x+1,y+1,r*.48,'#0c2940',alpha*.68);disc(x-r*.18,y-r*.21,r*.17,'#ecffff',alpha*.94);
- if(o.group&&stage&&o.k===2&&!quiet()&&stage>=2){c.globalAlpha=.5*alpha;c.beginPath();c.arc(x,y,r*(1.6+v),0,tau);c.strokeStyle=col;c.lineWidth=1;c.stroke()}
+ if(mode===1&&o.group&&stage&&o.k===2&&!quiet()&&stage>=2){c.globalAlpha=.5*alpha;c.beginPath();c.arc(x,y,r*(1.6+v),0,tau);c.strokeStyle=col;c.lineWidth=1;c.stroke()}
  items.push([o,p,Math.max(10,r*1.25)])
  }
  if(focus){
@@ -2974,7 +3010,7 @@ function name(o){return names[o.k]+' №'+o.num}
 function available(o){return o&&visible[o.k]&&(gl()||o.k<2||o.k===5)&&!removed(o)}
 function showInfo(){
  const o=selected;
- $m('Focus').disabled=!o;$m('Contact').disabled=!o;$m('Contact').textContent=o?.k===5?'К глии':'Синапс';
+ $m('Pick').disabled=!gl();$m('Focus').disabled=!o;$m('Contact').disabled=!o||(!gl()&&o.k===5);$m('Contact').textContent=o?.k===5?'К глии':'Синапс';
  $m('Name').style.color=o?color[o.k]:'#e4f6fb';
  $m('Name').textContent=o?name(o):'42 нейрона · '+(gl()?'12 клеток глии':'без глии');
  let s=edges.filter(e=>!removed(e)).length+' синапсов. Потяни для вращения, нажми на клетку или синапс. Колесо меняет масштаб.';
@@ -2992,25 +3028,38 @@ const labels=['Возбуждающие','Тормозные','Астроцит�
 const layers=labels.map((n,i)=>{
  let b=btn('Layers',n,()=>{visible[i]=!visible[i];sync()});b.innerHTML='<i></i>'+n;b.style.color=color[i];return b
 });
-const modes=['Нейронная','Нейроны и глия','Гипотезы'].map((n,i)=>btn('Modes',n,()=>{mode=i;probe='';sync()}));
-const tests=['Подавить астроциты','Блок синтеза белка','Стресс'].map((n,i)=>btn('Tests',n,()=>{mode=2;flags[i]=!flags[i];if(quiet()&&probe==='astro')probe='';sync()}));
-const trigger=btn('Tests','Активировать астроциты',()=>{mode=2;flags[0]=false;probe='astro';playing=false;paused=false;visible[2]=true;sync()});
+const modes=['Нейронная','Нейронно-глиальная','Астроцитарная гипотеза'].map((n,i)=>btn('Modes',n,()=>{
+ mode=i;if(!gl()&&probe==='astro')probe='';
+ if(gl())visible[2]=true;
+ if(!gl()&&selected?.k>=2&&selected.k<5)home();
+ recallStart=clock;sync()
+}));
+const tests=['Подавить астроциты','Блок синтеза белка','Стресс'].map((n,i)=>btn('Tests',n,()=>{flags[i]=!flags[i];recallStart=clock;if(quiet()&&probe==='astro')probe='';sync()}));
+const trigger=btn('Tests','Активировать астроциты',()=>{if(!gl()||quiet())return;recallStart=clock;probe='astro';playing=false;paused=false;visible[2]=true;sync()});
 const marks=stages.map(([n],i)=>btn('Marks',n,()=>seek(i)));
 function sync(){
  if(!available(selected))selected=null;
  hover=null;$m('Tip').hidden=true;
  layers.forEach((b,i)=>{b.disabled=!gl()&&i>=2&&i<=4;pressed(b,visible[i]&&!b.disabled)});
- modes.forEach((b,i)=>pressed(b,i===mode));tests.forEach((b,i)=>pressed(b,mode===2&&flags[i]));
- trigger.disabled=stage<2;pressed(trigger,probe==='astro');
+ modes.forEach((b,i)=>pressed(b,i===mode));tests[0].disabled=!gl();tests.forEach((b,i)=>pressed(b,!b.disabled&&flags[i]));
+ trigger.disabled=!gl()||quiet()||stage<2;pressed(trigger,probe==='astro');
  marks.forEach((b,i)=>pressed(b,i===stage));
  $m('Time').value=stage;$m('Time').style.setProperty('--progress',100*stage/7+'%');
  let [time,title,txt]=stages[stage],recall=probe||stage===7,yes=response()>.5;
  $m('Step').textContent='0'+(stage+1)+' / 08  ·  '+time+'  ·  повторов '+reps;
  $m('Title').textContent=probe==='astro'?'Запуск без звука':probe?'Проверка по звуку':title;
- $m('Text').textContent=probe==='astro'?'В опытах на мышах активация связанных с обучением астроцитов могла вызвать выученную реакцию. Здесь смоделирован похожий эффект.':probe?'Фигура скрыта. Проверяем, достаточно ли одного звукового сигнала для активации связанной группы клеток.':!gl()&&[2,4,6].includes(stage)?'В этом режиме видны только нейроны и синапсы. Сравни тот же момент в режиме «Нейроны и глия».':txt;
+ $m('Text').textContent=probe==='astro'?'В опытах на мышах активация связанных с обучением астроцитов могла вызвать выученную реакцию. Здесь смоделирован похожий эффект.':probe?'Фигура скрыта. Проверяем, достаточно ли одного звукового сигнала для активации связанной группы клеток.':!gl()&&[2,4,6].includes(stage)?'Сила связи между группами нейронов меняется. Более яркие янтарные точки показывают усиленные синапсы.':mode===2&&stage>=4&&stage<7?'Нейроны затихли. В этом сценарии след остаётся в астроцитах. Нажми «Только звук» и проследи за зелёной волной.':txt;
  $m('Cue').innerHTML=recall?(probe==='astro'?'Астроциты':'∿ Звук')+' <b>→</b> '+(yes?'<b>△</b> образ':'слабый ответ'):stage===0?'∿ Звук　·　△ Треугольник':stage<4?'<b>∿</b> Звук　+　<b>△</b> Треугольник':stage===5?'☾ Сон · без стимула':'След опыта · без стимула';
  $m('Result').textContent=recall?(yes?'В модели восстановился образ.':'В модели сигнал слаб для восстановления образа.'):(stage===0?'Нажми «Новый опыт». Активные клетки и связи загорятся на фоне приглушённой ткани.':stage<3?'Янтарные точки — контакты двух групп.':stage===5?'Попробуй предъявить только звук.':'Сравни ответ до и после повтора.');
- $m('Note').textContent=mode===2?'Гипотетический сценарий. '+[quiet()?'Слабее стабилизация.':'',block()?'Снижается устойчивость позднего следа.':'',stress()?'Затруднено извлечение.':''].join(' ')+' Эффекты условны.':mode?'Кнопки вмешательств включают режим гипотез. Скрытие слоя меняет только вид.':'Упрощённое описание тех же данных. Глия исключена из визуализации.';
+ $m('Model').innerHTML=[
+ '<b>След в синапсах</b>Изменения силы связей сохраняют ассоциацию. Глия исключена из расчёта.<em>Звук → нейроны → образ</em>',
+ '<b>Синапсы и астроциты</b>Янтарные контакты хранят связь. Зелёные отростки астроцитов помогают её закрепить и воспроизвести.<em>Синапс ↔ астроцит</em>',
+ '<b>Гипотеза · не доказано</b>Двойные кольца отмечают астроциты, которым в этом сценарии отведена роль носителя памяти.<em>Астроциты → нейроны → образ</em>'
+ ][mode];
+ $m('Note').textContent=[!gl()?'Для опытов с астроцитами выбери модель с глией.':quiet()?'Сигналы астроцитов подавлены.':stage<2?'Активация доступна с этапа «сек».':'',block()?'Слабее закрепление с этапа «часы».':'',stress()?'Затруднено извлечение.':'','Эффекты условны.'].filter(Boolean).join(' ');
+ if(mode===2&&quiet())$m('Text').textContent='Астроциты подавлены. Сравни ответ на звук на этапах «мин» и «недели» или отключи подавление.';
+ if(mode===2&&recall&&!quiet()&&stage>=2)$m('Text').textContent='В этой гипотезе сигнал идёт от астроцитов к контактам, затем активируются нейроны. Кнопка «Только звук» повторяет проверку.';
+ if(mode===2&&!visible[2])$m('Result').textContent='Слой астроцитов скрыт. Включи его под моделью, чтобы увидеть след.';
  $m('Start').textContent=playing?'Ⅱ Стоп шкалы':stage===0?'▶ Новый опыт':stage===7?'↻ Сначала':'▶ Дальше';
  $m('Recall').disabled=!stage;$m('Sleep').disabled=!stage;
  $m('Pause').textContent=paused?'Оживить':'Пауза';pressed($m('Pause'),paused);pressed($m('Spin'),spin);pressed($m('Audio'),audioOn);$m('Audio').textContent=audioOn?'Звук вкл.':'Звук выкл.';
@@ -3022,12 +3071,12 @@ function sound(){
  a.frequency.value=523;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.055,t+.025);v.gain.exponentialRampToValueAtTime(.0001,t+.38);a.connect(v);v.connect(ac.destination);a.start(t);a.stop(t+.4)
  }catch{audioOn=false}
 }
-function seek(i){stage=i;elapsed=0;playing=false;probe='';if(!i){reps=0;sleep=false}if(i===1||i===7)sound();sync()}
+function seek(i){recallStart=clock;stage=i;elapsed=0;playing=false;probe='';if(!i){reps=0;sleep=false}if(i===1||i===7)sound();sync()}
 $m('Time').oninput=e=>seek(+e.target.value);
 $m('Audio').onclick=()=>{audioOn=!audioOn;sound();sync()};
 $m('Start').onclick=()=>{if(playing)playing=false;else{if(stage===7)seek(0);seek(stage+1);playing=stage<7;paused=false}sync()};
 $m('Again').onclick=()=>{if(stage)reps++;paused=false;seek(1);playing=true;sync()};
-$m('Recall').onclick=()=>{playing=false;probe='tone';paused=false;sound();sync()};
+$m('Recall').onclick=()=>{playing=false;recallStart=clock;probe='tone';paused=false;sound();sync()};
 $m('Sleep').onclick=()=>{sleep=true;paused=false;seek(5)};
 $m('Pause').onclick=()=>{paused=!paused;sync()};
 $m('Spin').onclick=()=>{spin=!spin;paused=false;sync()};
@@ -3042,12 +3091,12 @@ function choose(o,focus=false){
 }
 $m('Contact').onclick=()=>{
  if(!selected)return;
- if(selected.k===5){if(!gl())mode=1;visible[2]=true;choose(selected.gl,true);return}
+ if(selected.k===5){if(!gl())return;visible[2]=true;choose(selected.gl,true);return}
  let e=selected.links.filter(e=>!removed(e)).sort((a,b)=>Number(b.tag)-Number(a.tag))[0];
  if(e){visible[5]=visible[e.a.k]=visible[e.b.k]=true;choose(e,true)}
 };
 $m('Focus').onclick=()=>choose(selected,true);
-$m('Pick').onclick=()=>{if(!gl())mode=1;visible[2]=true;choose(astro[(astro.indexOf(selected)+1)%6])};
+$m('Pick').onclick=()=>{if(!gl())return;visible[2]=true;choose(astro[(astro.indexOf(selected)+1)%6])};
 function cycle(d){let a=(selected?.k===5?edges:cells).filter(available);if(a.length)choose(a[(a.indexOf(selected)+d+a.length)%a.length])}
 $m('Prev').onclick=()=>cycle(-1);$m('Next').onclick=()=>cycle(1);
 function pick(x,y){
