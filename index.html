@@ -396,6 +396,7 @@ header .stats{gap:16px}
 <div id="entries"></div>
 <div id="memoryPanel" hidden>
 <h2>Как работает память</h2>
+<button id="mlOpen">Лаборатория памяти · 3D ↗</button>
 <button id="learnOpen">Переобучение эмоциональной реакции ↗</button>
 <div class="memoryChoices" id="memoryChoices"></div>
 <div class="memoryStep"><div id="memoryCounter"></div><h3 id="memoryTitle"></h3><p id="memoryText"></p></div>
@@ -502,6 +503,80 @@ header .stats{gap:16px}
 <div id="uTools"><button id="uPlus" aria-label="Увеличить">+</button><button id="uMinus" aria-label="Уменьшить">−</button><button id="uReset" aria-label="Исходный ракурс">↺</button></div>
 <div class="uFoot"><span id="uScale"></span><button id="uPlay">▶ Импульс</button></div></div>
 <div class="uPanel"><div id="uDetail" aria-live="polite"></div><div id="uList"></div><p id="uNote"></p><div id="uLinks"></div></div>
+</dialog>
+<style>
+#memoryPanel #mlOpen{background:#74f6d921;color:#8effe4;border-color:#67eed575;flex:none}
+#ml{width:100%;height:100dvh;max-width:none;max-height:none;overflow:auto;background:#09151c;color:#eaf5fb;border:0;border-radius:0;padding:0;--accent:#78efd2;--line:#c3e9ee22}
+#ml[open]{display:grid;grid-template-rows:auto minmax(405px,1fr) auto}
+#ml .mr{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#ml button{border:1px solid var(--line);border-radius:10px;min-height:36px;font-size:13px;padding:7px 12px;color:#c6d9e3;line-height:1.2;white-space:normal}
+#ml button:hover{border-color:#88e8ce;color:white}
+#ml button[aria-pressed=true],#ml #mlStart{color:#8effe0;background:#163e3b;border-color:#6bf2ce66}
+#ml button:disabled{opacity:.42;cursor:default}
+#ml .mh,#ml .mf{padding:13px 20px;justify-content:space-between;border-block:1px solid var(--line);background:#0b1821}
+#ml .mh strong{font-size:20px;margin-left:12px}
+#ml .mb{display:grid;grid-template-columns:1fr clamp(314px,24vw,402px);min-height:0}
+#ml .ms{position:relative;overflow:hidden;background:radial-gradient(ellipse at 48% 47%,#16383a,#0c2129 59%,#07151e)}
+#ml canvas{inset:0}
+#ml .mp{padding:16px 18px;overflow:auto;scrollbar-width:thin;border-left:1px solid var(--line);background:#0e1e29}
+#ml .mp button{flex:1;padding-inline:7px}
+#ml .mp p,#ml details{font-size:14px;line-height:1.46;color:#b9cddd;margin:7px 0 11px}
+#ml h2{margin:4px 0;font-size:20px;letter-spacing:-.3px}
+#ml .mk{font:600 11px/1.5 system-ui;letter-spacing:1.5px;color:#84dccb;text-transform:uppercase}
+#ml .mi{border-block:1px solid var(--line);padding:13px 0;margin:13px 0}
+#ml .mi strong{display:block;font-size:17px}
+#ml .mt{position:absolute;top:15px;left:15px;right:15px;justify-content:space-between;pointer-events:none}
+#ml .mt>*{pointer-events:auto}
+#ml .mt button,#ml .mz button,#ml .mc{background:#0b1c28e8}
+#ml .mc{border:1px solid var(--line);border-radius:13px;padding:9px 14px;font-size:14px}
+#ml .mc b{font-size:19px;color:#ffcc7c}
+#ml .mz{position:absolute;right:14px;top:42%;display:grid;gap:6px}
+#ml .mz button{font-size:20px;width:37px;padding:0}
+#ml .ml{position:absolute;bottom:10px;left:12px;right:12px;justify-content:center;gap:5px}
+#ml .ml button{padding:6px 9px;background:#081823dd;font-size:12px;min-height:32px}
+#ml .ml button[aria-pressed=false]{opacity:.52;text-decoration:line-through}
+#ml .ml i{width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+#ml small{display:block;color:#a0bac8;font-size:12px;line-height:1.45}
+#ml summary{cursor:pointer;color:#94dfce}
+#ml a{color:var(--accent)}
+#ml .mf{display:grid;grid-template-columns:auto 1fr;gap:18px}
+#ml input{width:100%;accent-color:var(--accent);height:19px;margin:0}
+#ml #mlMarks{justify-content:space-between;gap:0}
+#ml #mlMarks button{padding:2px 3px;min-height:24px;border:0;background:none;font-size:12px}
+#ml #mlMarks button[aria-pressed=true]{color:#87ffdc;text-decoration:underline;text-underline-offset:4px}
+#ml #mlTip{position:absolute;pointer-events:none;background:#07141eee;border:1px solid #ffffff35;border-radius:8px;padding:6px 10px;font-size:13px}
+#ml #mlResult{border-left:2px solid #73e5cd;padding-left:9px;color:#dbf7ee}
+@media(max-width:1000px){#ml[open]{display:flex;flex-direction:column}#ml .mb{display:contents}#ml .ms{height:65dvh;min-height:390px;flex:none}#ml .mp{order:3;overflow:visible}#ml .mh,#ml .mf{padding:8px;gap:6px}#ml .mf{display:flex;flex-direction:column-reverse;align-items:stretch}#ml .mh strong{font-size:16px;margin:0}#ml button,#ml .ml button{font-size:11px;padding:5px 6px}#ml .mt{inset:6px 6px auto}#ml .mc{font-size:12px;padding:4px 7px}#ml #mlMarks button{font-size:10px;padding:1px}#ml .ml{left:4px;right:4px}#ml .ml button{min-height:25px}#ml .mz{right:4px}}
+</style>
+<dialog id="ml" aria-label="Лаборатория памяти">
+<div class="mh mr"><div class="mr"><button id="mlBack">← Память</button><strong>Лаборатория памяти</strong></div>
+<div class="mr" id="mlModes" aria-label="Модель"></div><button id="mlEmotion">Эмоциональная реакция ↗</button></div>
+<div class="mb">
+<div class="ms">
+<canvas id="mlCv" aria-label="Фрагмент нервной ткани в 3D. Потяните для вращения, нажмите на клетку для выбора."></canvas>
+<div class="mt mr"><div class="mc mr" id="mlCue"></div><div class="mr"><button id="mlAudio">Звук выкл.</button><button id="mlSpin">Вращение</button><button id="mlPause">Пауза</button></div></div>
+<div class="mz"><button id="mlPlus" aria-label="Приблизить ткань">+</button><button id="mlMinus" aria-label="Отдалить ткань">−</button><button id="mlHome" aria-label="Общий вид">↺</button></div>
+<div id="mlTip" hidden></div><div class="mr ml" id="mlLayers"></div>
+</div>
+<div class="mp">
+<div class="mk" id="mlStep"></div><h2 id="mlTitle"></h2>
+<p id="mlText"></p><p id="mlResult" aria-live="polite"></p>
+<div class="mr"><button id="mlAgain">＋ Повторить</button><button id="mlRecall">Только тон</button><button id="mlSleep">Сон</button></div>
+<div class="mi"><div class="mk">Под микроскопом</div><strong id="mlName"></strong><p id="mlDesc"></p>
+<div class="mr"><button id="mlPrev" aria-label="Предыдущая клетка">‹</button><button id="mlPick">Астроцит</button><button id="mlContact">Синапс</button><button id="mlFocus">В фокус</button><button id="mlNext" aria-label="Следующая клетка">›</button></div></div>
+<div class="mk">Вмешательства</div><div id="mlTests" class="mr" style="margin:8px 0"></div>
+<small id="mlNote"></small>
+<details><summary>Как читать модель и исследования</summary>
+Потяни ткань для поворота, колесо меняет масштаб. Выбери клетку или светлую точку контакта. Кнопки цветов скрывают слои без изменения опыта. Яркие точки бегут по аксонам, зелёные волны обозначают локальные сигналы Ca²⁺. Янтарные утолщения показывают миелин. Пурпурные отростки микроглии обследуют контакты.
+<p>Учебная модель разрежена. Время, число повторов и результат заданы для сравнения сценариев. Тон и треугольник служат примером. Опыты с клетками проводились преимущественно на мышах, в том числе при обучении страху. Здесь совмещены разные эксперименты. Хранение всего содержания памяти исключительно в глии не доказано.</p>
+<a href="https://www.nature.com/articles/s41586-024-08170-w" target="_blank" rel="noopener">Астроциты и извлечение</a> ·
+<a href="https://www.nature.com/articles/s41586-025-09619-2" target="_blank" rel="noopener">След опыта</a> ·
+<a href="https://www.nature.com/articles/s41467-026-75009-5" target="_blank" rel="noopener">Устойчивость памяти</a> ·
+<a href="https://pubmed.ncbi.nlm.nih.gov/32042175/" target="_blank" rel="noopener">Миелин</a> ·
+<a href="https://pubmed.ncbi.nlm.nih.gov/32029629/" target="_blank" rel="noopener">Микроглия</a></details>
+</div></div>
+<div class="mf"><div class="mr"><button id="mlStart">▶ Новый опыт</button><button id="mlReset">Сброс</button></div>
+<div><input aria-label="Время после обучения" id="mlTime" type="range" min="0" max="7" value="0" step="1"><div class="mr" id="mlMarks"></div></div></div>
 </dialog>
 <footer id="credit"><span>© 2026 <a href="https://github.com/Jutqe/neuroatlas" target="_blank" rel="noopener">Jutqe</a> · Копирование только с указанием <a href="https://github.com/Jutqe/neuroatlas" target="_blank" rel="noopener">источника</a></span></footer>
 </main>
@@ -2157,7 +2232,7 @@ function render(){
  }
  drawMemoryRoutes();if(splitView())drawSplitRoutes();else drawTaskRoutes();drawTissue();drawLabels()
 }
-function animate(t){if($('ultra').open||$('learn').open){requestAnimationFrame(animate);return}
+function animate(t){if($('ultra').open||$('learn').open||$('ml').open){requestAnimationFrame(animate);return}
  let dt=Math.min(.05,(t-(motion||t))/1000);motion=t;
  if(opts.spin){$('hoverbox').hidden=true;yaw+=dt*.23;dirty=true}
  if(keys.size){for(let k of keys){let step=dt*240;if(k==='w'||k==='s')zoomBy(Math.exp(dt*(k==='w'?1:-1)));else if(k==='a'||k==='d')panX+=k==='a'?step:-step;else panY+=k==='e'?step:-step}dirty=true}
@@ -2279,7 +2354,7 @@ canvas.onpointermove=e=>{
 };
 canvas.onpointerup=e=>{fingers.delete(e.pointerId);if(!moved&&e.button===0)activate(pick(e.clientX,e.clientY))};
 canvas.onpointercancel=e=>{fingers.delete(e.pointerId);moved=true};
-window.onkeydown=e=>{if($('ultra').open||$('learn').open)return;if(profilesActive&&!deep){if(e.key==='Escape')leaveProfiles();return}if(e.target.tagName==='INPUT'&&e.target.type==='search'){if(e.key==='Escape')e.target.blur();return}if($('screenNotice').open)return;if($('guide').open||$('gliaGuide').open)return;if(e.key==='Escape'){if(!$('choose').hidden)$('choose').hidden=true;else back()}if(e.code==='Home')home();if(/^Key[WASDQE]$/.test(e.code))keys.add(e.code.slice(3).toLowerCase())};
+window.onkeydown=e=>{if($('ultra').open||$('learn').open||$('ml').open)return;if(profilesActive&&!deep){if(e.key==='Escape')leaveProfiles();return}if(e.target.tagName==='INPUT'&&e.target.type==='search'){if(e.key==='Escape')e.target.blur();return}if($('screenNotice').open)return;if($('guide').open||$('gliaGuide').open)return;if(e.key==='Escape'){if(!$('choose').hidden)$('choose').hidden=true;else back()}if(e.code==='Home')home();if(/^Key[WASDQE]$/.test(e.code))keys.add(e.code.slice(3).toLowerCase())};
 window.onkeyup=e=>keys.delete(e.code.slice(3).toLowerCase());window.onblur=()=>keys.clear();window.onresize=resize;
 resize();applySpread(overviewSpread);home();showUI();
 function openLink(){const route=location.hash;if(route==='#adhd'){openProfiles();return}if(profilesActive)leaveProfiles();if(route==='#anatomy')changeLayout(true);else if(route==='#functions'){if(deep&&anatomy)changeLayout(false);else switchAtlas(true)}else if(route==='#overview')switchAtlas(false)}
@@ -2742,6 +2817,278 @@ function open(){if(dlg.open)return;keys.clear();stopMemoryTimer();memoryUI();dlg
 el('Open').onclick=open;
 function viaLink(){if(location.hash==='#relearning'){if(memory<0&&w>=1100&&h>=680)beginMemory(0);open()}}
 window.addEventListener('hashchange',viaLink);viaLink()
+})();
+;(()=>{
+const $m=id=>$('ml'+id), D=$m(''),cv=$m('Cv'),c=cv.getContext('2d'),tau=2*Math.PI;
+const color=['#79d9ff','#ba98ff','#66f2ab','#ffbd5e','#f28ecc','#ffe4ad'], names=['Возбуждающий нейрон','Тормозный нейрон','Астроцит','Олигодендроцит','Микроглия','Синапс'];
+const stages=[
+ ['До','Тон и треугольник','Две группы нейронов отвечают на разные признаки. Запусти опыт, чтобы предъявить их вместе.'],
+ ['мс','Совпадение сигналов','Тон и фигура появляются вместе. Светлые импульсы идут по аксонам к синапсам. Тормозные клетки ограничивают возбуждение.'],
+ ['сек','Локальный ответ','Активные контакты выделены. В соседних отростках астроцитов могут возникать более медленные сигналы Ca²⁺.'],
+ ['мин','Усиление контактов','На части дендритов увеличиваются шипики. Существующий синапс может передавать сигнал эффективнее.'],
+ ['часы','Закрепление','Синтез белков помогает стабилизировать изменения. Состояние части астроцитов может сохраняться и после окончания события.'],
+ ['сон','Повторная активация','При сне отдельные группы нейронов могут снова активироваться. Шкала показывает один возможный эпизод такого повторения.'],
+ ['недели','Перестройка ткани','Часть контактов сохраняется. В примере микроглия убирает несколько слабых контактов, а на отдельных аксонах меняется миелин.'],
+ ['годы','Воспроизведение','Подан только тон. Если активируется связанная с ним группа, в модели восстанавливается треугольник. Сохранность через годы здесь условна.']
+];
+let seed=21;const rand=()=>((seed=seed*16807%2147483647)/2147483647),j=n=>(rand()-.5)*n;
+const add=(a,b)=>a.map((v,i)=>v+b[i]),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i])),offset=(p,n)=>add(p,[j(n),j(n),j(n)]);
+const cells=[],edges=[],visible=[true,true,true,true,true,true],flags=[false,false,false];
+function cell(type,p,group=0){
+ let o={id:cells.length,k:type,p,group,arms:[],links:[],num:1+cells.filter(a=>a.k===type).length};cells.push(o);
+ // Tapered arbors in world space, shared by every camera view.
+ let n=[6,7,12,4,8][type],length=[28,23,37,15,24][type];
+ function grow(a,d,r,depth){
+ let b=offset(add(a,d),length*.36);o.arms.push([a,b,r]);
+ if(depth>0)for(let sign of [-1,1])grow(b,d.map((v,i)=>v*.61+sign*(i===0?d[1]:i===1?-d[0]:j(length))*.46+j(length*.36)),r*.53,depth-1)
+ }
+ for(let i=0;i<n;i++){let a=tau*(i+rand()*.45)/n;grow(p,[Math.cos(a)*length,Math.sin(a)*length,j(length*1.6)],type===2?3.7:2.6,type===2?3:2)}
+ return o
+}
+for(let z=0;z<2;z++)for(let y=0;y<3;y++)for(let x=0;x<7;x++){
+ let k=(x===((y*2+z*3+1)%7))?1:0;
+ cell(k,[(x-3)*101+j(50),(y-1)*133+j(53),(z-.5)*186+j(80)],k?0:(y===1||x===3||((x===1||x===5)&&y===z*2))?(x<3?1:x>3?2:3):0)
+}
+let neurons=cells.slice();
+function closeTo(list,p){return list.slice().sort((a,b)=>dist(a.p,p)-dist(b.p,p))}
+for(let a of neurons){
+ const near=closeTo(neurons.filter(b=>a!==b),a.p);
+ const chosen=near.slice(0,5);
+ for(let b of near.slice(5).sort((u,v)=>Number(!!v.group)-Number(!!u.group)))if(chosen.length<7&&dist(b.p,a.p)<340)chosen.push(b);
+ for(let b of chosen){
+ let head=offset(mix(b.p,a.p,.19),32),foot=offset(mix(b.p,head,.64),12);
+ let e={k:5,id:edges.length,num:edges.length+1,p:head,a,b,foot,line:[a.p,offset(mix(a.p,head,.32),54),offset(mix(a.p,head,.7),50),head],tag:!!(a.group&&b.group),links:[]};
+ edges.push(e);a.links.push(e);b.links.push(e)
+ }
+}
+const astro=[];
+for(let i=0;i<6;i++)astro.push(cell(2,[(i%3-1)*218+j(42),i<3?-61:64,j(100)]));
+for(let e of edges){e.gl=closeTo(astro,e.p)[0];e.gl.links.push(e);e.twig=offset(mix(e.gl.p,e.p,.55),29)}
+for(let a of astro)a.group=a.links.filter(e=>e.tag).length>=4?3:0;
+for(let i=0;i<3;i++){
+ let o=cell(3,[(i-1)*240,-42+j(104),i===1?138:-130]);
+ o.links=closeTo(edges.filter(e=>!e.a.k&&!e.ol&&dist(e.a.p,e.p)>174),o.p).slice(0,5);
+ o.links.forEach(e=>e.ol=o)
+}
+for(let i=0;i<3;i++){
+ let m=cell(4,[(i-1)*216,44+j(90),i===1?-154:128]);
+ m.links=closeTo(edges.filter(e=>!e.tag&&!e.ol&&!e.mic),m.p).slice(0,3);
+ m.links.forEach((e,n)=>{e.mic=m;e.prune=n===0})
+}
+let stage=0,mode=1,reps=0,probe='',sleep=false,playing=false,paused=false,spin=false,audioOn=false,ac;
+let angle=-.23,tilt=.23,zoom=1,center=[0,0,0],selected=null,hover=null,drag=null,items=[],W,H,S,ca,sa,ct,st,clock=0,elapsed=0,last=0;
+const gl=()=>mode!==0,quiet=()=>mode===2&&flags[0],block=()=>mode===2&&flags[1],stress=()=>mode===2&&flags[2];
+const removed=e=>e.prune&&stage>=6&&gl();
+function strength(){
+ if(!stage)return 0;
+ let v=[0,.18,.34,.55,.63,.77,.71,.64][stage]+Math.min(.24,reps*.08)+(sleep&&stage>=5?.08:0);
+ if(stage>=4&&block())v*=stage>=6?.19:.54;
+ if(stage>=4&&quiet())v*=.6;
+ return Math.min(1,v)
+}
+function response(){return strength()*(stress()?.48:1)*(quiet()?.74:1)}
+function active(o){
+ if(!stage||!o.group)return .08;
+ if(probe==='astro')return o.group===3?.95:response();
+ if(probe==='tone'||stage===7)return o.group===1?1:response();
+ if(stage===5)return .22+.73*Math.pow(.5+.5*Math.cos(clock*3-o.p[0]*.006),2);
+ return [0,1,.95,.76,.35,.5,.21,.33][stage]
+}
+function pt(p){
+ const x=p[0]-center[0],y=p[1]-center[1],z=p[2]-center[2],d=x*sa+z*ca,b=y*st+d*ct,k=S*1320/Math.max(500,1320-b);
+ return [W/2+(x*ca-z*sa)*k,H/2+(y*ct-d*st)*k,k,b]
+}
+function stroke(a,b,col,w,alpha){
+ c.globalAlpha=alpha;c.strokeStyle=col;c.lineWidth=Math.max(.35,w*(a[2]+b[2])/2);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()
+}
+function disc(x,y,r,col,a){
+ c.globalAlpha=a;c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,tau);c.fill()
+}
+function spark(p,r,col,a){
+ let [x,y,k]=p;disc(x,y,r*k*3,col,a*.12);disc(x,y,r*k*1.65,col,a*.36);disc(x,y,r*k,col,a);disc(x,y,r*k*.48,'#ffffff',a)
+}
+function pulse(line,t,col,v,r=2.2){
+ let n=(line.length-1)*t,i=Math.floor(n);spark(mix(line[i],line[i+1],n-i),r,col,v)
+}
+function tied(e,o){return e===o||e.a===o||e.b===o||e.gl===o||e.ol===o||e.mic===o}
+function render(){
+ let focus=selected||hover;
+ ca=Math.cos(angle);sa=Math.sin(angle);ct=Math.cos(tilt);st=Math.sin(tilt);S=Math.max(.24,Math.min(W/885,(H-92)/535))*zoom;
+ c.clearRect(0,0,W,H);c.lineCap='round';items=[];
+ const nodes=new Set(),lines=new Set();
+ if(focus){nodes.add(focus);for(let e of edges)if(tied(e,focus)&&!removed(e)){lines.add(e);[e.a,e.b,e.gl,e.ol,e.mic].forEach(a=>nodes.add(a))}}
+ let pow=strength(),ev=edges.filter(e=>!removed(e));
+ for(let e of ev){
+ let hit=lines.has(e),a=active(e.a),lit=e.tag?Math.min(a,active(e.b)):stage&&e.a.k&&e.b.group?.44:.06;
+ let alpha=focus?(hit?1:.066):.62+lit*.37;
+ let path=e.line.map(pt),p=path[3],foot=pt(e.foot),cl=color[e.a.k],eff=e.tag?pow:0;
+ if(visible[e.a.k]){
+ for(let i=1;i<4;i++)stroke(path[i-1],path[i],cl,.8+eff*1.36,alpha*(hit?.74:.29+.39*lit));
+ if((lit>.24||hit||e.id%13===0)&&alpha>.1)pulse(path,(clock*(e.ol&&gl()&&stage>=6?1.32:.78)+e.id*.367)%1,cl,alpha*(hit?1:.43+.55*lit))
+ }
+ if(visible[e.b.k]){stroke(pt(e.b.p),foot,color[e.b.k],1.65,alpha*.65);stroke(foot,p,color[e.b.k],1+eff*1.7,alpha*.8)}
+ if(gl()&&visible[2]){
+ let g=pt(e.gl.p),twig=pt(e.twig),v=quiet()?0:stage>=2&&e.tag?.52+.43*Math.sin(clock*1.7+e.gl.id):0;
+ stroke(g,twig,color[2],1.45,alpha*(hit?.77:.26+v*.45));stroke(twig,p,color[2],.97,alpha*(hit?.9:.29+v*.6));
+ if(v&&alpha>.1)pulse([p,twig,g],(clock*.24+e.id*.15)%1,color[2],alpha*.85,2.4)
+ }
+ if(e.ol&&gl()&&visible[3]){
+ let x=mix(path[0],path[1],.38),y=mix(path[1],path[2],.8),b=path[1],col=color[3];
+ stroke(pt(e.ol.p),b,col,1.8,alpha*.86);
+ for(let [u,v] of [[x,mix(x,b,.93)],[mix(b,y,.08),y]]){
+ stroke(u,v,col,stage>=6?8:5,alpha*.83);stroke(u,v,'#fff2b1',1.9,alpha*.9)}
+ }
+ if(e.mic&&gl()&&visible[4]){
+ let tip=pt(mix(e.mic.p,e.p,.86+.13*Math.cos(clock*1.8+e.id)));
+ stroke(pt(e.mic.p),tip,color[4],1.65,alpha);spark(tip,2.4,color[4],alpha)
+ }
+ if(visible[5]){
+ let r=(hit?3:1.75)+eff*2.35;
+ if(e.tag&&stage>=3){let base=mix(foot,p,.79);stroke(base,p,color[e.b.k],2.6+eff*1.6,alpha);disc(base[0],base[1],base[2]*(2+eff*2.7),color[e.b.k],alpha*.85)}
+ spark(p,r,hit?'#fff5b0':e.tag&&stage?'#ffcd72':color[5],alpha*(hit?1:.48+lit*.46));
+ items.push([e,p,Math.max(5,p[2]*r+2)])
+ }
+ }
+ let bodies=cells.filter(o=>visible[o.k]&&(gl()||o.k<2)).map(o=>[o,pt(o.p)]).sort((a,b)=>a[1][3]-b[1][3]);
+ for(let [o,p] of bodies){
+ const [x,y,k,z]=p, col=color[o.k],v=o.k===2?(quiet()?0:stage>=2&&o.group?.63+.3*Math.sin(clock*1.7+o.id):.04):active(o);
+ let alpha=focus?(o===focus?1:nodes.has(o)?.79:.14):Math.min(1,.79+z*.00072+v*.21);
+ for(let [a,b,r] of o.arms)stroke(pt(a),pt(b),col,r,alpha*(.54+.4*v));
+ let r=k*[10,9,13,8,7][o.k];
+ disc(x,y,r*(2.5+v),col,alpha*(.05+v*.09));disc(x,y,r*1.5,col,alpha*.18);
+ let fill=c.createRadialGradient(x-r*.32,y-r*.36,0,x,y,r);fill.addColorStop(0,'#ffffff');fill.addColorStop(.43,col);fill.addColorStop(1,'#153643');
+ disc(x,y,r,fill,alpha);disc(x+1,y+1,r*.48,'#0c2940',alpha*.68);disc(x-r*.18,y-r*.21,r*.17,'#ecffff',alpha*.94);
+ if(o.group&&stage&&o.k===2&&!quiet()&&stage>=2){c.globalAlpha=.5*alpha;c.beginPath();c.arc(x,y,r*(1.6+v),0,tau);c.strokeStyle=col;c.lineWidth=1;c.stroke()}
+ items.push([o,p,Math.max(10,r*1.25)])
+ }
+ if(focus){
+ let [x,y,k]=pt(focus.p);c.globalAlpha=.85;c.strokeStyle='#ffffff';c.lineWidth=1.6;c.beginPath();c.arc(x,y,Math.max(10,(focus.k===5?7:19)*k),0,tau);c.stroke()
+ }
+ c.globalAlpha=1
+}
+function btn(where,name,fn){let b=document.createElement('button');b.textContent=name;b.onclick=fn;$m(where).append(b);return b}
+function pressed(b,v){b.setAttribute('aria-pressed',String(!!v))}
+function name(o){return names[o.k]+' №'+o.num}
+function available(o){return o&&visible[o.k]&&(gl()||o.k<2||o.k===5)&&!removed(o)}
+function showInfo(){
+ const o=selected;
+ $m('Focus').disabled=!o;$m('Contact').disabled=!o;$m('Contact').textContent=o?.k===5?'К глии':'Синапс';
+ $m('Name').style.color=o?color[o.k]:'#e4f6fb';
+ $m('Name').textContent=o?name(o):'42 нейрона · '+(gl()?'12 клеток глии':'без глии');
+ let s=edges.filter(e=>!removed(e)).length+' синапсов. Потяни для вращения, нажми на клетку или синапс. Колесо меняет масштаб.';
+ if(o){
+ let L=o.links.filter(e=>!removed(e)),n=L.length;
+ if(o.k<2)s=L.filter(e=>e.a===o).length+' исходящих и '+L.filter(e=>e.b===o).length+' входящих контактов. '+(o.k?'Ограничивает активность соседних нейронов.':(['Фоновая активность.','Ответ на тон.','Ответ на изображение.','Участвует в обоих ансамблях.'][o.group]));
+ if(o.k===2)s=n+' контактов рядом с отростками. В ассоциацию входят '+L.filter(e=>e.tag).length+'. '+(quiet()?'Сигналы Ca²⁺ подавлены.':'Зелёные ветви связывают клетку с этими контактами.');
+ if(o.k===3)s='Формирует миелин на '+new Set(L.map(e=>e.a)).size+' аксонах. Он влияет на скорость проведения импульса.';
+ if(o.k===4)s='Обследует контакты отростками. '+(stage>=6?'В этом примере удалён один слабый контакт.':'Выделены возможные участки контакта.');
+ if(o.k===5)s=name(o.a)+' → '+name(o.b)+'. '+(gl()?name(o.gl)+' рядом. ':'')+(o.tag?'Участвует в ассоциации.':'Вне выбранной ассоциации.');
+ }
+ $m('Desc').textContent=s
+}
+const labels=['Возбуждающие','Тормозные','Астроциты','Миелин','Микроглия','Синапсы'];
+const layers=labels.map((n,i)=>{
+ let b=btn('Layers',n,()=>{visible[i]=!visible[i];sync()});b.innerHTML='<i></i>'+n;b.style.color=color[i];return b
+});
+const modes=['Нейронная','Нейроны и глия','Гипотезы'].map((n,i)=>btn('Modes',n,()=>{mode=i;probe='';sync()}));
+const tests=['Подавить астроциты','Блок синтеза белка','Стресс'].map((n,i)=>btn('Tests',n,()=>{mode=2;flags[i]=!flags[i];if(quiet()&&probe==='astro')probe='';sync()}));
+const trigger=btn('Tests','Активировать астроциты',()=>{mode=2;flags[0]=false;probe='astro';playing=false;paused=false;visible[2]=true;sync()});
+const marks=stages.map(([n],i)=>btn('Marks',n,()=>seek(i)));
+function sync(){
+ if(!available(selected))selected=null;
+ hover=null;$m('Tip').hidden=true;
+ layers.forEach((b,i)=>{b.disabled=!gl()&&i>=2&&i<=4;pressed(b,visible[i]&&!b.disabled)});
+ modes.forEach((b,i)=>pressed(b,i===mode));tests.forEach((b,i)=>pressed(b,mode===2&&flags[i]));
+ trigger.disabled=stage<2;pressed(trigger,probe==='astro');
+ marks.forEach((b,i)=>pressed(b,i===stage));
+ $m('Time').value=stage;$m('Time').style.setProperty('--progress',100*stage/7+'%');
+ let [time,title,txt]=stages[stage],recall=probe||stage===7,yes=response()>.5;
+ $m('Step').textContent='0'+(stage+1)+' / 08  ·  '+time+'  ·  повторов '+reps;
+ $m('Title').textContent=probe==='astro'?'Запуск без тона':probe?'Проверка по тону':title;
+ $m('Text').textContent=probe==='astro'?'В опытах на мышах активация связанных с обучением астроцитов могла вызвать выученную реакцию. Здесь смоделирован похожий эффект.':probe?'Фигура скрыта. Проверяем, достаточно ли одного тона для активации связанной группы клеток.':!gl()&&[2,4,6].includes(stage)?'В этом режиме видны только нейроны и синапсы. Сравни тот же момент в режиме «Нейроны и глия».':txt;
+ $m('Cue').innerHTML=recall?(probe==='astro'?'Астроциты':'∿ Тон')+' <b>→</b> '+(yes?'<b>△</b> образ':'слабый ответ'):stage===0?'∿ Тон　·　△ Образ':stage<4?'<b>∿</b> Тон　+　<b>△</b> Фигура':stage===5?'☾ Сон · без стимула':'След опыта · без стимула';
+ $m('Result').textContent=recall?(yes?'В модели восстановился образ.':'В модели сигнал слаб для восстановления образа.'):(stage===0?'Начни с «Нового опыта» или выбери клетку.':stage<3?'Янтарные точки — контакты двух групп.':stage===5?'Попробуй предъявить только тон.':'Сравни ответ до и после повтора.');
+ $m('Note').textContent=mode===2?'Гипотетический сценарий. '+[quiet()?'Слабее стабилизация.':'',block()?'Снижается устойчивость позднего следа.':'',stress()?'Затруднено извлечение.':''].join(' ')+' Эффекты условны.':mode?'Кнопки вмешательств включают режим гипотез. Скрытие слоя меняет только вид.':'Упрощённое описание тех же данных. Глия исключена из визуализации.';
+ $m('Start').textContent=playing?'Ⅱ Стоп шкалы':stage===0?'▶ Новый опыт':stage===7?'↻ Сначала':'▶ Дальше';
+ $m('Recall').disabled=!stage;$m('Sleep').disabled=!stage;
+ $m('Pause').textContent=paused?'Оживить':'Пауза';pressed($m('Pause'),paused);pressed($m('Spin'),spin);pressed($m('Audio'),audioOn);$m('Audio').textContent=audioOn?'Звук вкл.':'Звук выкл.';
+ showInfo()
+}
+function sound(){
+ if(!audioOn)return;
+ try{ac=ac||new AudioContext();ac.resume();let a=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;
+ a.frequency.value=523;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.055,t+.025);v.gain.exponentialRampToValueAtTime(.0001,t+.38);a.connect(v);v.connect(ac.destination);a.start(t);a.stop(t+.4)
+ }catch{audioOn=false}
+}
+function seek(i){stage=i;elapsed=0;playing=false;probe='';if(!i){reps=0;sleep=false}if(i===1||i===7)sound();sync()}
+$m('Time').oninput=e=>seek(+e.target.value);
+$m('Audio').onclick=()=>{audioOn=!audioOn;sound();sync()};
+$m('Start').onclick=()=>{if(playing)playing=false;else{if(stage===7)seek(0);seek(stage+1);playing=stage<7;paused=false}sync()};
+$m('Again').onclick=()=>{if(stage)reps++;paused=false;seek(1);playing=true;sync()};
+$m('Recall').onclick=()=>{playing=false;probe='tone';paused=false;sound();sync()};
+$m('Sleep').onclick=()=>{sleep=true;paused=false;seek(5)};
+$m('Pause').onclick=()=>{paused=!paused;sync()};
+$m('Spin').onclick=()=>{spin=!spin;paused=false;sync()};
+function home(){angle=-.23;tilt=.23;zoom=1;center=[0,0,0];selected=null;spin=false;sync()}
+$m('Home').onclick=home;
+$m('Reset').onclick=()=>{mode=1;visible.fill(true);flags.fill(false);paused=false;seek(0);home()};
+function magnify(x){zoom=clamp(x,.55,4.8)}
+$m('Plus').onclick=()=>magnify(zoom*1.25);$m('Minus').onclick=()=>magnify(zoom/1.25);
+cv.onwheel=e=>{e.preventDefault();magnify(zoom*Math.exp(-e.deltaY*.0012))};
+function choose(o,focus=false){
+ selected=o;spin=false;if(focus&&o){center=o.p;zoom=o.k===5?3.5:2.1}sync()
+}
+$m('Contact').onclick=()=>{
+ if(!selected)return;
+ if(selected.k===5){if(!gl())mode=1;visible[2]=true;choose(selected.gl,true);return}
+ let e=selected.links.filter(e=>!removed(e)).sort((a,b)=>Number(b.tag)-Number(a.tag))[0];
+ if(e){visible[5]=visible[e.a.k]=visible[e.b.k]=true;choose(e,true)}
+};
+$m('Focus').onclick=()=>choose(selected,true);
+$m('Pick').onclick=()=>{if(!gl())mode=1;visible[2]=true;choose(astro[(astro.indexOf(selected)+1)%6])};
+function cycle(d){let a=(selected?.k===5?edges:cells).filter(available);if(a.length)choose(a[(a.indexOf(selected)+d+a.length)%a.length])}
+$m('Prev').onclick=()=>cycle(-1);$m('Next').onclick=()=>cycle(1);
+function pick(x,y){
+ let best=1,obj=null;
+ for(let [o,p,r] of items){let d=Math.hypot(p[0]-x,p[1]-y)/r;if(d<best){best=d;obj=o}}
+ return obj
+}
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,angle,tilt];spin=false;pressed($m('Spin'),false);hover=null;$m('Tip').hidden=true};
+cv.onpointermove=e=>{
+ if(drag){angle=drag[2]+(e.clientX-drag[0])*.008;tilt=drag[3]-(e.clientY-drag[1])*.008;return}
+ hover=pick(e.offsetX,e.offsetY);let b=$m('Tip');b.hidden=!hover;
+ if(hover){b.textContent=name(hover);b.style.left=Math.max(0,Math.min(W-225,e.offsetX+12))+'px';b.style.top=Math.max(4,e.offsetY-40)+'px'}
+};
+cv.onpointerup=e=>{if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<5)choose(pick(e.offsetX,e.offsetY));drag=null};
+cv.onpointercancel=()=>drag=null;cv.onpointerleave=()=>{hover=null;$m('Tip').hidden=true};
+cv.ondblclick=e=>choose(pick(e.offsetX,e.offsetY),true);
+function size(){
+ W=cv.clientWidth;H=cv.clientHeight;let k=Math.min(devicePixelRatio,2);
+ cv.width=W*k;cv.height=H*k;c.setTransform(k,0,0,k,0,0)
+}
+let gen=0;
+function frame(t,id){
+ if(!D.open||id!==gen)return;
+ let dt=Math.min(.1,(t-last)/1000);
+ if(dt>=.029){
+ last=t;
+ if(!paused){clock+=dt;if(spin)angle+=dt*.15;
+ if(playing&&(elapsed+=dt)>4.8){seek(stage+1);playing=stage<7;sync()}}
+ render()
+ }
+ requestAnimationFrame(u=>frame(u,id))
+}
+function open(){
+ if(D.open)return;
+ keys.clear();stopMemoryTimer();memoryUI();D.showModal();size();sync();render();const id=++gen;last=0;requestAnimationFrame(t=>frame(t,id));
+ try{history.replaceState(null,'','#memory-lab')}catch{}
+}
+D.onclose=()=>{playing=false;drag=null;if(location.hash==='#memory-lab')try{history.replaceState(null,'',deep?'#functions':'#overview')}catch{}};
+$m('Back').onclick=()=>D.close();$m('Open').onclick=open;
+$m('Emotion').onclick=()=>{D.close();$('learnOpen').onclick()};
+window.addEventListener('resize',()=>{if(D.open)size()});
+function link(){if(location.hash==='#memory-lab'){if(memory<0&&w>=1100&&h>=680)beginMemory(0);open()}}
+window.addEventListener('hashchange',link);link()
 })();
 </script></body></html>
 
