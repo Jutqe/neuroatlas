@@ -553,6 +553,22 @@ header .stats{gap:16px}
 #ml #mlModes button:last-child[aria-pressed=true]{color:#a7ffcf;border-color:#65f0ae;background:#134534}
 #ml .mp{padding-top:12px}
 #ml #mlTests button[aria-pressed=true]{color:#ffcb98;border-color:#ffbd66;background:#453122}
+#ml .actions{display:grid;gap:6px}
+#ml .actions button{display:grid;grid-template-columns:26px 1fr auto;gap:9px;text-align:left;padding:8px 10px;background:#102633}
+#ml .actions button:not(:disabled):hover{background:#1a3744}
+#ml .actions button[data-current=yes]{border-color:#65dfbd94;background:#163b39}
+#ml .actions button:disabled{opacity:.64}
+#ml .actions b{display:block;color:#ecf6fb;font-size:14px}
+#ml .actions small{margin-top:3px;font-size:12px;color:#b5cfd7;line-height:1.26}
+#ml .actions svg,#mlCue svg{width:21px;height:21px;flex-shrink:0;color:#80efd1}
+#ml #mlRecall svg{color:#8ed7ff}
+#ml #mlSleep svg{color:#c4adff}
+#ml #mlPairs{font-size:12px;color:#9cf3df;background:#ffffff0b;padding:4px 7px;border-radius:8px}
+#ml #mlCue{gap:7px;flex-wrap:nowrap}
+#ml #mlCue svg{color:#ffcf80}
+#ml #mlCue[data-state=before] svg{color:#a7bac7}
+#ml .actionTitle{display:flex;align-items:center;justify-content:space-between;margin:9px 0 6px}
+@media(max-width:600px){#ml #mlCue svg{width:16px;height:16px}#ml #mlCue{gap:4px}}
 </style>
 <dialog id="ml" aria-label="Лаборатория памяти">
 <div class="mh mr"><div class="mr"><button id="mlBack">← Память</button><strong>Лаборатория памяти</strong></div>
@@ -567,14 +583,19 @@ header .stats{gap:16px}
 <div class="mp"><div id="mlModel" aria-live="polite"></div>
 <div class="mk" id="mlStep"></div><h2 id="mlTitle"></h2>
 <p id="mlText"></p><p id="mlResult" aria-live="polite"></p>
-<div class="mr"><button id="mlAgain">＋ Повторить</button><button id="mlRecall">Только звук</button><button id="mlSleep">Сон</button></div>
+<div class="actionTitle"><span class="mk">Действия</span><span id="mlPairs"></span></div>
+<div class="actions">
+<button id="mlAgain"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12Z"/></svg><span><b id="mlTrainLabel"></b><small id="mlTrainHelp"></small></span></button>
+<button id="mlRecall"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v4m5-8v12m5-16v20m5-15v10m5-7v4"/></svg><span><b>Проверить по звуку</b><small>Подать только звук. Вспомнится ли образ?</small></span></button>
+<button id="mlSleep"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 14A9 9 0 0 1 10 3A9 9 0 1 0 21 14Z"/></svg><span><b>Перейти ко сну</b><small>Показать закрепление без новых сигналов</small></span></button>
+</div>
 <div class="mi"><div class="mk">Под микроскопом</div><strong id="mlName"></strong><p id="mlDesc"></p>
 <div class="mr"><button id="mlPrev" aria-label="Предыдущая клетка">‹</button><button id="mlPick">Астроцит</button><button id="mlContact">Синапс</button><button id="mlFocus">В фокус</button><button id="mlNext" aria-label="Следующая клетка">›</button></div></div>
 <div class="mk">Вмешательства · отдельно от модели</div><div id="mlTests" class="mr" style="margin:8px 0"></div>
 <small id="mlNote"></small>
 <details><summary>Как читать модель и исследования</summary>
 Потяни ткань для поворота, колесо меняет масштаб. Выбери клетку или светлую точку контакта. Кнопки цветов скрывают слои без изменения опыта. Яркие точки бегут по аксонам, зелёные волны обозначают локальные сигналы Ca²⁺. Янтарные утолщения показывают миелин. Пурпурные отростки микроглии обследуют контакты.
-<p>Учебная модель разрежена. Время, число повторов и результат заданы для сравнения сценариев. Звуковой сигнал и треугольник служат примером. Опыты с клетками проводились преимущественно на мышах, в том числе при обучении страху. Здесь совмещены разные эксперименты. В астроцитарной гипотезе зелёные кольца и обратная волна показывают придуманное для сравнения правило. Стойкий след не означает непрерывную кальциевую активность. Хранение всего содержания памяти исключительно в глии не доказано.</p>
+<p>Учебная модель разрежена. Время, число повторов и результат заданы для сравнения сценариев. Звуковой сигнал и зрительный образ служат примером. Опыты с клетками проводились преимущественно на мышах, в том числе при обучении страху. Здесь совмещены разные эксперименты. В астроцитарной гипотезе зелёные кольца и обратная волна показывают придуманное для сравнения правило. Стойкий след не означает непрерывную кальциевую активность. Хранение всего содержания памяти исключительно в глии не доказано.</p>
 <a href="https://www.nature.com/articles/s41586-024-08170-w" target="_blank" rel="noopener">Астроциты и извлечение</a> ·
 <a href="https://www.nature.com/articles/s41586-025-09619-2" target="_blank" rel="noopener">След опыта</a> ·
 <a href="https://www.nature.com/articles/s41467-026-75009-5" target="_blank" rel="noopener">Устойчивость памяти</a> ·
@@ -2828,14 +2849,14 @@ window.addEventListener('hashchange',viaLink);viaLink()
 const $m=id=>$('ml'+id), D=$m(''),cv=$m('Cv'),c=cv.getContext('2d'),tau=2*Math.PI;
 const color=['#79d9ff','#ba98ff','#66f2ab','#ffbd5e','#f28ecc','#ffe4ad'], names=['Возбуждающий нейрон','Тормозный нейрон','Астроцит','Олигодендроцит','Микроглия','Синапс'];
 const stages=[
- ['До','Звуковой сигнал и треугольник','Одна группа нейронов реагирует на короткий звуковой сигнал, другая — на изображение треугольника. Включи звук над моделью, чтобы услышать сигнал.'],
- ['мс','Совпадение сигналов','Звуковой сигнал и треугольник появляются вместе. Светлые импульсы идут по аксонам к синапсам. Тормозные клетки ограничивают возбуждение.'],
+ ['До','Звуковой сигнал и зрительный образ','Одна группа нейронов реагирует на короткий звуковой сигнал, другая — на зрительный образ. Включи звук над моделью, чтобы услышать сигнал.'],
+ ['мс','Совпадение сигналов','Звуковой сигнал и зрительный образ появляются вместе. Светлые импульсы идут по аксонам к синапсам. Тормозные клетки ограничивают возбуждение.'],
  ['сек','Локальный ответ','Активные контакты выделены. В соседних отростках астроцитов могут возникать более медленные сигналы Ca²⁺.'],
  ['мин','Усиление контактов','На части дендритов увеличиваются шипики. Существующий синапс может передавать сигнал эффективнее.'],
  ['часы','Закрепление','Синтез белков помогает стабилизировать изменения. Состояние части астроцитов может сохраняться и после окончания события.'],
- ['сон','Повторная активация','При сне отдельные группы нейронов могут снова активироваться. Шкала показывает один возможный эпизод такого повторения.'],
+ ['сон','Повторная активация','Во сне отдельные группы нейронов могут снова активироваться. Шкала показывает один возможный эпизод такого повторения.'],
  ['недели','Перестройка ткани','Часть контактов сохраняется. В примере микроглия убирает несколько слабых контактов, а на отдельных аксонах меняется миелин.'],
- ['годы','Воспроизведение','Подан только звук. Если активируется связанная с ним группа, в модели восстанавливается треугольник. Сохранность через годы здесь условна.']
+ ['годы','Воспроизведение','Подан только звук. Если активируется связанная с ним группа, в модели восстанавливается зрительный образ. Сохранность через годы здесь условна.']
 ];
 let seed=21;const rand=()=>((seed=seed*16807%2147483647)/2147483647),j=n=>(rand()-.5)*n;
 const add=(a,b)=>a.map((v,i)=>v+b[i]),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i])),offset=(p,n)=>add(p,[j(n),j(n),j(n)]);
@@ -3037,6 +3058,7 @@ const modes=['Нейронная','Нейронно-глиальная','Аст�
 const tests=['Подавить астроциты','Блок синтеза белка','Стресс'].map((n,i)=>btn('Tests',n,()=>{flags[i]=!flags[i];recallStart=clock;if(quiet()&&probe==='astro')probe='';sync()}));
 const trigger=btn('Tests','Активировать астроциты',()=>{if(!gl()||quiet())return;recallStart=clock;probe='astro';playing=false;paused=false;visible[2]=true;sync()});
 const marks=stages.map(([n],i)=>btn('Marks',n,()=>seek(i)));
+const soundCue='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v4m5-8v12m5-16v20m5-15v10m5-7v4"/></svg>Звук',imageCue='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12Z"/></svg>Образ';
 function sync(){
  if(!available(selected))selected=null;
  hover=null;$m('Tip').hidden=true;
@@ -3046,11 +3068,16 @@ function sync(){
  marks.forEach((b,i)=>pressed(b,i===stage));
  $m('Time').value=stage;$m('Time').style.setProperty('--progress',100*stage/7+'%');
  let [time,title,txt]=stages[stage],recall=probe||stage===7,yes=response()>.5;
- $m('Step').textContent='0'+(stage+1)+' / 08  ·  '+time+'  ·  повторов '+reps;
+ $m('Step').textContent='0'+(stage+1)+' / 08  ·  '+time;
  $m('Title').textContent=probe==='astro'?'Запуск без звука':probe?'Проверка по звуку':title;
- $m('Text').textContent=probe==='astro'?'В опытах на мышах активация связанных с обучением астроцитов могла вызвать выученную реакцию. Здесь смоделирован похожий эффект.':probe?'Фигура скрыта. Проверяем, достаточно ли одного звукового сигнала для активации связанной группы клеток.':!gl()&&[2,4,6].includes(stage)?'Сила связи между группами нейронов меняется. Более яркие янтарные точки показывают усиленные синапсы.':mode===2&&stage>=4&&stage<7?'Нейроны затихли. В этом сценарии след остаётся в астроцитах. Нажми «Только звук» и проследи за зелёной волной.':txt;
- $m('Cue').innerHTML=recall?(probe==='astro'?'Астроциты':'∿ Звук')+' <b>→</b> '+(yes?'<b>△</b> образ':'слабый ответ'):stage===0?'∿ Звук　·　△ Треугольник':stage<4?'<b>∿</b> Звук　+　<b>△</b> Треугольник':stage===5?'☾ Сон · без стимула':'След опыта · без стимула';
- $m('Result').textContent=recall?(yes?'В модели восстановился образ.':'В модели сигнал слаб для восстановления образа.'):(stage===0?'Нажми «Новый опыт». Активные клетки и связи загорятся на фоне приглушённой ткани.':stage<3?'Янтарные точки — контакты двух групп.':stage===5?'Попробуй предъявить только звук.':'Сравни ответ до и после повтора.');
+ $m('Text').textContent=probe==='astro'?'В опытах на мышах активация связанных с обучением астроцитов могла вызвать выученную реакцию. Здесь смоделирован похожий эффект.':probe?'Подан только звук. Если активируется вторая группа нейронов, модель восстановит образ.':!gl()&&[2,4,6].includes(stage)?'Сила связи между группами нейронов меняется. Более яркие янтарные точки показывают усиленные синапсы.':mode===2&&stage>=4&&stage<7?'Нейроны затихли. В этом сценарии след остаётся в астроцитах. Нажми «Проверить по звуку» и проследи за зелёной волной.':txt;
+ $m('Cue').dataset.state=stage?'active':'before';
+ $m('Cue').innerHTML=recall?(probe==='astro'?'Астроциты':soundCue)+' <b>→</b> '+(yes?imageCue:'слабый ответ'):stage<4?soundCue+' <b>+</b> '+imageCue:stage===5?'☾ Сон · без стимула':'След опыта · без стимула';
+ $m('TrainLabel').textContent=stage?'Повторить обучение':'Начать обучение';
+ $m('TrainHelp').textContent=stage?'Снова подать звук и образ вместе. Шкала начнётся с мс.':'Подать звук и образ одновременно';
+ $m('Pairs').textContent='Совместных показов: '+(stage?reps+1:0);
+ for(let key of ['Again','Recall','Sleep'])$m(key).dataset.current=(recall?(probe==='astro'?'':'Recall'):stage===5?'Sleep':stage>0&&stage<4?'Again':'')===key?'yes':'no';
+ $m('Result').textContent=recall?(yes?'В модели восстановился образ.':'В модели сигнал слаб для восстановления образа.'):(stage===0?'Начни обучение, затем проверь, вызовет ли один звук знакомый образ.':stage<3?'Янтарные точки — контакты двух групп.':stage===5?'Попробуй предъявить только звук.':'Проверь, восстановится ли образ по одному звуку.');
  $m('Model').innerHTML=[
  '<b>След в синапсах</b>Изменения силы связей сохраняют ассоциацию. Глия исключена из расчёта.<em>Звук → нейроны → образ</em>',
  '<b>Синапсы и астроциты</b>Янтарные контакты хранят связь. Зелёные отростки астроцитов помогают её закрепить и воспроизвести.<em>Синапс ↔ астроцит</em>',
@@ -3058,9 +3085,9 @@ function sync(){
  ][mode];
  $m('Note').textContent=[!gl()?'Для опытов с астроцитами выбери модель с глией.':quiet()?'Сигналы астроцитов подавлены.':stage<2?'Активация доступна с этапа «сек».':'',block()?'Слабее закрепление с этапа «часы».':'',stress()?'Затруднено извлечение.':'','Эффекты условны.'].filter(Boolean).join(' ');
  if(mode===2&&quiet())$m('Text').textContent='Астроциты подавлены. Сравни ответ на звук на этапах «мин» и «недели» или отключи подавление.';
- if(mode===2&&recall&&!quiet()&&stage>=2)$m('Text').textContent='В этой гипотезе сигнал идёт от астроцитов к контактам, затем активируются нейроны. Кнопка «Только звук» повторяет проверку.';
+ if(mode===2&&recall&&!quiet()&&stage>=2)$m('Text').textContent='В этой гипотезе сигнал идёт от астроцитов к контактам, затем активируются нейроны. Кнопка «Проверить по звуку» повторяет проверку.';
  if(mode===2&&!visible[2])$m('Result').textContent='Слой астроцитов скрыт. Включи его под моделью, чтобы увидеть след.';
- $m('Start').textContent=playing?'Ⅱ Стоп шкалы':stage===0?'▶ Новый опыт':stage===7?'↻ Сначала':'▶ Дальше';
+ $m('Start').textContent=playing?'Ⅱ Остановить шкалу':stage===0?'▶ Запустить шкалу':stage===7?'↻ Новый опыт':'▶ Продолжить';
  $m('Recall').disabled=!stage;$m('Sleep').disabled=!stage;
  $m('Pause').textContent=paused?'Оживить':'Пауза';pressed($m('Pause'),paused);pressed($m('Spin'),spin);pressed($m('Audio'),audioOn);$m('Audio').textContent=audioOn?'Звук вкл.':'Звук выкл.';
  showInfo()
